@@ -1,0 +1,25 @@
+{
+  "name": "@ventra/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsup",
+    "start": "node dist/server.js",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "@ventra/core": "*",
+    "@ventra/shared": "*",
+    "fastify": "^5.12.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsup": "^9.0.0",
+    "tsx": "^4.19.0"
+  }
+}

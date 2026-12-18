@@ -11,25 +11,28 @@ credentials*.json
 service-account*.json
 *secret*.json
 
-# --- Data runtime (database, upload, log) ---
-backend/data/
+# --- Node / build ---
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# --- Data runtime (upload, log, database lokal) ---
 data/
+uploads/
+*.log
 *.db
 *.sqlite
 *.sqlite3
-*.db-journal
-*.db-wal
-*.db-shm
-*.log
 
-# --- Python / tooling ---
+# --- Python (legacy/) ---
 .venv/
 venv/
 __pycache__/
 *.pyc
 .pytest_cache/
 *.egg-info/
-node_modules/
+legacy/backend/data/
 
 # --- OS / editor ---
 .DS_Store

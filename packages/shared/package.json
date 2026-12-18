@@ -1,0 +1,14 @@
+{
+  "name": "@ventra/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Skema Zod dan tipe yang dipakai bersama oleh apps/api dan apps/web.",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
