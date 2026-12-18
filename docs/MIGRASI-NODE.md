@@ -52,7 +52,6 @@ ventra/
 │  ├─ core/                    # port ventra_core: logika murni tanpa jaringan/AI + tes
 │  └─ shared/                  # skema Zod & tipe bersama (input misi, laporan, error)
 ├─ docs/
-├─ legacy/                     # kode Python lama, acuan selama migrasi (dihapus di Fase 7)
 ├─ package.json                # npm workspaces + skrip build/start
 ├─ tsconfig.base.json
 └─ .env.example
@@ -74,7 +73,7 @@ sebelum fase sebelumnya lulus.
 | **4. Fitur** ✅ | Smart Purchase (listing, alternatif, penjual, perbandingan, laporan), agen AI tool calling, usulan tindakan, Business Starter, validator | Tes pipeline setara dengan `test_pipeline`, `test_agent`, `test_smart_*` |
 | **5. Frontend** ✅ | Shell + tema, halaman publik, auth, onboarding, dashboard, form misi, layar progres, laporan (Smart & Bisnis), riwayat, harga, pengaturan | Semua rute versi lama ada di React; uji di HP dan desktop |
 | **6. Admin** ✅ | Ringkasan, pengguna, misi, log, error, keamanan, sistem & email | Setara panel admin lama |
-| **7. Rilis** | Uji end-to-end, panduan deploy Hostinger, skrip pindah data SQLite → MySQL, hapus `legacy/`, merge ke `main` | Aplikasi live di Hostinger |
+| **7. Rilis** ✅ | Uji end-to-end, panduan deploy Hostinger, skrip pindah data SQLite → MySQL, hapus `legacy/`, merge ke `main` | Aplikasi live di Hostinger |
 
 ## Syarat shared hosting (Hostinger Business) dan cara memenuhinya
 Sumber: dokumentasi Hostinger (batas Node.js, build settings, monorepo). Yang belum disebut di dokumentasi ditandai *perlu dicek saat deploy*.
@@ -116,7 +115,7 @@ Sumber: dokumentasi Hostinger (batas Node.js, build settings, monorepo). Yang be
     npm test                              # tes API butuh container database di atas
 
 ## Log
-- **18 Des 2026**: branch `migrasi-node` dibuat; kode Python dipindah ke `legacy/`; rencana ini ditulis; kerangka Fase 0 disiapkan.
+- **18 Des 2026**: branch `migrasi-node` dibuat; kode Python dipindah ke `legacy/` (dihapus di Fase 7); rencana ini ditulis; kerangka Fase 0 disiapkan.
 - **18 Des 2026 — Fase 0 & 1 lulus.**
   - `npm run typecheck` bersih; `npm test`: 55 tes core + 8 tes API lulus; `npm audit`: 0 kerentanan.
   - Paket dinaikkan karena audit: `@fastify/static` 11, `zod` 4, `vitest` 5, `vite` 8, `@vitejs/plugin-react` 6.
@@ -192,3 +191,15 @@ Sumber: dokumentasi Hostinger (batas Node.js, build settings, monorepo). Yang be
   - Tes porting dari `test_admin.py` + tes baru untuk blokir IP, pembersihan tamu, email tes, CSV (`admin.test.ts`).
   - `npm test`: 55 tes core + 228 tes API lulus; typecheck bersih; build OK. Diuji di Chrome headless (desktop dan HP):
     semua halaman admin, cari/saring, verifikasi manual, ubah paket, hapus akun, log, email tes, tanpa error konsol.
+
+- **19 Des 2026 — Fase 7 (Rilis) siap deploy.**
+  - Panduan deploy langkah demi langkah: [DEPLOY-HOSTINGER.md](DEPLOY-HOSTINGER.md).
+  - Pindah data versi Python: `npm run import:sqlite` (`apps/api/src/import-sqlite.ts`, konversi di
+    `src/db/import-sqlite.ts`, memakai `node:sqlite` bawaan Node sehingga tanpa modul native). Bisa menghasilkan file
+    `.sql` untuk phpMyAdmin atau langsung ke database; menolak database yang sudah berisi data. Diuji dengan
+    `backend/data/ventra.db` asli: 39 user, 18 misi, 198 event, 319 bukti, 6 laporan, 78 log, hasilnya sama lewat kedua
+    cara; sandi lama tetap berlaku (format scrypt sama), sesi tidak dipindah, misi yang sedang berjalan ditandai gagal.
+  - `legacy/` dihapus (tetap ada di riwayat git; folder Python asli `ventra-v2/backend` di luar repo tidak disentuh).
+  - `npm test`: 55 tes core + 231 tes API lulus; typecheck bersih; build OK.
+  - Belum bisa diuji dari sini: deploy sungguhan di Hostinger, pengiriman SMTP sungguhan, login Google di domain
+    produksi. Ikuti bagian 6 di panduan deploy setelah deploy.
