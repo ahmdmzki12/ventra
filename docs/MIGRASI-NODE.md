@@ -72,7 +72,7 @@ sebelum fase sebelumnya lulus.
 | **2. Data & Akun** ✅ | Skema MySQL (Drizzle) + migrasi, auth (daftar, masuk, tamu, sesi, CSRF), verifikasi email, lupa sandi, Google OAuth, profil, hapus akun, upload (cek isi file, hapus EXIF), kuota, log audit/error, blokir IP | Tes API auth/upload/kuota lulus terhadap MySQL uji |
 | **3. Mesin misi** ✅ | State machine, event, evidence, runner latar belakang, provider (Gemini, Tavily, SafeFetcher + SSRF, page reader), budget per misi | Misi palsu berjalan sampai selesai dengan provider palsu |
 | **4. Fitur** ✅ | Smart Purchase (listing, alternatif, penjual, perbandingan, laporan), agen AI tool calling, usulan tindakan, Business Starter, validator | Tes pipeline setara dengan `test_pipeline`, `test_agent`, `test_smart_*` |
-| **5. Frontend** | Shell + tema, halaman publik, auth, onboarding, dashboard, form misi, layar progres, laporan (Smart & Bisnis), riwayat, harga, pengaturan | Semua rute versi lama ada di React; uji di HP dan desktop |
+| **5. Frontend** ✅ | Shell + tema, halaman publik, auth, onboarding, dashboard, form misi, layar progres, laporan (Smart & Bisnis), riwayat, harga, pengaturan | Semua rute versi lama ada di React; uji di HP dan desktop |
 | **6. Admin** | Ringkasan, pengguna, misi, log, error, keamanan, sistem & email | Setara panel admin lama |
 | **7. Rilis** | Uji end-to-end, panduan deploy Hostinger, skrip pindah data SQLite → MySQL, hapus `legacy/`, merge ke `main` | Aplikasi live di Hostinger |
 
@@ -165,3 +165,15 @@ Sumber: dokumentasi Hostinger (batas Node.js, build settings, monorepo). Yang be
     `test_store_assessment`, `test_link_source` (`pipeline`, `agent`, `smart`.test.ts). Tes reader Tavily dan
     pembersihan snippet sudah tercakup di `providers.test.ts`; parser teks di tes core.
   - `npm test`: 55 tes core + 218 tes API lulus; typecheck bersih; build OK.
+- **19 Des 2026 — Fase 5 (Frontend) lulus.**
+  - Seluruh `app.js` lama (158 KB, DOM manual) di-port ke React + TypeScript di `apps/web/src`: `app/` (router dengan
+    penjaga akses, sesi, shell tamu/pengguna/admin/bare), `components/` (ikon, form, UI dasar), `features/` (form misi,
+    progres + agen + usulan tindakan, laporan), `pages/`, `lib/` (format, tema, toast, efek global: tap guard, cahaya
+    kursor, bar mengecil saat scroll, cetak).
+  - Rute memakai alamat browser biasa (bukan `#/`): `/login`, `/register`, `/forgot`, `/reset/:token`,
+    `/verify/:token`, `/verify-email`, `/oauth-error/:code`, `/onboarding`, `/dashboard`, `/new/smart`,
+    `/new/business`, `/missions/:id`, `/history`, `/pricing`, `/settings`, `/contoh`, `/contoh/bisnis`, `/privasi`,
+    `/syarat`. Token rahasia di alamat dihapus dari riwayat browser seperti versi lama.
+  - Diuji di Chrome headless (desktop dan ukuran HP): beranda, contoh laporan, harga, 404, daftar → verifikasi email →
+    onboarding → dashboard, semua halaman akun, ganti tema, tanpa error konsol. Satu misi Smart Purchase sungguhan
+    (Gemini + Tavily) berjalan dari form sampai laporan dan usulan tindakan.

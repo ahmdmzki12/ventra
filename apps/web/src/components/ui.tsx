@@ -1,0 +1,119 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, useNavigate } from "react-router";
+import type { ApiFailure } from "../api/client";
+import { useSession } from "../app/session";
+import { cx } from "../lib/format";
+import { useStore } from "../lib/store";
+import { toastStore } from "../lib/toast";
+import { Icon, type IconName } from "./Icon";
+
+export const Chip = ({ children, cls }: { children: ReactNode; cls?: string }) => <span className={cx("chip", cls)}>{children}</span>;
+
+/** A guest who wants more: sign the guest out and open the free sign-up form. */
+export function GuestSignup({ text = "Daftar gratis" }: { text?: string }) {
+  const { logout } = useSession();
+  const nav = useNavigate();
+  return (
+    <button
+      type="button"
+      className="linkbtn"
+      onClick={async () => {
+        await logout();
+        nav("/register");
+      }}
+    >
+      {text}
+    </button>
+  );
+}
+
+export function ErrBox({ e }: { e: ApiFailure | null | undefined }) {
+  const { user } = useSession();
+  if (!e) return null;
+  return (
+    <div className="err" role="alert">
+      {e.message || "Terjadi kesalahan."}
+      {e.code === "PROVIDER_NOT_CONFIGURED" && <div className="sub">Server belum dikonfigurasi: {((e.details?.missing as string[]) ?? []).join("; ")}</div>}
+      {e.code === "QUOTA_EXCEEDED" && (
+        <>
+          {" "}
+          <Link to="/pricing">Lihat paket</Link>
+        </>
+      )}
+      {e.code === "GUEST_LIMIT" && user?.is_guest && (
+        <>
+          {" "}
+          <GuestSignup />
+        </>
+      )}
+    </div>
+  );
+}
+
+export function Toaster() {
+  const t = useStore(toastStore);
+  const [shown, setShown] = useState<typeof t>(null);
+  useEffect(() => {
+    if (!t) return;
+    setShown(t);
+    const timer = setTimeout(() => setShown((s) => (s?.id === t.id ? null : s)), t.ms);
+    return () => clearTimeout(timer);
+  }, [t]);
+  if (!shown) return null;
+  return (
+    <div key={shown.id} className="toast glass" role="status">
+      {shown.msg}
+    </div>
+  );
+}
+
+export function Header({ eyebrow, title, sub }: { eyebrow?: string | null; title: ReactNode; sub?: ReactNode }) {
+  return (
+    <div className="stack sm">
+      {eyebrow && (
+        <div>
+          <span className="eyebrow">{eyebrow}</span>
+        </div>
+      )}
+      <h1>{title}</h1>
+      {sub && <p className="sub">{sub}</p>}
+    </div>
+  );
+}
+
+export function Tile({ to, icon, label, title, desc, green }: { to: string; icon: IconName; label: string; title: string; desc: string; green?: boolean }) {
+  return (
+    <Link className={cx("glass tile press", green && "green")} to={to}>
+      <span className="ic">
+        <Icon name={icon} size={26} />
+      </span>
+      <div>
+        <Chip cls={green ? "ok" : "info"}>{label}</Chip>
+      </div>
+      <h2>{title}</h2>
+      <p className="sub">{desc}</p>
+      <span className="go">
+        Mulai
+        <Icon name="arrow" size={18} />
+      </span>
+    </Link>
+  );
+}
+
+/** Page container with the old app's short entrance animation. */
+export const Page = ({ children, bare }: { children: ReactNode; bare?: boolean }) => <div className={cx("page enter", !bare && "stack")}>{children}</div>;
+
+export function Loading({ text = "Memuat…" }: { text?: string }) {
+  return (
+    <div className="page stack">
+      <p className="sub">{text}</p>
+    </div>
+  );
+}
+
+/** document.title the way the old router set it. */
+export function useTitle(t: string | null | undefined) {
+  useEffect(() => {
+    document.title = t ? t.slice(0, 60) + " · Ventra" : "Ventra — From Complexity to Clarity.";
+  }, [t]);
+}
