@@ -49,7 +49,7 @@ describe("register, cookie session, CSRF", () => {
     const r = await t.client.post("/api/v1/auth/register", { email: "ana@example.com", password: "supersecret1" });
     expect(r.status).toBe(201);
     expect(r.body.verification_sent).toBe(false);
-    const errs = await t.s.repo.listErrors(10);
+    const errs = await t.s.repo.listErrors({ limit: 10 });
     expect(errs[0]?.source).toBe("email");
   });
 

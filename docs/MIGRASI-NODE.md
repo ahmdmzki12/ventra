@@ -73,7 +73,7 @@ sebelum fase sebelumnya lulus.
 | **3. Mesin misi** ✅ | State machine, event, evidence, runner latar belakang, provider (Gemini, Tavily, SafeFetcher + SSRF, page reader), budget per misi | Misi palsu berjalan sampai selesai dengan provider palsu |
 | **4. Fitur** ✅ | Smart Purchase (listing, alternatif, penjual, perbandingan, laporan), agen AI tool calling, usulan tindakan, Business Starter, validator | Tes pipeline setara dengan `test_pipeline`, `test_agent`, `test_smart_*` |
 | **5. Frontend** ✅ | Shell + tema, halaman publik, auth, onboarding, dashboard, form misi, layar progres, laporan (Smart & Bisnis), riwayat, harga, pengaturan | Semua rute versi lama ada di React; uji di HP dan desktop |
-| **6. Admin** | Ringkasan, pengguna, misi, log, error, keamanan, sistem & email | Setara panel admin lama |
+| **6. Admin** ✅ | Ringkasan, pengguna, misi, log, error, keamanan, sistem & email | Setara panel admin lama |
 | **7. Rilis** | Uji end-to-end, panduan deploy Hostinger, skrip pindah data SQLite → MySQL, hapus `legacy/`, merge ke `main` | Aplikasi live di Hostinger |
 
 ## Syarat shared hosting (Hostinger Business) dan cara memenuhinya
@@ -177,3 +177,18 @@ Sumber: dokumentasi Hostinger (batas Node.js, build settings, monorepo). Yang be
   - Diuji di Chrome headless (desktop dan ukuran HP): beranda, contoh laporan, harga, 404, daftar → verifikasi email →
     onboarding → dashboard, semua halaman akun, ganti tema, tanpa error konsol. Satu misi Smart Purchase sungguhan
     (Gemini + Tavily) berjalan dari form sampai laporan dan usulan tindakan.
+- **19 Des 2026 — Fase 6 (Admin) lulus.**
+  - API `apps/api/src/modules/admin/routes.ts`: semua endpoint `/api/v1/admin/*` versi lama (ringkasan, daftar dan
+    detail pengguna, ubah paket, verifikasi manual, kirim ulang verifikasi, link atur ulang sandi, keluarkan dari semua
+    sesi, hapus akun dengan konfirmasi email, blokir/buka IP, tamu per IP, bersihkan tamu, status sistem, email tes,
+    ekspor CSV pengguna dan log, daftar/detail/jalankan ulang/batalkan misi, log aktivitas, log error). Hanya akun
+    terverifikasi dengan peran admin (`ADMIN_EMAILS` atau `npm run cli -- set-admin EMAIL`).
+  - Pencarian memperlakukan `%` dan `_` sebagai huruf biasa; CSV menetralkan teks yang diawali `= + - @` (anti formula
+    injection); status sistem hanya menampilkan *apakah* kunci/sandi terisi, tidak pernah nilainya.
+  - UI `apps/web/src/pages/admin/`: ringkasan, pengguna, detail pengguna, misi, detail misi (dengan laporan), log
+    aktivitas (muat lebih banyak), log error, keamanan & tamu, sistem & email. Rute `/admin`, `/admin/users`,
+    `/admin/user/:id`, `/admin/missions`, `/admin/mission/:id`, `/admin/logs`, `/admin/errors`, `/admin/security`,
+    `/admin/system`. Akun bukan admin melihat kartu "Khusus admin".
+  - Tes porting dari `test_admin.py` + tes baru untuk blokir IP, pembersihan tamu, email tes, CSV (`admin.test.ts`).
+  - `npm test`: 55 tes core + 228 tes API lulus; typecheck bersih; build OK. Diuji di Chrome headless (desktop dan HP):
+    semua halaman admin, cari/saring, verifikasi manual, ubah paket, hapus akun, log, email tes, tanpa error konsol.

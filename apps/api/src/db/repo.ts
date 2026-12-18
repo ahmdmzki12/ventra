@@ -427,10 +427,15 @@ export class Repo {
     });
   }
 
-  async listAudit(o: { action?: string; userId?: string; limit?: number } = {}) {
+  async listAudit(o: { action?: string; q?: string; userId?: string; before?: number; limit?: number } = {}) {
     const w = [];
-    if (o.action) w.push(sql`${auditLog.action} LIKE ${o.action + "%"}`);
+    if (o.action) w.push(sql`${auditLog.action} LIKE ${likeStart(o.action)}`);
+    if (o.q) {
+      const q = likeAny(o.q);
+      w.push(sql`(${auditLog.actorEmail} LIKE ${q} OR ${auditLog.targetEmail} LIKE ${q} OR ${auditLog.ip} LIKE ${q})`);
+    }
     if (o.userId) w.push(sql`(${auditLog.actorId} = ${o.userId} OR ${auditLog.targetId} = ${o.userId})`);
+    if (o.before) w.push(lt(auditLog.id, o.before));
     return this.db
       .select()
       .from(auditLog)
@@ -443,7 +448,145 @@ export class Repo {
     await this.db.insert(errorLog).values({ at: now(), source, missionId, userId, message: String(message).slice(0, 500) });
   }
 
-  async listErrors(limit = 50) {
-    return this.db.select().from(errorLog).orderBy(desc(errorLog.id)).limit(limit);
+  async listErrors(o: { before?: number; limit?: number } = {}) {
+    return this.db
+      .select({
+        id: errorLog.id,
+        at: errorLog.at,
+        source: errorLog.source,
+        mission_id: errorLog.missionId,
+        user_id: errorLog.userId,
+        message: errorLog.message,
+        user_email: users.email,
+      })
+      .from(errorLog)
+      .leftJoin(users, eq(users.id, errorLog.userId))
+      .where(o.before ? lt(errorLog.id, o.before) : undefined)
+      .orderBy(desc(errorLog.id))
+      .limit(o.limit ?? 50);
+  }
+
+  // ---------------- admin ----------------
+  async setPlanById(id: string, plan: string) {
+    await this.db.update(users).set({ plan }).where(eq(users.id, id));
+  }
+
+  async countMissions(owner: string): Promise<number> {
+    const [r] = await this.db.select({ n: sql<number>`count(*)` }).from(missions).where(eq(missions.owner, owner));
+    return Number(r?.n ?? 0);
+  }
+
+  async adminUsers(o: { q?: string; kind?: string; offset?: number; limit?: number }) {
+    const w = [];
+    if (o.q) {
+      const q = likeAny(o.q);
+      w.push(sql`(${users.email} LIKE ${q} OR ${users.name} LIKE ${q} OR ${users.createdIp} LIKE ${q} OR ${users.lastIp} LIKE ${q})`);
+    }
+    const kinds: Record<string, ReturnType<typeof and>> = {
+      verified: and(eq(users.isGuest, false), eq(users.emailVerified, true)),
+      unverified: eq(users.emailVerified, false),
+      guest: eq(users.isGuest, true),
+      admin: eq(users.role, "admin"),
+      pro: and(eq(users.plan, "pro"), eq(users.isGuest, false)),
+      team: and(eq(users.plan, "team"), eq(users.isGuest, false)),
+    };
+    if (o.kind && kinds[o.kind]) w.push(kinds[o.kind]!);
+    const where = w.length ? and(...w) : undefined;
+    const [t] = await this.db.select({ n: sql<number>`count(*)` }).from(users).where(where);
+    const rows = await this.db
+      .select({ user: users, missions: sql<number>`(select count(*) from missions m where m.owner = ${users.id})` })
+      .from(users)
+      .where(where)
+      .orderBy(desc(users.createdAt))
+      .limit(o.limit ?? 25)
+      .offset(o.offset ?? 0);
+    return { total: Number(t?.n ?? 0), rows: rows.map((r) => ({ ...r.user, missions: Number(r.missions) })) };
+  }
+
+  async adminMissions(o: { status?: string; q?: string; offset?: number; limit?: number }) {
+    const w = [];
+    if (o.status) w.push(eq(missions.status, o.status));
+    if (o.q) {
+      const q = likeAny(o.q);
+      w.push(sql`(${users.email} LIKE ${q} OR ${missions.input} LIKE ${q} OR ${missions.id} LIKE ${q})`);
+    }
+    const where = w.length ? and(...w) : undefined;
+    const [t] = await this.db.select({ n: sql<number>`count(*)` }).from(missions).leftJoin(users, eq(users.id, missions.owner)).where(where);
+    const rows = await this.db
+      .select({ mission: missions, ownerEmail: users.email })
+      .from(missions)
+      .leftJoin(users, eq(users.id, missions.owner))
+      .where(where)
+      .orderBy(desc(missions.createdAt))
+      .limit(o.limit ?? 25)
+      .offset(o.offset ?? 0);
+    return { total: Number(t?.n ?? 0), rows };
+  }
+
+  async adminStats() {
+    const t = now();
+    const day = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate()));
+    const month = monthStartUtc(t);
+    const one = async (q: ReturnType<typeof sql>) => {
+      const [rows] = (await this.db.execute(q)) as unknown as [Record<string, unknown>[]];
+      return Number(Object.values(rows[0] ?? {})[0] ?? 0);
+    };
+    const group = async (q: ReturnType<typeof sql>) => {
+      const [rows] = (await this.db.execute(q)) as unknown as [{ k: string; n: number }[]];
+      return Object.fromEntries(rows.map((r) => [r.k, Number(r.n)]));
+    };
+    return {
+      users: await one(sql`select count(*) from users where is_guest = 0`),
+      guests: await one(sql`select count(*) from users where is_guest = 1`),
+      unverified: await one(sql`select count(*) from users where email_verified = 0`),
+      admins: await one(sql`select count(*) from users where role = 'admin'`),
+      new_users_today: await one(sql`select count(*) from users where created_at >= ${day} and is_guest = 0`),
+      missions: await one(sql`select count(*) from missions`),
+      missions_today: await one(sql`select count(*) from missions where created_at >= ${day}`),
+      missions_month: await one(sql`select count(*) from missions where started_at >= ${month}`),
+      by_status: await group(sql`select status as k, count(*) as n from missions group by status`),
+      plans: await group(sql`select plan as k, count(*) as n from users where is_guest = 0 group by plan`),
+      errors_today: await one(sql`select count(*) from error_log where at >= ${day}`),
+      guests_today: await one(sql`select count(*) from users where is_guest = 1 and created_at >= ${day}`),
+      blocked_ips: await one(sql`select count(*) from ip_blocks`),
+      logins_today: await one(sql`select count(*) from audit_log where action = 'auth.login' and at >= ${day}`),
+      failed_logins_today: await one(sql`select count(*) from audit_log where action = 'auth.login_failed' and at >= ${day}`),
+    };
+  }
+
+  async listIpBlocks() {
+    return this.db.select().from(ipBlocks).orderBy(desc(ipBlocks.createdAt));
+  }
+
+  /** Guest accounts grouped by the IP that created them (spot abuse, block or clean up). */
+  async guestIps(limit = 50) {
+    const [rows] = (await this.db.execute(sql`
+      select u.created_ip as ip, count(*) as guests, max(u.created_at) as last_at,
+        (select count(*) from missions m join users g on g.id = m.owner where g.is_guest = 1 and g.created_ip = u.created_ip) as missions,
+        exists(select 1 from ip_blocks b where b.ip = u.created_ip) as blocked
+      from users u where u.is_guest = 1 and u.created_ip is not null
+      group by u.created_ip order by last_at desc limit ${limit}`)) as unknown as [
+      { ip: string; guests: number; last_at: Date | string; missions: number; blocked: number }[],
+    ];
+    return rows.map((r) => ({
+      ip: r.ip,
+      guests: Number(r.guests),
+      last_at: r.last_at instanceof Date ? r.last_at.toISOString() : new Date(String(r.last_at).replace(" ", "T") + "Z").toISOString(),
+      missions: Number(r.missions),
+      blocked: !!Number(r.blocked),
+    }));
+  }
+
+  async guestIds(o: { olderDays?: number | null; ip?: string | null; withoutMissions?: boolean }): Promise<string[]> {
+    const w = [eq(users.isGuest, true)];
+    if (o.olderDays !== undefined && o.olderDays !== null) w.push(lt(users.createdAt, addMs(now(), -o.olderDays * DAY)));
+    if (o.ip) w.push(eq(users.createdIp, o.ip));
+    if (o.withoutMissions) w.push(sql`not exists(select 1 from missions m where m.owner = ${users.id})`);
+    return (await this.db.select({ id: users.id }).from(users).where(and(...w))).map((r) => r.id);
   }
 }
+
+/** LIKE patterns with the user's text taken literally (% and _ escaped). */
+const esc = (v: string) => v.replace(/[\\%_]/g, (c) => "\\" + c);
+const likeAny = (v: string) => `%${esc(v)}%`;
+const likeStart = (v: string) => `${esc(v)}%`;

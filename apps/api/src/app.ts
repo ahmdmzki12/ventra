@@ -13,6 +13,7 @@ import { healthRoutes } from "./modules/health/routes.js";
 import { uploadRoutes } from "./modules/uploads/routes.js";
 import type { Services } from "./services.js";
 import { missionRoutes } from "./modules/missions/routes.js";
+import { adminRoutes } from "./modules/admin/routes.js";
 
 export interface BuildOptions {
   config: Config;
@@ -82,7 +83,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     await app.register(accountRoutes, { services });
     await app.register(uploadRoutes, { services });
     await app.register(missionRoutes, { services });
-    // Fase 3+: missions, actions, admin are registered here under /api/v1
+    await app.register(adminRoutes, { services });
   } else {
     app.addHook("onRequest", async (req) => {
       if (req.url.startsWith("/api/")) throw new ApiError("DB_UNAVAILABLE", DB_MESSAGES.not_configured!, 503);

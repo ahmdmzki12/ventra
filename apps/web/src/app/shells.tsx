@@ -146,7 +146,7 @@ function MobileButtons({ children }: { children?: ReactNode }) {
   );
 }
 
-export function UserShell() {
+export function UserShell({ children }: { children?: ReactNode } = {}) {
   const { user } = useSession();
   const { collapsed, toggle } = useCollapsed();
   const admin = !!user?.is_admin;
@@ -184,7 +184,7 @@ export function UserShell() {
           </MobileButtons>
         </div>
         <div id="main">
-          <Outlet />
+          {children ?? <Outlet />}
         </div>
         <SiteFooter compact />
       </main>
