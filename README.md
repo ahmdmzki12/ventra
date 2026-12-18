@@ -30,6 +30,9 @@ versi Python): [docs/DEPLOY-HOSTINGER.md](docs/DEPLOY-HOSTINGER.md).
 Ringkas: framework Fastify, root directory `/`, build command `npm run build`, entry file `apps/api/dist/server.js`,
 Node 22. Setelah deploy, `/health` harus menunjukkan `"database":"ready"`.
 
+Alat bantu: `npm run deploy:prep -- --domain https://DOMAIN` (siapkan environment variables) dan
+`npm run deploy:check [-- --url https://DOMAIN]` (periksa sebelum/sesudah deploy).
+
 ## Perintah lain
     npm run cli -- set-admin EMAIL                                  # jadikan admin (atau pakai ADMIN_EMAILS)
     npm run import:sqlite -- ../backend/data/ventra.db --sql out.sql  # data versi Python -> MySQL

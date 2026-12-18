@@ -11,6 +11,10 @@ credentials*.json
 service-account*.json
 *secret*.json
 
+# --- Bahan deploy (env produksi, data pengguna): dibuat oleh npm run deploy:prep ---
+.deploy/
+*.sql
+
 # --- Node / build ---
 node_modules/
 dist/

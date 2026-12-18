@@ -17,6 +17,8 @@
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "cli": "node apps/api/dist/cli.js",
+    "deploy:prep": "node scripts/deploy-prep.mjs",
+    "deploy:check": "node scripts/deploy-check.mjs",
     "import:sqlite": "node --no-warnings=ExperimentalWarning apps/api/dist/import-sqlite.js",
     "db:test": "docker start ventra-mariadb-test 2>/dev/null || docker run -d --name ventra-mariadb-test -e MARIADB_ROOT_PASSWORD=ventra_test -e MARIADB_DATABASE=ventra_test -e MARIADB_USER=ventra -e MARIADB_PASSWORD=ventra_test -p 127.0.0.1:3307:3306 mariadb:11.4",
     "db:dev": "docker exec ventra-mariadb-test mariadb -uroot -pventra_test -e \"CREATE DATABASE IF NOT EXISTS ventra_dev CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; GRANT ALL ON ventra_dev.* TO 'ventra'@'%'\""

@@ -74,6 +74,7 @@ sebelum fase sebelumnya lulus.
 | **5. Frontend** ✅ | Shell + tema, halaman publik, auth, onboarding, dashboard, form misi, layar progres, laporan (Smart & Bisnis), riwayat, harga, pengaturan | Semua rute versi lama ada di React; uji di HP dan desktop |
 | **6. Admin** ✅ | Ringkasan, pengguna, misi, log, error, keamanan, sistem & email | Setara panel admin lama |
 | **7. Rilis** ✅ | Uji end-to-end, panduan deploy Hostinger, skrip pindah data SQLite → MySQL, hapus `legacy/`, merge ke `main` | Aplikasi live di Hostinger |
+| **8. Deploy** | Alat `deploy:prep` (env produksi + data lama) dan `deploy:check` (sebelum/sesudah deploy), panduan [DEPLOY-HOSTINGER.md](DEPLOY-HOSTINGER.md) | `deploy:check --url https://domain` tanpa ✗ dan uji cepat lulus |
 
 ## Syarat shared hosting (Hostinger Business) dan cara memenuhinya
 Sumber: dokumentasi Hostinger (batas Node.js, build settings, monorepo). Yang belum disebut di dokumentasi ditandai *perlu dicek saat deploy*.
@@ -203,3 +204,14 @@ Sumber: dokumentasi Hostinger (batas Node.js, build settings, monorepo). Yang be
   - `npm test`: 55 tes core + 231 tes API lulus; typecheck bersih; build OK.
   - Belum bisa diuji dari sini: deploy sungguhan di Hostinger, pengiriman SMTP sungguhan, login Google di domain
     produksi. Ikuti bagian 6 di panduan deploy setelah deploy.
+- **19 Des 2026 — Fase 8 (Deploy) disiapkan.**
+  - `scripts/deploy-prep.mjs` (`npm run deploy:prep`): `.deploy/hostinger.env` dari `.env` lokal dengan nilai produksi,
+    dan `.deploy/ventra-data.sql` (data versi Python). Nilai rahasia tidak pernah tampil di layar; `.deploy/` dan `*.sql`
+    di-ignore git.
+  - `scripts/deploy-check.mjs` (`npm run deploy:check [--url]`): Node, lockfile, `main` sinkron dengan GitHub, build,
+    kelengkapan dan keamanan env; setelah deploy: `/health`, halaman, rute, Login Google, https. Diuji terhadap server lokal.
+  - [DEPLOY-HOSTINGER.md](DEPLOY-HOSTINGER.md) ditulis ulang sebagai panduan setup lengkap (alur 10 langkah, tabel
+    gejala → perbaikan, cara memperbarui).
+  - Ditemukan dan dihapus ±130 salinan file/folder bernama "… 2" (konflik sinkronisasi iCloud). Semua identik atau
+    versi lebih lama dari file asli; tidak ada isi yang hilang.
+  - Tinggal di hPanel: database, aplikasi Node.js, environment variables, redirect URI Google, deploy.
