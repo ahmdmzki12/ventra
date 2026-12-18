@@ -69,7 +69,7 @@ sebelum fase sebelumnya lulus.
 | **0. Fondasi** ✅ | Monorepo, TypeScript, Vitest, `.env.example`, Fastify `/health`, React kosong yang dilayani API, skrip `build`/`start` | `npm run build && npm start` membuka halaman React dan `/health`; bisa di-deploy ke Hostinger sebagai uji coba |
 | **1. Core** ✅ | Port `ventra_core` (calc, risk, matching, ranking, reviews, compare) + parser (`parseMoney`, `parseCount`, `parseRating`, `textPresent`, `priceWindow`) + semua tesnya | Tes core setara dengan tes Python |
 | **2. Data & Akun** ✅ | Skema MySQL (Drizzle) + migrasi, auth (daftar, masuk, tamu, sesi, CSRF), verifikasi email, lupa sandi, Google OAuth, profil, hapus akun, upload (cek isi file, hapus EXIF), kuota, log audit/error, blokir IP | Tes API auth/upload/kuota lulus terhadap MySQL uji |
-| **3. Mesin misi** | State machine, event, evidence, runner latar belakang, provider (Gemini, Tavily, SafeFetcher + SSRF, page reader), budget per misi | Misi palsu berjalan sampai selesai dengan provider palsu |
+| **3. Mesin misi** ✅ | State machine, event, evidence, runner latar belakang, provider (Gemini, Tavily, SafeFetcher + SSRF, page reader), budget per misi | Misi palsu berjalan sampai selesai dengan provider palsu |
 | **4. Fitur** | Smart Purchase (listing, alternatif, penjual, perbandingan, laporan), agen AI tool calling, usulan tindakan, Business Starter, validator | Tes pipeline setara dengan `test_pipeline`, `test_agent`, `test_smart_*` |
 | **5. Frontend** | Shell + tema, halaman publik, auth, onboarding, dashboard, form misi, layar progres, laporan (Smart & Bisnis), riwayat, harga, pengaturan | Semua rute versi lama ada di React; uji di HP dan desktop |
 | **6. Admin** | Ringkasan, pengguna, misi, log, error, keamanan, sistem & email | Setara panel admin lama |
@@ -82,7 +82,7 @@ Sumber: dokumentasi Hostinger (batas Node.js, build settings, monorepo). Yang be
 |---|---|
 | Tidak bisa Python | Seluruh backend Node.js |
 | Satu proses Node per situs; batas 120 proses/thread untuk satu paket | Satu proses, tanpa worker thread/child process, logger tanpa thread tambahan |
-| Tidak ada *background worker* yang selalu jalan; timer berhenti saat deploy/restart | Status misi disimpan di database per langkah; saat server start misi dilanjutkan/ditandai (Fase 3). Timer hanya untuk bersih-bersih dan diulang saat start |
+| Tidak ada *background worker* yang selalu jalan; timer berhenti saat deploy/restart | Antrean misi ada di database (status `planning` + *lease* 90 detik yang diperpanjang tiap 20 detik). Proses yang mati berhenti memperpanjang; misinya diambil lagi dan dijalankan ulang **dari awal** (maks. 3 percobaan, lalu gagal dengan alasan jelas, tanpa memakai kuota lagi). Aman juga bila host menjalankan lebih dari satu proses |
 | Satu request dihentikan setelah 120 detik; WebSocket masuk tidak didukung | Misi tidak berjalan di dalam request; progres dibaca dengan polling `/events?after=` |
 | Modul native (node-gyp) tidak dijamin bisa di-build | Semua dependensi JavaScript murni: mysql2, nodemailer, scrypt bawaan Node. Hapus EXIF ditulis sendiri (tanpa sharp/Pillow) |
 | Folder aplikasi diganti setiap redeploy (`hbuilds/current` symlink) | Upload disimpan di `~/ventra-data/uploads` (bawaan produksi) atau `UPLOAD_DIR` |
@@ -103,8 +103,9 @@ Sumber: dokumentasi Hostinger (batas Node.js, build settings, monorepo). Yang be
 - Google Console: tambahkan redirect URI `https://domain/api/v1/auth/oauth/google/callback`.
 - Cek setelah deploy: `https://domain/health` harus `"status":"ok","database":"ready"`.
 - Folder aplikasi bisa diganti saat redeploy: simpan upload di folder di luar folder aplikasi (`UPLOAD_DIR`).
-- Misi berjalan di dalam proses Node dan disimpan per langkah. Bila Hostinger me-restart proses, misi yang terputus
-  diambil lagi saat server start (rincian di Fase 3).
+- Misi berjalan di dalam proses Node (maks. `MISSION_CONCURRENCY`, bawaan 2, sekaligus). Bila Hostinger me-restart atau
+  mematikan proses yang menganggur, misi yang terputus diulang dari awal oleh proses berikutnya (maks. 3 percobaan).
+  Saat redeploy (SIGTERM) lease langsung dilepas agar misi segera diambil proses baru.
 
 ## Menjalankan lokal
     npm install
@@ -140,3 +141,12 @@ Sumber: dokumentasi Hostinger (batas Node.js, build settings, monorepo). Yang be
   - Perubahan dari versi Python: IP klien diambil dari proxy tepercaya saja (`TRUST_PROXY`), produksi tanpa SMTP tidak
     crash (email gagal tercatat di log error), admin bisa diatur lewat `ADMIN_EMAILS`.
   - Belum dicek: pengiriman email SMTP sungguhan dari Node, login Google sungguhan (butuh browser), deploy ke Hostinger.
+- **18 Des 2026 — Fase 3 (Mesin misi) lulus.**
+  - State machine, event, evidence, laporan, validator laporan, usulan tindakan (human-in-the-loop) dan semua rute misi
+    (`/missions`, `/run`, `/input`, `/retry`, `/cancel`, `/events?after=`, `/evidence`, `/report`, `/actions`).
+  - Provider: Gemini (Interactions API, retry, model cadangan, function calling), Anthropic, Tavily Search/Extract, Brave.
+    Key tidak pernah muncul di pesan error.
+  - SafeFetcher: setiap alamat (termasuk redirect) dicek; koneksi sebenarnya memakai DNS lookup yang menolak alamat
+    privat, sehingga celah *DNS rebinding* versi Python kini tertutup.
+  - Antrean misi di database dengan lease (migrasi `0002_mission_queue`), dijelaskan di tabel syarat shared hosting.
+  - `npm test`: 55 tes core + 147 tes API lulus; typecheck bersih; build OK.

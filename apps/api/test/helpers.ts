@@ -10,6 +10,8 @@ import { loadConfig, type Config } from "../src/config/env.js";
 import { createDb, createPool, migrate, type Db } from "../src/db/client.js";
 import { DevMailer, type Mailer } from "../src/lib/mailer.js";
 import type { TokenPost } from "../src/modules/auth/oauth.js";
+import type { Pipelines } from "../src/pipeline/runner.js";
+import type { Providers } from "../src/providers/index.js";
 import { buildServices, type Services } from "../src/services.js";
 
 export const TABLES = ["sessions", "events", "evidence", "reports", "missions", "uploads", "audit_log", "error_log", "ip_blocks", "users"];
@@ -51,7 +53,10 @@ export interface TestApp {
 }
 
 /** Builds the real app on the test database. `env` overrides settings like the .env file would. */
-export async function makeApp(env: Record<string, string> = {}, o: { mailer?: Mailer; oauthPost?: TokenPost } = {}): Promise<TestApp> {
+export async function makeApp(
+  env: Record<string, string> = {},
+  o: { mailer?: Mailer; oauthPost?: TokenPost; providers?: Providers; pipelines?: Pipelines } = {},
+): Promise<TestApp> {
   const uploadDir = mkdtempSync(join(tmpdir(), "ventra-up-"));
   const config = loadConfig({
     NODE_ENV: "test",
@@ -62,12 +67,20 @@ export async function makeApp(env: Record<string, string> = {}, o: { mailer?: Ma
     ...env,
   });
   const mailer = new DevMailer(false);
-  const s = buildServices({ config, mailer: o.mailer ?? mailer, oauthPost: o.oauthPost, log: () => {} });
+  const s = buildServices({
+    config,
+    mailer: o.mailer ?? mailer,
+    oauthPost: o.oauthPost,
+    providers: o.providers,
+    pipelines: o.pipelines,
+    log: () => {},
+  });
   await s.dbState.start();
   if (s.dbState.status !== "ready") throw new Error(`database tes belum siap: ${s.dbState.lastError}`);
   const app = await buildApp({ config, services: s, webDir: null });
   const t: TestApp = { app, s, mailer, config, client: new Client(app), uploadDir };
   afterAll(async () => {
+    await s.queue.stop();
     await app.close();
     await s.dbState.close();
   });

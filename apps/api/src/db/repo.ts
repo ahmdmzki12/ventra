@@ -1,7 +1,9 @@
-import { and, desc, eq, gte, inArray, isNotNull, lt, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, ne, or, sql } from "drizzle-orm";
+import type { Pool } from "mysql2/promise";
 import { newId } from "../lib/crypto.js";
 import type { Db } from "./client.js";
-import { auditLog, errorLog, ipBlocks, missions, sessions, uploads, users, type User } from "./schema.js";
+import type { Status } from "../pipeline/state.js";
+import { auditLog, errorLog, events, evidence, ipBlocks, missions, reports, sessions, uploads, users, type Mission, type User } from "./schema.js";
 
 const now = () => new Date();
 const addMs = (d: Date, ms: number) => new Date(d.getTime() + ms);
@@ -20,6 +22,23 @@ export interface ActorRef {
 
 export class Repo {
   constructor(readonly db: Db) {}
+
+  /** Runs fn while holding a MySQL named lock: one at a time across every app process (e.g. deciding an action). */
+  async withLock<T>(name: string, fn: () => Promise<T>, timeoutS = 10): Promise<T> {
+    const pool = (this.db as unknown as { $client: Pool }).$client;
+    const conn = await pool.getConnection();
+    try {
+      const [rows] = await conn.query("SELECT GET_LOCK(?, ?) AS ok", [name, timeoutS]);
+      if ((rows as { ok: number }[])[0]?.ok !== 1) throw new Error(`lock ${name} busy`);
+      try {
+        return await fn();
+      } finally {
+        await conn.query("SELECT RELEASE_LOCK(?)", [name]);
+      }
+    } finally {
+      conn.release();
+    }
+  }
 
   // ---------------- users ----------------
   async createUser(o: { email: string; pwHash: string | null; isGuest?: boolean; name?: string | null; verified?: boolean; ip?: string | null }) {
@@ -204,6 +223,165 @@ export class Repo {
       .from(missions)
       .where(and(eq(missions.owner, owner), isNotNull(missions.startedAt), ne(missions.status, "failed")));
     return Number(r?.n ?? 0);
+  }
+
+
+  // ---------------- missions ----------------
+  async createMission(owner: string, type: string, input: Record<string, unknown>): Promise<Mission> {
+    const id = newId("mis");
+    const t = now();
+    await this.db.insert(missions).values({ id, owner, type, status: "draft", input, createdAt: t, updatedAt: t });
+    await this.addEvent(id, "mission_created", { type });
+    return (await this.getMissionAny(id))!;
+  }
+
+  async getMission(owner: string, id: string): Promise<Mission | undefined> {
+    return (await this.db.select().from(missions).where(and(eq(missions.id, id), eq(missions.owner, owner))).limit(1))[0];
+  }
+
+  async getMissionAny(id: string): Promise<Mission | undefined> {
+    return (await this.db.select().from(missions).where(eq(missions.id, id)).limit(1))[0];
+  }
+
+  async listMissions(owner: string, limit = 50): Promise<Mission[]> {
+    return this.db.select().from(missions).where(eq(missions.owner, owner)).orderBy(desc(missions.createdAt)).limit(limit);
+  }
+
+  async updateInput(id: string, input: Record<string, unknown>) {
+    await this.db.update(missions).set({ input, updatedAt: now() }).where(eq(missions.id, id));
+  }
+
+  /** Atomic compare-and-set; true if the transition was applied (and a status_<to> event written). */
+  async trySetStatus(
+    id: string,
+    from: readonly Status[],
+    to: Status,
+    o: { reason?: string | null; question?: Record<string, unknown> | null } = {},
+  ): Promise<boolean> {
+    const set: Partial<typeof missions.$inferInsert> = { status: to, failureReason: o.reason ?? null, question: o.question ?? null, updatedAt: now() };
+    // a mission that stops running gives its lease back
+    if (!["planning", "running", "validating"].includes(to)) Object.assign(set, { leaseOwner: null, leaseUntil: null });
+    const [r] = await this.db
+      .update(missions)
+      .set(set)
+      .where(and(eq(missions.id, id), inArray(missions.status, [...from])));
+    if (r.affectedRows) await this.addEvent(id, `status_${to}`, { reason: o.reason ?? null });
+    return r.affectedRows > 0;
+  }
+
+  async markStarted(id: string) {
+    await this.db
+      .update(missions)
+      .set({ startedAt: sql`coalesce(${missions.startedAt}, ${now()})` })
+      .where(eq(missions.id, id));
+  }
+
+  /** failed -> planning: keeps input and started_at (no extra quota), clears the failure and the restart counter. */
+  async resetForRetry(id: string): Promise<boolean> {
+    const [r] = await this.db
+      .update(missions)
+      .set({ status: "planning", failureReason: null, question: null, runAttempts: 0, leaseOwner: null, leaseUntil: null, updatedAt: now() })
+      .where(and(eq(missions.id, id), eq(missions.status, "failed")));
+    if (r.affectedRows) await this.addEvent(id, "mission_retry", {});
+    return r.affectedRows > 0;
+  }
+
+  // ---------------- mission queue (leases) ----------------
+  /** Missions waiting for a worker: planning without a live lease, oldest first. */
+  async queuedMissionIds(limit: number): Promise<string[]> {
+    const rows = await this.db
+      .select({ id: missions.id })
+      .from(missions)
+      .where(and(eq(missions.status, "planning"), or(isNull(missions.leaseUntil), lt(missions.leaseUntil, now()))))
+      .orderBy(asc(missions.updatedAt))
+      .limit(limit);
+    return rows.map((r) => r.id);
+  }
+
+  /** Takes the lease if nobody holds a live one. Counts the attempt. */
+  async claimMission(id: string, owner: string, leaseMs: number): Promise<boolean> {
+    const t = now();
+    const [r] = await this.db
+      .update(missions)
+      .set({ leaseOwner: owner, leaseUntil: addMs(t, leaseMs), runAttempts: sql`${missions.runAttempts} + 1` })
+      .where(and(eq(missions.id, id), eq(missions.status, "planning"), or(isNull(missions.leaseUntil), lt(missions.leaseUntil, t))));
+    return r.affectedRows > 0;
+  }
+
+  /** Extends the leases this process holds; returns the ids it still holds (a lost lease means: stop working). */
+  async renewLeases(owner: string, ids: string[], leaseMs: number): Promise<Set<string>> {
+    if (!ids.length) return new Set();
+    await this.db
+      .update(missions)
+      .set({ leaseUntil: addMs(now(), leaseMs) })
+      .where(and(inArray(missions.id, ids), eq(missions.leaseOwner, owner), inArray(missions.status, ["planning", "running", "validating"])));
+    const rows = await this.db
+      .select({ id: missions.id })
+      .from(missions)
+      .where(and(inArray(missions.id, ids), eq(missions.leaseOwner, owner), inArray(missions.status, ["planning", "running", "validating"])));
+    return new Set(rows.map((r) => r.id));
+  }
+
+  /** Running/validating missions whose worker disappeared (lease expired). */
+  async orphanedMissions(): Promise<Mission[]> {
+    return this.db
+      .select()
+      .from(missions)
+      .where(and(inArray(missions.status, ["running", "validating"]), or(isNull(missions.leaseUntil), lt(missions.leaseUntil, now()))));
+  }
+
+  /** An orphaned mission goes back to the queue and runs again from the start (evidence is rebuilt). */
+  async requeueOrphan(id: string, fromStatus: Status): Promise<boolean> {
+    const [r] = await this.db
+      .update(missions)
+      .set({ status: "planning", leaseOwner: null, leaseUntil: null, updatedAt: now() })
+      .where(and(eq(missions.id, id), eq(missions.status, fromStatus), or(isNull(missions.leaseUntil), lt(missions.leaseUntil, now()))));
+    if (r.affectedRows) await this.addEvent(id, "mission_restarted", { reason: "server restarted while the mission was running" });
+    return r.affectedRows > 0;
+  }
+
+  async releaseLease(id: string, owner: string) {
+    await this.db.update(missions).set({ leaseOwner: null, leaseUntil: null }).where(and(eq(missions.id, id), eq(missions.leaseOwner, owner)));
+  }
+
+  // ---------------- events / evidence / reports ----------------
+  async addEvent(missionId: string, type: string, payload: Record<string, unknown> = {}) {
+    await this.db.insert(events).values({ missionId, type, at: now(), payload });
+  }
+
+  async listEvents(missionId: string, after = 0, limit = 500) {
+    const rows = await this.db
+      .select()
+      .from(events)
+      .where(and(eq(events.missionId, missionId), gt(events.id, after)))
+      .orderBy(asc(events.id))
+      .limit(limit);
+    return rows.map((r) => ({ id: r.id, type: r.type, at: r.at.toISOString(), payload: r.payload }));
+  }
+
+  async addEvidence(missionId: string, id: string, data: Record<string, unknown>) {
+    await this.db.insert(evidence).values({ missionId, id, data }).onDuplicateKeyUpdate({ set: { data } });
+  }
+
+  async clearEvidence(missionId: string) {
+    await this.db.delete(evidence).where(eq(evidence.missionId, missionId));
+  }
+
+  async listEvidence(missionId: string): Promise<Record<string, unknown>[]> {
+    const rows = await this.db.select({ data: evidence.data }).from(evidence).where(eq(evidence.missionId, missionId)).orderBy(asc(evidence.seq));
+    return rows.map((r) => r.data);
+  }
+
+  async saveReport(missionId: string, content: Record<string, unknown>, validation: Record<string, unknown>) {
+    await this.db
+      .insert(reports)
+      .values({ missionId, content, validation, createdAt: now() })
+      .onDuplicateKeyUpdate({ set: { content, validation, createdAt: now() } });
+  }
+
+  async getReport(missionId: string) {
+    const r = (await this.db.select().from(reports).where(eq(reports.missionId, missionId)).limit(1))[0];
+    return r ? { report: r.content, validation: r.validation } : null;
   }
 
   // ---------------- uploads ----------------

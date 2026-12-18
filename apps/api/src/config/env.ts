@@ -54,6 +54,9 @@ const envSchema = z.object({
   MISSION_MAX_SEARCHES: int(25),
   MISSION_MAX_FETCHES: int(20),
   MISSION_MAX_VISION_CALLS: int(5),
+  MISSION_MAX_LLM_CALLS: int(30),
+  // Missions run inside the web process (shared hosting has no background workers): keep this small
+  MISSION_CONCURRENCY: z.coerce.number().int().min(1).max(4).default(2),
   SMART_MAX_PREMIUM_PCT: int(30),
   SMART_AGENT: bool(true),
 

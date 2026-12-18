@@ -17,6 +17,7 @@
     "@ventra/shared": "*",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.0",
+    "htmlparser2": "^12.0.0",
     "mysql2": "^3.27.0",
     "nodemailer": "^10.6.7",
     "tsup": "^9.0.0",

@@ -1,12 +1,16 @@
 import { drizzle, type MySql2Database } from "drizzle-orm/mysql2";
 import mysql, { type Pool } from "mysql2/promise";
 import init from "./migrations/0001_init.js";
+import missionQueue from "./migrations/0002_mission_queue.js";
 import * as schema from "./schema.js";
 
 export type Db = MySql2Database<typeof schema>;
 
 /** Migrations in the order they run. Add new files at the end; never edit one that has shipped. */
-export const MIGRATIONS: { id: string; sql: string }[] = [{ id: "0001_init", sql: init }];
+export const MIGRATIONS: { id: string; sql: string }[] = [
+  { id: "0001_init", sql: init },
+  { id: "0002_mission_queue", sql: missionQueue },
+];
 
 export function createPool(url: string, size: number): Pool {
   return mysql.createPool({

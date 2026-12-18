@@ -12,6 +12,7 @@ import { authRoutes } from "./modules/auth/routes.js";
 import { healthRoutes } from "./modules/health/routes.js";
 import { uploadRoutes } from "./modules/uploads/routes.js";
 import type { Services } from "./services.js";
+import { missionRoutes } from "./modules/missions/routes.js";
 
 export interface BuildOptions {
   config: Config;
@@ -80,6 +81,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     await app.register(authRoutes, { services });
     await app.register(accountRoutes, { services });
     await app.register(uploadRoutes, { services });
+    await app.register(missionRoutes, { services });
     // Fase 3+: missions, actions, admin are registered here under /api/v1
   } else {
     app.addHook("onRequest", async (req) => {

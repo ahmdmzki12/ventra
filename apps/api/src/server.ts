@@ -44,8 +44,9 @@ try {
 
 for (const sig of ["SIGTERM", "SIGINT"] as const) {
   process.on(sig, () => {
-    void app
-      .close()
+    void services.queue
+      .stop()
+      .then(() => app.close())
       .then(() => services.dbState.close())
       .then(() => process.exit(0));
   });

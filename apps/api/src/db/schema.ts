@@ -53,6 +53,9 @@ export const missions = mysqlTable("missions", {
   createdAt: ts("created_at").notNull(),
   updatedAt: ts("updated_at").notNull(),
   startedAt: ts("started_at"),
+  runAttempts: int("run_attempts").notNull().default(0),
+  leaseOwner: varchar("lease_owner", { length: 32 }),
+  leaseUntil: ts("lease_until"),
 });
 
 export const events = mysqlTable("events", {
