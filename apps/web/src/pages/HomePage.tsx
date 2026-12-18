@@ -25,7 +25,7 @@ export function HomePage() {
         {error && <div className="err">{error}</div>}
         {health && (
           <p className="sub">
-            Server {health.status} · versi {health.version}
+            Server {health.status} · database {health.database} · versi {health.version}
             {health.providers_missing?.length ? ` · belum dikonfigurasi: ${health.providers_missing.join("; ")}` : ""}
           </p>
         )}

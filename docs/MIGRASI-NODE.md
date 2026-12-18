@@ -3,15 +3,15 @@
 Status: **berjalan** · Branch: `migrasi-node` · Mulai: 18 Des 2026
 
 ## Kenapa
-- Hostinger (paket Business/Cloud, fitur *Node.js Web App*) tidak menjalankan Python.
+- Hostinger **shared hosting** (paket Business, fitur *Node.js Web App*) tidak menjalankan Python.
 - Struktur lama mencampur API, logika, dan frontend (satu `app.js` 1.500+ baris) sehingga sulit dikembangkan.
 
 ## Keputusan
 | Hal | Pilihan | Alasan |
 |---|---|---|
-| Runtime | Node.js 22 LTS, TypeScript (strict) | Didukung Hostinger Node.js Web App |
+| Runtime | Node.js 22 LTS (minimal 22.12), TypeScript (strict) | Didukung Hostinger Node.js Web App |
 | API | Fastify 5 | Cepat, dukungan TypeScript dan validasi skema bawaan |
-| Database | MySQL (dari Hostinger) lewat Drizzle ORM + drizzle-kit | Tersedia di paket Hostinger; skema bertipe dan ada file migrasi |
+| Database | MySQL/MariaDB (dari Hostinger) lewat Drizzle ORM + mysql2; migrasi SQL ditulis tangan, dijalankan otomatis saat server start | Tersedia di paket Hostinger; tidak perlu terminal untuk migrasi |
 | Validasi | Zod, dipakai bersama oleh API dan web (`packages/shared`) | Satu definisi untuk input misi, laporan, dan kode error |
 | Frontend | React 19 + Vite + TypeScript + React Router | Diminta; komponen dipecah per halaman/fitur |
 | Tes | Vitest (core, API, web) | Satu alat untuk semua paket |
@@ -66,23 +66,52 @@ sebelum fase sebelumnya lulus.
 
 | Fase | Isi | Selesai bila |
 |---|---|---|
-| **0. Fondasi** | Monorepo, TypeScript, Vitest, `.env.example`, Fastify `/health`, React kosong yang dilayani API, skrip `build`/`start` | `npm run build && npm start` membuka halaman React dan `/health`; bisa di-deploy ke Hostinger sebagai uji coba |
-| **1. Core** | Port `ventra_core` (calc, risk, matching, ranking, reviews, compare) + parser (`parseMoney`, `parseCount`, `parseRating`, `textPresent`, `priceWindow`) + semua tesnya | Tes core setara dengan tes Python |
-| **2. Data & Akun** | Skema MySQL (Drizzle) + migrasi, auth (daftar, masuk, tamu, sesi, CSRF), verifikasi email, lupa sandi, Google OAuth, profil, hapus akun, upload (cek isi file, hapus EXIF), kuota, log audit/error, blokir IP | Tes API auth/upload/kuota lulus terhadap MySQL uji |
+| **0. Fondasi** ✅ | Monorepo, TypeScript, Vitest, `.env.example`, Fastify `/health`, React kosong yang dilayani API, skrip `build`/`start` | `npm run build && npm start` membuka halaman React dan `/health`; bisa di-deploy ke Hostinger sebagai uji coba |
+| **1. Core** ✅ | Port `ventra_core` (calc, risk, matching, ranking, reviews, compare) + parser (`parseMoney`, `parseCount`, `parseRating`, `textPresent`, `priceWindow`) + semua tesnya | Tes core setara dengan tes Python |
+| **2. Data & Akun** ✅ | Skema MySQL (Drizzle) + migrasi, auth (daftar, masuk, tamu, sesi, CSRF), verifikasi email, lupa sandi, Google OAuth, profil, hapus akun, upload (cek isi file, hapus EXIF), kuota, log audit/error, blokir IP | Tes API auth/upload/kuota lulus terhadap MySQL uji |
 | **3. Mesin misi** | State machine, event, evidence, runner latar belakang, provider (Gemini, Tavily, SafeFetcher + SSRF, page reader), budget per misi | Misi palsu berjalan sampai selesai dengan provider palsu |
 | **4. Fitur** | Smart Purchase (listing, alternatif, penjual, perbandingan, laporan), agen AI tool calling, usulan tindakan, Business Starter, validator | Tes pipeline setara dengan `test_pipeline`, `test_agent`, `test_smart_*` |
 | **5. Frontend** | Shell + tema, halaman publik, auth, onboarding, dashboard, form misi, layar progres, laporan (Smart & Bisnis), riwayat, harga, pengaturan | Semua rute versi lama ada di React; uji di HP dan desktop |
 | **6. Admin** | Ringkasan, pengguna, misi, log, error, keamanan, sistem & email | Setara panel admin lama |
 | **7. Rilis** | Uji end-to-end, panduan deploy Hostinger, skrip pindah data SQLite → MySQL, hapus `legacy/`, merge ke `main` | Aplikasi live di Hostinger |
 
+## Syarat shared hosting (Hostinger Business) dan cara memenuhinya
+Sumber: dokumentasi Hostinger (batas Node.js, build settings, monorepo). Yang belum disebut di dokumentasi ditandai *perlu dicek saat deploy*.
+
+| Batas Hostinger | Cara VENTRA memenuhinya |
+|---|---|
+| Tidak bisa Python | Seluruh backend Node.js |
+| Satu proses Node per situs; batas 120 proses/thread untuk satu paket | Satu proses, tanpa worker thread/child process, logger tanpa thread tambahan |
+| Tidak ada *background worker* yang selalu jalan; timer berhenti saat deploy/restart | Status misi disimpan di database per langkah; saat server start misi dilanjutkan/ditandai (Fase 3). Timer hanya untuk bersih-bersih dan diulang saat start |
+| Satu request dihentikan setelah 120 detik; WebSocket masuk tidak didukung | Misi tidak berjalan di dalam request; progres dibaca dengan polling `/events?after=` |
+| Modul native (node-gyp) tidak dijamin bisa di-build | Semua dependensi JavaScript murni: mysql2, nodemailer, scrypt bawaan Node. Hapus EXIF ditulis sendiri (tanpa sharp/Pillow) |
+| Folder aplikasi diganti setiap redeploy (`hbuilds/current` symlink) | Upload disimpan di `~/ventra-data/uploads` (bawaan produksi) atau `UPLOAD_DIR` |
+| MySQL dari hPanel (biasanya MariaDB), batas koneksi per user | Skema diuji di MariaDB 11.4; tanpa tipe JSON/ekspresi default; pool 5 koneksi (`DB_POOL_SIZE`) |
+| Isi `.env.example` ditambahkan otomatis ke hPanel | Nilai di `.env.example` aman untuk produksi; `NODE_ENV` kosong = production |
+| Mungkin tidak ada terminal | Migrasi otomatis saat start; admin lewat `ADMIN_EMAILS` (CLI `npm run cli` untuk yang punya SSH) |
+| Port diberikan platform | Server memakai `PORT` dari lingkungan (angka atau socket path) dan listen di 0.0.0.0 |
+| Di balik proxy Hostinger | `TRUST_PROXY=1`: hanya alamat yang ditambahkan proxy yang dipercaya (IP tidak bisa dipalsukan untuk rate limit/blokir) |
+| Database/SMTP belum diatur saat deploy pertama | Server tetap jalan: `/health` menyebut masalahnya, API menjawab 503 dengan alasan, koneksi database dicoba ulang tiap 30 detik |
+| devDependencies mungkin tidak dipasang saat build (*perlu dicek saat deploy*) | Alat build (vite, tsup, plugin-react) ada di `dependencies` |
+
 ## Catatan Hostinger (Node.js Web App)
-- Build command: `npm ci && npm run build` · Start/entry: `npm start` (menjalankan `apps/api/dist/server.js`) · Node 22 (minimal 22.12, dibutuhkan Vite 8 dan Vitest 5).
+- Framework: **Fastify** (atau Other) · Root directory: `/` (akar repo) · Build command: `npm run build` · Entry file: `apps/api/dist/server.js` · Node 22. Hostinger memasang paket sendiri dari `package-lock.json` sebelum build.
 - `package-lock.json` wajib ikut di-commit: `npm ci` memakainya agar versi paket di server sama persis.
 - Variabel lingkungan diisi di hPanel, bukan di file yang di-commit.
-- MySQL dibuat di hPanel → Databases; isi `DATABASE_URL`.
+- Database: wizard *Connect a database* di pengaturan situs Node.js mengisi `DATABASE_URL`. Tabel dibuat otomatis saat server pertama start.
+- Wajib diisi di hPanel: `PUBLIC_BASE_URL` (https://domain), `DATABASE_URL`, `SMTP_*`, `MAIL_FROM`, `GEMINI_API_KEY`, `LLM_TEXT_MODEL`, `LLM_VISION_MODEL`, `TAVILY_API_KEY`, `GOOGLE_CLIENT_ID/SECRET`, `ADMIN_EMAILS`. Jangan isi `PORT`, `HOST`, `NODE_ENV`.
+- Google Console: tambahkan redirect URI `https://domain/api/v1/auth/oauth/google/callback`.
+- Cek setelah deploy: `https://domain/health` harus `"status":"ok","database":"ready"`.
 - Folder aplikasi bisa diganti saat redeploy: simpan upload di folder di luar folder aplikasi (`UPLOAD_DIR`).
-- Misi berjalan di dalam proses Node. Bila Hostinger me-restart proses, misi yang sedang jalan ditandai gagal saat
-  server mulai lagi (bisa dicoba ulang tanpa kuota tambahan).
+- Misi berjalan di dalam proses Node dan disimpan per langkah. Bila Hostinger me-restart proses, misi yang terputus
+  diambil lagi saat server start (rincian di Fase 3).
+
+## Menjalankan lokal
+    npm install
+    npm run db:test && npm run db:dev     # MariaDB 11.4 di Docker (port 3307): ventra_test untuk tes, ventra_dev untuk dev
+    cp .env.example .env                  # isi NODE_ENV=development, PORT=8000, PUBLIC_BASE_URL, DATABASE_URL, key
+    npm run dev                           # API :8000, web http://localhost:5173
+    npm test                              # tes API butuh container database di atas
 
 ## Log
 - **18 Des 2026**: branch `migrasi-node` dibuat; kode Python dipindah ke `legacy/`; rencana ini ditulis; kerangka Fase 0 disiapkan.
@@ -94,3 +123,20 @@ sebelum fase sebelumnya lulus.
   - Bug lama ditemukan: `styles.css` versi Python punya satu `}` berlebih (baris 443). Browser mengabaikannya, Vite
     menolaknya; sudah dihapus di `apps/web/src/styles/global.css`.
   - Belum dicek: tampilan halaman di browser sungguhan, dan deploy uji coba ke Hostinger.
+- **18 Des 2026 — Fase 2 (Data & Akun) lulus.** Target dipastikan: Hostinger shared hosting (Business); syarat dan cara
+  memenuhinya ditulis di bagian *Syarat shared hosting*.
+  - Skema 10 tabel (users, sessions, missions, events, evidence, reports, audit_log, error_log, ip_blocks, uploads) dengan
+    foreign key + cascade; migrasi SQL tulis tangan dijalankan otomatis dengan kunci `GET_LOCK`.
+  - Rute: daftar, verifikasi email (+ kirim ulang 60 dtk), masuk (rate limit), tamu (1 per IP), sesi/keluar, lupa & atur ulang
+    sandi, login Google/Apple, onboarding, profil, ganti sandi, hapus akun/data, kuota (`/subscription`), upload gambar.
+  - Link di email kini memakai rute browser (`/verify/…`, `/reset/…`, `/oauth-error/…`), bukan `/#/…`.
+  - `npm test`: 55 tes core + 92 tes API lulus (API diuji terhadap MariaDB 11.4 di Docker). Typecheck bersih, `npm audit` 0.
+  - Hash sandi buatan Python terverifikasi oleh kode Node (akun lama bisa pindah tanpa reset).
+  - Gambar hasil penghapusan metadata dibuka ulang dengan Pillow: terbaca normal, EXIF kosong, piksel sama.
+  - Uji server produksi dengan curl: cookie `HttpOnly; Secure; SameSite=Lax`, CSRF diblokir, `ADMIN_EMAILS` bekerja,
+    CLI `set-plan` bekerja, database mati → `/health` "degraded" + API 503 + coba ulang tiap 30 dtk, halaman tetap tampil.
+  - `.env` lokal dibuat dari `backend/.env` lama (key Gemini, Tavily, Google, SMTP dibawa; port tetap 8000 karena redirect
+    Google OAuth terdaftar di sana). File ini tidak di-commit.
+  - Perubahan dari versi Python: IP klien diambil dari proxy tepercaya saja (`TRUST_PROXY`), produksi tanpa SMTP tidak
+    crash (email gagal tercatat di log error), admin bisa diatur lewat `ADMIN_EMAILS`.
+  - Belum dicek: pengiriman email SMTP sungguhan dari Node, login Google sungguhan (butuh browser), deploy ke Hostinger.

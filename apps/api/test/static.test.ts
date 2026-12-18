@@ -13,7 +13,7 @@ writeFileSync(join(webDir, "assets", "index-abc123.js"), "console.log(1)");
 writeFileSync(join(webDir, "favicon.svg"), "<svg/>");
 afterAll(() => rmSync(webDir, { recursive: true, force: true }));
 
-const app = await buildApp({ config: loadConfig({ NODE_ENV: "production" }), webDir });
+const app = await buildApp({ config: loadConfig({ NODE_ENV: "production" }), services: null, webDir });
 
 describe("serving the React build", () => {
   it("serves index.html at / and never lets it be cached stale", async () => {
@@ -41,9 +41,9 @@ describe("serving the React build", () => {
     expect(r.headers["cache-control"]).toBe("public, max-age=3600");
   });
 
-  it("keeps unknown API paths as JSON errors, not the SPA page", async () => {
+  it("never answers API paths with the SPA page", async () => {
     const r = await app.inject({ method: "GET", url: "/api/v1/nope" });
-    expect(r.statusCode).toBe(404);
-    expect(r.json().error.code).toBe("NOT_FOUND");
+    expect(r.headers["content-type"]).toContain("application/json");
+    expect(r.json().error.code).toBe("DB_UNAVAILABLE"); // no database in this test app
   });
 });

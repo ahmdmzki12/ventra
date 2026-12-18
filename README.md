@@ -16,13 +16,15 @@ Platform AI berbahasa Indonesia:
 | `docs/` | Blueprint, ADR, standar penilaian, rencana migrasi |
 | `legacy/` | Versi Python (dihapus setelah migrasi selesai) |
 
-## Menjalankan (Node.js 22.12 atau lebih baru)
+## Menjalankan (Node.js 22.12 atau lebih baru, Docker untuk database lokal)
     npm install
-    cp .env.example .env          # isi key di .env
-    npm run dev                   # API di :3000, web di http://localhost:5173
-    npm test                      # semua tes
-    npm run build && npm start    # mode produksi: satu server di http://localhost:3000
+    npm run db:test && npm run db:dev   # MariaDB di Docker (port 3307)
+    cp .env.example .env                # isi NODE_ENV=development, PORT=8000, DATABASE_URL, key
+    npm run dev                         # API di :8000, web di http://localhost:5173
+    npm test                            # semua tes
+    npm run build && npm start          # mode produksi: satu server
 
-## Deploy ke Hostinger (Node.js Web App)
-Build command `npm ci && npm run build`, start `npm start`, Node 22. Isi variabel dari `.env.example` di hPanel.
-Detail lengkap di [docs/MIGRASI-NODE.md](docs/MIGRASI-NODE.md#catatan-hostinger-nodejs-web-app).
+## Deploy ke Hostinger shared hosting (Node.js Web App, paket Business)
+Framework Fastify, root directory `/`, build command `npm run build`, entry file `apps/api/dist/server.js`, Node 22.
+Hubungkan database lewat wizard hPanel dan isi variabel dari `.env.example`. Setelah deploy, `/health` harus
+menunjukkan `"database":"ready"`. Syarat lengkap dan cara memenuhinya: [docs/MIGRASI-NODE.md](docs/MIGRASI-NODE.md#syarat-shared-hosting-hostinger-business-dan-cara-memenuhinya).
