@@ -9,9 +9,16 @@ export class Cancelled extends Error {}
 export class BudgetExceeded extends Error {}
 
 /** The mission needs something from the user (e.g. capital); it waits in waiting_for_input. */
+export interface InputField {
+  name: string;
+  label: string;
+  /** pre-filled value the user can confirm (e.g. the product name read from the link) */
+  value?: string | null;
+}
+
 export class NeedInput extends Error {
-  readonly question: { message: string; fields: { name: string; label: string }[] };
-  constructor(message: string, fields: { name: string; label: string }[]) {
+  readonly question: { message: string; fields: InputField[] };
+  constructor(message: string, fields: InputField[]) {
     super(message);
     this.question = { message, fields };
   }

@@ -36,7 +36,8 @@ ventra/
 │  │  │  ├─ modules/           # satu folder per area API: route + service
 │  │  │  │  ├─ health/ auth/ account/ uploads/ missions/ actions/ admin/
 │  │  │  ├─ providers/         # Gemini/Anthropic, Tavily/Brave, SafeFetcher, page reader
-│  │  │  └─ pipeline/          # mesin misi: runner, ctx, smart-purchase/, business-starter/, agent
+│  │  │  ├─ pipeline/          # mesin misi: runner + antrean, ctx (budget, evidence), validator, usulan tindakan
+│  │  │  └─ missions/          # isi misi: smart/ (listing, alternatif, penjual, laporan, agen AI), business-starter.ts
 │  │  └─ test/
 │  └─ web/                     # Frontend React + Vite
 │     ├─ src/
@@ -70,7 +71,7 @@ sebelum fase sebelumnya lulus.
 | **1. Core** ✅ | Port `ventra_core` (calc, risk, matching, ranking, reviews, compare) + parser (`parseMoney`, `parseCount`, `parseRating`, `textPresent`, `priceWindow`) + semua tesnya | Tes core setara dengan tes Python |
 | **2. Data & Akun** ✅ | Skema MySQL (Drizzle) + migrasi, auth (daftar, masuk, tamu, sesi, CSRF), verifikasi email, lupa sandi, Google OAuth, profil, hapus akun, upload (cek isi file, hapus EXIF), kuota, log audit/error, blokir IP | Tes API auth/upload/kuota lulus terhadap MySQL uji |
 | **3. Mesin misi** ✅ | State machine, event, evidence, runner latar belakang, provider (Gemini, Tavily, SafeFetcher + SSRF, page reader), budget per misi | Misi palsu berjalan sampai selesai dengan provider palsu |
-| **4. Fitur** | Smart Purchase (listing, alternatif, penjual, perbandingan, laporan), agen AI tool calling, usulan tindakan, Business Starter, validator | Tes pipeline setara dengan `test_pipeline`, `test_agent`, `test_smart_*` |
+| **4. Fitur** ✅ | Smart Purchase (listing, alternatif, penjual, perbandingan, laporan), agen AI tool calling, usulan tindakan, Business Starter, validator | Tes pipeline setara dengan `test_pipeline`, `test_agent`, `test_smart_*` |
 | **5. Frontend** | Shell + tema, halaman publik, auth, onboarding, dashboard, form misi, layar progres, laporan (Smart & Bisnis), riwayat, harga, pengaturan | Semua rute versi lama ada di React; uji di HP dan desktop |
 | **6. Admin** | Ringkasan, pengguna, misi, log, error, keamanan, sistem & email | Setara panel admin lama |
 | **7. Rilis** | Uji end-to-end, panduan deploy Hostinger, skrip pindah data SQLite → MySQL, hapus `legacy/`, merge ke `main` | Aplikasi live di Hostinger |
@@ -150,3 +151,17 @@ Sumber: dokumentasi Hostinger (batas Node.js, build settings, monorepo). Yang be
     privat, sehingga celah *DNS rebinding* versi Python kini tertutup.
   - Antrean misi di database dengan lease (migrasi `0002_mission_queue`), dijelaskan di tabel syarat shared hosting.
   - `npm test`: 55 tes core + 147 tes API lulus; typecheck bersih; build OK.
+- **18 Des 2026 — Fase 4 (Fitur) lulus.**
+  - Smart Purchase di `apps/api/src/missions/smart/`: `listing.ts` (baca iklan dari tautan/screenshot/hasil pencarian,
+    data toko hanya terverifikasi bila tertulis di halaman), `alternatives.ts` (toko lain + harga pasar; artikel, toko
+    luar negeri, halaman pencarian dan toko yang sama dibuang), `seller.ts` (jejak penjual), `report.ts` (16 bagian +
+    blok bahasa sederhana + perbandingan lebih murah/premium), `index.ts` (urutan tetap).
+  - Agen AI (`agent.ts`): model memilih alat (`baca_iklan`, `cari_toko_lain`, `periksa_penjual`, `selesai`); status
+    risiko, harga, dan laporan tetap dihitung kode. Setiap keputusan dicatat sebagai event `agent_decision`. Bila AI
+    gangguan atau provider tanpa function calling, misi lanjut dengan urutan tetap (`SMART_AGENT=0` mematikan agen).
+  - Business Starter (`business-starter.ts`): skenario keuangan dihitung kode; harga hanya dipakai bila angkanya
+    tertulis di sumber, kalau tidak pengguna diminta mengisi perkiraan (dicatat sebagai asumsi).
+  - Tes porting dari `test_pipeline`, `test_agent`, `test_smart_compare`, `test_smart_sources`,
+    `test_store_assessment`, `test_link_source` (`pipeline`, `agent`, `smart`.test.ts). Tes reader Tavily dan
+    pembersihan snippet sudah tercakup di `providers.test.ts`; parser teks di tes core.
+  - `npm test`: 55 tes core + 218 tes API lulus; typecheck bersih; build OK.

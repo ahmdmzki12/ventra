@@ -10,19 +10,23 @@ export class FakeLLM implements LLM {
   constructor(
     public handlers: Record<string, Handler> = {},
     public tool: ((history: Step[], tools: ToolSpec[]) => Step[]) | null = null,
-  ) {}
+  ) {
+    // like a provider without function calling: no toolTurn at all unless a tool handler is given
+    if (tool) {
+      this.toolTurn = async (system: string, tools: ToolSpec[], history: Step[]): Promise<Step[]> => {
+        this.toolCalls.push({ system, tools, history: structuredClone(history) });
+        return this.tool!(history, tools);
+      };
+    }
+  }
+
+  toolTurn?: (system: string, tools: ToolSpec[], history: Step[]) => Promise<Step[]>;
 
   async completeJson(task: string, system: string, user: string, images?: ImageInput[]): Promise<Json> {
     this.calls.push({ task, system, user, images });
     const h = this.handlers[task];
     if (h === undefined) throw new ProviderError(`no fake handler for ${task}`);
     return typeof h === "function" ? h(user, images) : structuredClone(h);
-  }
-
-  async toolTurn(system: string, tools: ToolSpec[], history: Step[]): Promise<Step[]> {
-    this.toolCalls.push({ system, tools, history: structuredClone(history) });
-    if (!this.tool) throw new ProviderError("no fake tool handler");
-    return this.tool(history, tools);
   }
 }
 
