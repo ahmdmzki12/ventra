@@ -28,10 +28,11 @@ try {
   git("fetch", "-q", "origin");
   const branch = git("rev-parse", "--abbrev-ref", "HEAD");
   if (git("status", "--porcelain")) note("Ada perubahan yang belum di-commit (tidak ikut ter-deploy)");
-  const ahead = git("rev-list", "--count", "origin/main..main");
-  const behind = git("rev-list", "--count", "main..origin/main");
-  ahead === "0" && behind === "0" ? ok("main sama dengan GitHub (origin/main)") : fail(`main belum sinkron dengan GitHub: ${ahead} commit belum di-push, ${behind} belum di-pull`);
-  if (branch !== "main") note(`Branch aktif: ${branch} (Hostinger men-deploy main)`);
+  const B = "master"; // branch yang di-deploy Hostinger
+  const ahead = git("rev-list", "--count", `origin/${B}..${B}`);
+  const behind = git("rev-list", "--count", `${B}..origin/${B}`);
+  ahead === "0" && behind === "0" ? ok(`${B} sama dengan GitHub (origin/${B})`) : fail(`${B} belum sinkron dengan GitHub: ${ahead} commit belum di-push, ${behind} belum di-pull`);
+  if (branch !== B) note(`Branch aktif: ${branch} (Hostinger men-deploy ${B})`);
 } catch (e) {
   note("Tidak bisa memeriksa git: " + e.message.split("\n")[0]);
 }

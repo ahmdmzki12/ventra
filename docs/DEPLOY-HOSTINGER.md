@@ -26,7 +26,7 @@ Alasan teknis tiap pengaturan ada di [MIGRASI-NODE.md](MIGRASI-NODE.md#syarat-sh
 | Perintah | Fungsi |
 |---|---|
 | `npm run deploy:prep -- --domain https://DOMAIN [--admin EMAIL] [--data ../backend/data/ventra.db]` | Membuat `.deploy/hostinger.env` dari `.env` lokal dengan nilai produksi (`PUBLIC_BASE_URL` = domain; `NODE_ENV`, `PORT`, `HOST` dibuang; `DATABASE_URL` dikosongkan agar tidak memakai database lokal). Dengan `--data`, data versi Python ikut disiapkan sebagai `.deploy/ventra-data.sql`. Layar hanya menunjukkan kunci mana yang terisi, tidak menampilkan nilai rahasia. |
-| `npm run deploy:check` | Sebelum deploy: memeriksa versi Node, `package-lock.json`, apakah `main` sudah sama dengan GitHub, apakah build berhasil, dan apakah `hostinger.env` lengkap dan aman (https, bukan localhost, bukan database Docker). |
+| `npm run deploy:check` | Sebelum deploy: memeriksa versi Node, `package-lock.json`, apakah `master` sudah sama dengan GitHub, apakah build berhasil, dan apakah `hostinger.env` lengkap dan aman (https, bukan localhost, bukan database Docker). |
 | `npm run deploy:check -- --url https://DOMAIN` | Setelah deploy: memeriksa `/health` (database, Gemini, Tavily), halaman utama, rute halaman, Login Google, dan https. |
 | `npm run import:sqlite -- ...` | Pindah data versi Python (dipakai oleh `deploy:prep --data`; lihat langkah 9). |
 
@@ -68,7 +68,7 @@ Tabel **tidak perlu dibuat manual**: aplikasi membuatnya sendiri saat pertama ka
 
 ## 4. Buat aplikasi Node.js
 hPanel → **Websites → Add website → Node.js Web App** (atau menu *Node.js* pada situs yang ada) → **Import Git
-repository** → hubungkan GitHub → repo `siaovan/ventra`, branch `main`.
+repository** → hubungkan GitHub → repo `siaovan/ventra`, branch `master`.
 
 | Pengaturan | Nilai |
 |---|---|
@@ -158,7 +158,7 @@ ke `ventra-data/uploads` lewat File Manager.
 
 ## Memperbarui aplikasi
 1. Commit perubahan, lalu jalankan `npm test` dan `npm run deploy:check`.
-2. Push ke `main`, lalu tekan **Redeploy** di hPanel (atau aktifkan auto-deploy).
+2. Push ke `master`, lalu tekan **Redeploy** di hPanel (atau aktifkan auto-deploy).
 3. `npm run deploy:check -- --url https://ventra.example.id`
 
 Perubahan struktur database dijalankan otomatis saat aplikasi start. Misi yang sedang berjalan saat redeploy diambil
