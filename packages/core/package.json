@@ -1,0 +1,15 @@
+{
+  "name": "@ventra/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Logika murni VENTRA (port dari ventra_core Python): hitungan, status risiko, kecocokan produk, peringkat. Tanpa jaringan, tanpa AI.",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "decimal.js": "^10.4.3"
+  }
+}

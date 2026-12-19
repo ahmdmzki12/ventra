@@ -1,0 +1,31 @@
+{
+  "name": "ventra",
+  "private": true,
+  "type": "module",
+  "description": "VENTRA — From Complexity to Clarity. Monorepo: apps/api (Fastify), apps/web (React + Vite), packages/core, packages/shared.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,magenta \"npm run dev -w @ventra/api\" \"npm run dev -w @ventra/web\"",
+    "build": "npm run build -w @ventra/web && npm run build -w @ventra/api",
+    "start": "node apps/api/dist/server.js",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "cli": "node apps/api/dist/cli.js",
+    "deploy:prep": "node scripts/deploy-prep.mjs",
+    "deploy:check": "node scripts/deploy-check.mjs",
+    "import:sqlite": "node --no-warnings=ExperimentalWarning apps/api/dist/import-sqlite.js",
+    "db:test": "docker start ventra-mariadb-test 2>/dev/null || docker run -d --name ventra-mariadb-test -e MARIADB_ROOT_PASSWORD=ventra_test -e MARIADB_DATABASE=ventra_test -e MARIADB_USER=ventra -e MARIADB_PASSWORD=ventra_test -p 127.0.0.1:3307:3306 mariadb:11.4",
+    "db:dev": "docker exec ventra-mariadb-test mariadb -uroot -pventra_test -e \"CREATE DATABASE IF NOT EXISTS ventra_dev CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; GRANT ALL ON ventra_dev.* TO 'ventra'@'%'\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "typescript": "^5.7.0",
+    "vitest": "^5.1.0"
+  }
+}

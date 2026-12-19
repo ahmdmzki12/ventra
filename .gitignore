@@ -1,0 +1,44 @@
+# --- Kredensial: JANGAN pernah di-commit ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+client_secret*.json
+credentials*.json
+service-account*.json
+*secret*.json
+
+# --- Bahan deploy (env produksi, data pengguna): dibuat oleh npm run deploy:prep ---
+.deploy/
+*.sql
+
+# --- Node / build ---
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# --- Data runtime (upload, log, database lokal) ---
+data/
+uploads/
+*.log
+*.db
+*.sqlite
+*.sqlite3
+
+# --- Python (legacy/) ---
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+legacy/backend/data/
+
+# --- OS / editor ---
+.DS_Store
+.vscode/
+.idea/
