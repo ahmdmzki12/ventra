@@ -13,4 +13,6 @@ export default defineConfig({
   noExternal: [/^@ventra\//],
   // keep "node:" in imports: node:sqlite (import-sqlite.js) only exists under that name
   removeNodeProtocol: false,
+  // build stamp shown in /health (version "0.2.1+YYYYMMDDHHMM")
+  define: { __BUILD_TIME__: JSON.stringify(new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "")) },
 });

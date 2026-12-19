@@ -30,7 +30,7 @@ describe("health with the database", () => {
   useTestDb();
   it("is ok, and unknown API paths answer with the standard error object", async () => {
     const t = await makeApp();
-    expect((await t.client.get("/health")).body).toMatchObject({ status: "ok", database: "ready", version: "0.2.0" });
+    expect((await t.client.get("/health")).body).toMatchObject({ status: "ok", database: "ready", version: expect.stringMatching(/^0\.2\.1/) });
     const r = await t.client.get("/api/v1/nope");
     expect(r.status).toBe(404);
     expect(r.body).toEqual({ error: { code: "NOT_FOUND", message: "Tidak ditemukan.", details: {} } });
