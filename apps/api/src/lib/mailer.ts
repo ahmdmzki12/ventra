@@ -6,11 +6,11 @@ import { isProduction } from "../config/env.js";
 export const KIND_HELP: Record<string, string> = {
   not_configured:
     "Email belum diatur. Isi SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD dan MAIL_FROM di hPanel (Hostinger email: smtp.hostinger.com port 465).",
-  auth: "Login SMTP ditolak. Periksa SMTP_USER dan SMTP_PASSWORD (untuk Gmail: pakai 'Sandi aplikasi' 16 huruf).",
-  connection: "Tidak bisa terhubung ke server SMTP. Periksa SMTP_HOST/SMTP_PORT (Hostinger: smtp.hostinger.com port 465).",
+  auth: "Login ditolak. Untuk API Brevo: periksa BREVO_API_KEY (xkeysib-...). Untuk SMTP: Periksa SMTP_USER dan SMTP_PASSWORD (untuk Gmail: pakai 'Sandi aplikasi' 16 huruf).",
+  connection: "Tidak bisa terhubung ke server email (hosting bisa memblokir port SMTP: pakai BREVO_API_KEY yang lewat https). Periksa SMTP_HOST/SMTP_PORT (Hostinger: smtp.hostinger.com port 465).",
   tls: "Gagal membuat koneksi aman (TLS). Pakai port 465 (SSL) atau 587 (STARTTLS).",
   recipient: "Alamat penerima ditolak oleh server email (alamat tidak ada atau tidak bisa menerima pesan).",
-  sender: "Alamat pengirim (MAIL_FROM) ditolak. MAIL_FROM harus alamat yang boleh dipakai oleh akun SMTP_USER.",
+  sender: "Alamat pengirim (MAIL_FROM) ditolak. MAIL_FROM harus alamat yang boleh dipakai akun ini (Brevo: sender atau domain yang sudah terverifikasi).",
   smtp: "Server SMTP menolak pesan.",
 };
 
@@ -134,7 +134,51 @@ export class SmtpMailer implements Mailer {
   }
 }
 
+/** "Ventra <a@b.c>" or "a@b.c" -> { name, email }. */
+export function parseSender(sender: string, fallbackName = "Ventra"): { name: string; email: string } {
+  const m = sender.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
+  return m ? { name: m[1]!.trim() || fallbackName, email: m[2]!.trim() } : { name: fallbackName, email: sender.trim() };
+}
+
+/** Brevo transactional API over https (port 443): works where shared hosting blocks outgoing SMTP ports. */
+export class BrevoApiMailer implements Mailer {
+  readonly dev = false;
+  readonly describe: string;
+  private readonly sender: { name: string; email: string };
+
+  constructor(
+    private readonly apiKey: string,
+    sender: string,
+    private readonly fetcher: typeof fetch = fetch,
+  ) {
+    this.sender = parseSender(sender);
+    this.describe = `API Brevo (https) sebagai ${this.sender.email || "(MAIL_FROM kosong)"}`;
+  }
+
+  async send(to: string, subject: string, text: string, button?: Button | null): Promise<void> {
+    if (!this.sender.email) throw new MailError("sender", "MAIL_FROM kosong");
+    let r: Response;
+    try {
+      r = await this.fetcher("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: { "api-key": this.apiKey.trim(), "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ sender: this.sender, to: [{ email: to }], subject, textContent: text, htmlContent: renderHtml(text, button) }),
+        signal: AbortSignal.timeout(20_000),
+      });
+    } catch (e) {
+      throw new MailError("connection", (e as Error).name || "fetch failed");
+    }
+    if (r.ok) return;
+    const body = (await r.text().catch(() => "")).slice(0, 300);
+    if (r.status === 401 || r.status === 403) throw new MailError("auth", `Brevo ${r.status}: ${body}`);
+    if (/sender/i.test(body)) throw new MailError("sender", `Brevo ${r.status}: ${body}`);
+    if (/email|recipient|to\b/i.test(body) && r.status === 400) throw new MailError("recipient", `Brevo ${r.status}: ${body}`);
+    throw new MailError("smtp", `Brevo ${r.status}: ${body}`);
+  }
+}
+
 export function buildMailer(c: Config, opts: { print?: boolean } = {}): Mailer {
+  if (c.BREVO_API_KEY) return new BrevoApiMailer(c.BREVO_API_KEY, c.MAIL_FROM);
   // A login name without its password cannot work: treat it as not configured.
   const ready = !!c.SMTP_HOST && !(c.SMTP_USER && !c.SMTP_PASSWORD);
   if (ready) return new SmtpMailer(c.SMTP_HOST, c.SMTP_PORT, c.SMTP_USER, c.SMTP_PASSWORD, c.MAIL_FROM);

@@ -11,7 +11,7 @@ import {
   safeEqual,
   sha256Hex,
   verifyPassword
-} from "./chunk-GLPT5B3I.js";
+} from "./chunk-43JU366V.js";
 import {
   DbLifecycle,
   __export,
@@ -25,7 +25,7 @@ import {
   missingProviders,
   searchConfigured,
   uploadDir
-} from "./chunk-IPYKFRGQ.js";
+} from "./chunk-BITNPXL5.js";
 
 // src/app.ts
 import { existsSync } from "node:fs";
@@ -330,11 +330,11 @@ var EMAIL = /^[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,}$/;
 import nodemailer from "nodemailer";
 var KIND_HELP = {
   not_configured: "Email belum diatur. Isi SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD dan MAIL_FROM di hPanel (Hostinger email: smtp.hostinger.com port 465).",
-  auth: "Login SMTP ditolak. Periksa SMTP_USER dan SMTP_PASSWORD (untuk Gmail: pakai 'Sandi aplikasi' 16 huruf).",
-  connection: "Tidak bisa terhubung ke server SMTP. Periksa SMTP_HOST/SMTP_PORT (Hostinger: smtp.hostinger.com port 465).",
+  auth: "Login ditolak. Untuk API Brevo: periksa BREVO_API_KEY (xkeysib-...). Untuk SMTP: Periksa SMTP_USER dan SMTP_PASSWORD (untuk Gmail: pakai 'Sandi aplikasi' 16 huruf).",
+  connection: "Tidak bisa terhubung ke server email (hosting bisa memblokir port SMTP: pakai BREVO_API_KEY yang lewat https). Periksa SMTP_HOST/SMTP_PORT (Hostinger: smtp.hostinger.com port 465).",
   tls: "Gagal membuat koneksi aman (TLS). Pakai port 465 (SSL) atau 587 (STARTTLS).",
   recipient: "Alamat penerima ditolak oleh server email (alamat tidak ada atau tidak bisa menerima pesan).",
-  sender: "Alamat pengirim (MAIL_FROM) ditolak. MAIL_FROM harus alamat yang boleh dipakai oleh akun SMTP_USER.",
+  sender: "Alamat pengirim (MAIL_FROM) ditolak. MAIL_FROM harus alamat yang boleh dipakai akun ini (Brevo: sender atau domain yang sudah terverifikasi).",
   smtp: "Server SMTP menolak pesan."
 };
 var MailError = class extends Error {
@@ -426,7 +426,45 @@ var SmtpMailer = class {
     if (info.rejected && info.rejected.length) throw new MailError("recipient", "recipient refused");
   }
 };
+function parseSender(sender, fallbackName = "Ventra") {
+  const m = sender.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
+  return m ? { name: m[1].trim() || fallbackName, email: m[2].trim() } : { name: fallbackName, email: sender.trim() };
+}
+var BrevoApiMailer = class {
+  constructor(apiKey, sender, fetcher = fetch) {
+    this.apiKey = apiKey;
+    this.fetcher = fetcher;
+    this.sender = parseSender(sender);
+    this.describe = `API Brevo (https) sebagai ${this.sender.email || "(MAIL_FROM kosong)"}`;
+  }
+  apiKey;
+  fetcher;
+  dev = false;
+  describe;
+  sender;
+  async send(to, subject, text2, button) {
+    if (!this.sender.email) throw new MailError("sender", "MAIL_FROM kosong");
+    let r;
+    try {
+      r = await this.fetcher("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: { "api-key": this.apiKey.trim(), "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ sender: this.sender, to: [{ email: to }], subject, textContent: text2, htmlContent: renderHtml(text2, button) }),
+        signal: AbortSignal.timeout(2e4)
+      });
+    } catch (e) {
+      throw new MailError("connection", e.name || "fetch failed");
+    }
+    if (r.ok) return;
+    const body = (await r.text().catch(() => "")).slice(0, 300);
+    if (r.status === 401 || r.status === 403) throw new MailError("auth", `Brevo ${r.status}: ${body}`);
+    if (/sender/i.test(body)) throw new MailError("sender", `Brevo ${r.status}: ${body}`);
+    if (/email|recipient|to\b/i.test(body) && r.status === 400) throw new MailError("recipient", `Brevo ${r.status}: ${body}`);
+    throw new MailError("smtp", `Brevo ${r.status}: ${body}`);
+  }
+};
 function buildMailer(c, opts = {}) {
+  if (c.BREVO_API_KEY) return new BrevoApiMailer(c.BREVO_API_KEY, c.MAIL_FROM);
   const ready = !!c.SMTP_HOST && !(c.SMTP_USER && !c.SMTP_PASSWORD);
   if (ready) return new SmtpMailer(c.SMTP_HOST, c.SMTP_PORT, c.SMTP_USER, c.SMTP_PASSWORD, c.MAIL_FROM);
   return isProduction(c) ? new DisabledMailer() : new DevMailer(opts.print ?? true);
@@ -851,7 +889,7 @@ async function authRoutes(app, { services: s }) {
 }
 
 // src/modules/health/routes.ts
-var VERSION = "0.2.1" + (true ? "+202612190422" : "");
+var VERSION = "0.2.1" + (true ? "+202612190514" : "");
 async function healthRoutes(app, opts) {
   app.get("/health", async () => {
     const database = opts.dbState?.status ?? "not_configured";

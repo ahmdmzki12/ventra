@@ -56,6 +56,8 @@ var envSchema = z.object({
   SMTP_USER: z.string().default(""),
   SMTP_PASSWORD: z.string().default(""),
   MAIL_FROM: z.string().default(""),
+  // Brevo HTTP API key (xkeysib-...): sends over https (port 443) instead of SMTP, for hosts that block outgoing SMTP
+  BREVO_API_KEY: z.string().default(""),
   EMAIL_VERIFY_HOURS: int(24),
   PASSWORD_RESET_MINUTES: int(60),
   EMAIL_DNS_CHECK: bool(true),
@@ -521,4 +523,4 @@ export {
   migrate,
   DbLifecycle
 };
-//# sourceMappingURL=chunk-IPYKFRGQ.js.map
+//# sourceMappingURL=chunk-BITNPXL5.js.map

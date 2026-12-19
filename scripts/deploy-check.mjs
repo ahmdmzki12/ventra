@@ -57,15 +57,14 @@ if (!existsSync(envFile)) {
     GEMINI_API_KEY: "key Gemini",
     LLM_TEXT_MODEL: "model Gemini",
     TAVILY_API_KEY: "key Tavily",
-    SMTP_HOST: "server email",
-    SMTP_USER: "login email",
-    SMTP_PASSWORD: "sandi email",
     MAIL_FROM: "alamat pengirim",
     GOOGLE_CLIENT_ID: "Google Login",
     GOOGLE_CLIENT_SECRET: "Google Login",
     ADMIN_EMAILS: "akun admin",
   };
   for (const [k, what] of Object.entries(need)) env[k] ? ok(`${k} terisi`) : fail(`${k} kosong (${what})`);
+  if (env.BREVO_API_KEY) ok("BREVO_API_KEY terisi (email lewat API Brevo, https)");
+  else for (const k of ["SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD"]) env[k] ? ok(`${k} terisi`) : fail(`${k} kosong (atau isi BREVO_API_KEY)`);
   const base = env.PUBLIC_BASE_URL ?? "";
   if (base.includes("GANTI-DENGAN")) fail("PUBLIC_BASE_URL masih contoh; isi domain Anda");
   else if (base && !base.startsWith("https://")) fail("PUBLIC_BASE_URL harus https:// (cookie login aman hanya lewat https)");
@@ -73,7 +72,7 @@ if (!existsSync(envFile)) {
   for (const k of ["PORT", "HOST", "NODE_ENV"]) if (env[k]) fail(`${k} jangan diisi di Hostinger`);
   if (env.DATABASE_URL && /127\.0\.0\.1:3307|ventra_dev|ventra_test/.test(env.DATABASE_URL)) fail("DATABASE_URL masih database lokal (Docker)");
   if (!env.DATABASE_URL) note("DATABASE_URL kosong di file: isi lewat wizard 'Connect a database' di hPanel");
-  if (env.SMTP_PORT && !["465", "587"].includes(env.SMTP_PORT)) note(`SMTP_PORT ${env.SMTP_PORT}: biasanya 465 (SSL) atau 587`);
+  if (env.SMTP_PORT && !env.BREVO_API_KEY && !["465", "587", "2525"].includes(env.SMTP_PORT)) note(`SMTP_PORT ${env.SMTP_PORT}: biasanya 465 (SSL) atau 587`);
   if (env.EMAIL_DNS_CHECK === "0") note("EMAIL_DNS_CHECK=0: sebaiknya 1 di produksi");
 }
 

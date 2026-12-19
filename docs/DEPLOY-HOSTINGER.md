@@ -124,6 +124,7 @@ Atau buka langsung `https://ventra.example.id/health`; hasil yang benar:
 | `providers_missing` berisi `search` | Tavily belum diisi | Isi `TAVILY_API_KEY` |
 | Situs tidak terbuka / 503 dari Hostinger | Build atau start gagal | Buka log build di hPanel; pastikan Node 22, build command kosong (atau `npm run build`), dan entry file `apps/api/dist/server.js` |
 | Login Google: `redirect_uri_mismatch` | URI belum didaftarkan | Langkah 6; harus sama persis, termasuk `https` |
+| Email gagal: *Tidak bisa terhubung ke server email* | Hostinger memblokir port SMTP keluar | Pakai API Brevo lewat https: isi `BREVO_API_KEY` (xkeysib-...) dan `MAIL_FROM` dengan sender yang terverifikasi di Brevo; SMTP_* boleh dikosongkan |
 | Email verifikasi tidak masuk | SMTP ditolak | Panel admin → **Log error** menyebut penyebabnya; untuk Gmail pakai *Sandi aplikasi* |
 | Setelah login langsung keluar lagi | Situs dibuka lewat `http` | Aktifkan SSL di hPanel; cookie login hanya dikirim lewat https |
 
