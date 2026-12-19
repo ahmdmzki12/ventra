@@ -29,7 +29,7 @@ import {
 
 // src/app.ts
 import { existsSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname as dirname2, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import fastifyCookie from "@fastify/cookie";
 import fastifyStatic from "@fastify/static";
@@ -53,8 +53,8 @@ var ApiError = class extends Error {
 
 // src/lib/security-headers.ts
 var CSP = "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
-function securityHeaders(app2) {
-  app2.addHook("onSend", async (req, reply) => {
+function securityHeaders(app) {
+  app.addHook("onSend", async (req, reply) => {
     reply.header("Content-Security-Policy", CSP);
     reply.header("X-Content-Type-Options", "nosniff");
     reply.header("Referrer-Policy", "no-referrer");
@@ -168,14 +168,14 @@ var AccountDelete = z.object({ confirm: z.string().max(1e3).default("") });
 async function removeFiles(paths) {
   await Promise.all(paths.map((p) => rm(p, { force: true })));
 }
-async function accountRoutes(app2, { services: s }) {
-  app2.post("/api/v1/account/onboarding", async (req) => {
+async function accountRoutes(app, { services: s }) {
+  app.post("/api/v1/account/onboarding", async (req) => {
     const u = await currentUser(s, req);
     const { goal } = parseBody(Onboarding, req.body);
     await s.repo.completeOnboarding(u.id, goal ?? null);
     return { user: userView(await s.repo.getUser(u.id)) };
   });
-  app2.get("/api/v1/subscription", async (req) => {
+  app.get("/api/v1/subscription", async (req) => {
     const u = await currentUser(s, req);
     if (u.isGuest) {
       const used2 = await s.repo.countGuestMissions(u.id);
@@ -185,7 +185,7 @@ async function accountRoutes(app2, { services: s }) {
     const used = await s.repo.countStartedThisMonth(u.id);
     return { plan: u.plan, limit: planLimit(u.plan), used, remaining: missionsRemaining(u.plan, used), plans: PLAN_MONTHLY_MISSIONS };
   });
-  app2.patch("/api/v1/account/profile", async (req) => {
+  app.patch("/api/v1/account/profile", async (req) => {
     const u = await sessionUser(s, req);
     const name = squash(parseBody(ProfileBody, req.body).name);
     if (name.length < 2 || name.length > 80 || /[<>\x00-\x1f]/.test(name)) {
@@ -195,7 +195,7 @@ async function accountRoutes(app2, { services: s }) {
     await s.audit("account.name_changed", req, u);
     return { user: userView(await s.repo.getUser(u.id)) };
   });
-  app2.post("/api/v1/account/password", async (req, reply) => {
+  app.post("/api/v1/account/password", async (req, reply) => {
     const u = await currentUser(s, req);
     if (u.isGuest) throw new ApiError("FORBIDDEN", "Akun tamu tidak memakai kata sandi.", 403);
     const b = parseBody(PasswordBody, req.body);
@@ -210,7 +210,7 @@ async function accountRoutes(app2, { services: s }) {
     await s.audit("account.password_changed", req, u);
     return authResponse(s, reply, u.id, 200, { ok: true });
   });
-  app2.delete("/api/v1/account", async (req, reply) => {
+  app.delete("/api/v1/account", async (req, reply) => {
     const u = await sessionUser(s, req);
     if (u.role === "admin") {
       throw new ApiError("FORBIDDEN", "Akun admin tidak bisa dihapus dari sini. Cabut dulu peran admin (ADMIN_EMAILS atau CLI).", 403);
@@ -224,7 +224,7 @@ async function accountRoutes(app2, { services: s }) {
     reply.clearCookie(COOKIE, { path: "/" });
     return { ok: true };
   });
-  app2.delete("/api/v1/account/data", async (req) => {
+  app.delete("/api/v1/account/data", async (req) => {
     const u = await currentUser(s, req);
     await s.audit("account.data_deleted", req, u);
     await removeFiles(await s.repo.deleteUserData(u.id));
@@ -615,13 +615,13 @@ var ForgotBody = z2.object({ email: z2.string().max(1e3) });
 var ResetBody = z2.object({ token: z2.string().max(500), password: z2.string().max(1e3) });
 var passwordOk = (pw) => pw.length >= 8 && pw.length <= 200;
 var secondsSince = (d) => d ? (Date.now() - d.getTime()) / 1e3 : Infinity;
-async function authRoutes(app2, { services: s }) {
+async function authRoutes(app, { services: s }) {
   const blockCheck = async (req) => {
     if (await s.repo.ipBlocked(req.ip)) {
       throw new ApiError("IP_BLOCKED", "Akses dari jaringan ini diblokir. Hubungi admin Ventra jika ini keliru.", 403);
     }
   };
-  app2.post("/api/v1/auth/register", async (req, reply) => {
+  app.post("/api/v1/auth/register", async (req, reply) => {
     await blockCheck(req);
     const rkey = `register|${req.ip}`;
     if (s.registerLimiter.blocked(rkey)) {
@@ -656,7 +656,7 @@ async function authRoutes(app2, { services: s }) {
     await s.repo.touchLogin(uid, req.ip);
     return authResponse(s, reply, uid, 201, { verification_sent: sent });
   });
-  app2.post("/api/v1/auth/verify", async (req) => {
+  app.post("/api/v1/auth/verify", async (req) => {
     const t = parseBody(TokenBody, req.body).token.trim();
     const u = t ? await s.repo.getUserByVerifyHash(hashToken(t)) : void 0;
     if (!u) throw new ApiError("VERIFY_INVALID", "Link verifikasi tidak valid atau sudah dipakai.", 400);
@@ -665,7 +665,7 @@ async function authRoutes(app2, { services: s }) {
     await s.audit("auth.verified", req, u);
     return { ok: true };
   });
-  app2.post("/api/v1/auth/verify/resend", async (req) => {
+  app.post("/api/v1/auth/verify/resend", async (req) => {
     const u = await sessionUser(s, req);
     if (u.emailVerified) return { ok: true, already_verified: true };
     const wait = Math.ceil(RESEND_COOLDOWN_S - secondsSince(u.verifySentAt));
@@ -679,7 +679,7 @@ async function authRoutes(app2, { services: s }) {
     await s.audit("auth.verify_resent", req, u);
     return { ok: true, cooldown: RESEND_COOLDOWN_S };
   });
-  app2.post("/api/v1/auth/login", async (req, reply) => {
+  app.post("/api/v1/auth/login", async (req, reply) => {
     await blockCheck(req);
     const c = parseBody(Credentials, req.body);
     const email = c.email.trim().toLowerCase();
@@ -702,7 +702,7 @@ async function authRoutes(app2, { services: s }) {
     await s.repo.touchLogin(u.id, req.ip);
     return authResponse(s, reply, u.id);
   });
-  app2.post("/api/v1/auth/guest", async (req, reply) => {
+  app.post("/api/v1/auth/guest", async (req, reply) => {
     await blockCheck(req);
     const ip = req.ip;
     if (ip && s.config.GUEST_PER_IP_DAYS > 0 && await s.repo.guestCountByIp(ip, s.config.GUEST_PER_IP_DAYS) >= 1) {
@@ -722,7 +722,7 @@ async function authRoutes(app2, { services: s }) {
     await s.audit("auth.guest", req, await s.repo.getUser(uid));
     return authResponse(s, reply, uid, 201);
   });
-  app2.get("/api/v1/auth/session", async (req) => {
+  app.get("/api/v1/auth/session", async (req) => {
     try {
       return { user: userView(await sessionUser(s, req)) };
     } catch (e) {
@@ -730,8 +730,8 @@ async function authRoutes(app2, { services: s }) {
       throw e;
     }
   });
-  app2.get("/api/v1/auth/me", async (req) => ({ user: userView(await sessionUser(s, req)) }));
-  app2.post("/api/v1/auth/logout", async (req, reply) => {
+  app.get("/api/v1/auth/me", async (req) => ({ user: userView(await sessionUser(s, req)) }));
+  app.post("/api/v1/auth/logout", async (req, reply) => {
     const u = await sessionUser(s, req);
     const tok = currentToken(req);
     if (tok) await s.repo.deleteSession(hashToken(tok));
@@ -739,7 +739,7 @@ async function authRoutes(app2, { services: s }) {
     reply.clearCookie(COOKIE, { path: "/" });
     return { ok: true };
   });
-  app2.post("/api/v1/auth/forgot", async (req) => {
+  app.post("/api/v1/auth/forgot", async (req) => {
     await blockCheck(req);
     const email = parseBody(ForgotBody, req.body).email.trim().toLowerCase().slice(0, 254);
     const key = `forgot|${req.ip}`;
@@ -767,12 +767,12 @@ async function authRoutes(app2, { services: s }) {
     if (!u.resetExpires || u.resetExpires < /* @__PURE__ */ new Date()) throw new ApiError("RESET_EXPIRED", "Link atur ulang sudah kedaluwarsa.", 410);
     return u;
   };
-  app2.get("/api/v1/auth/reset/:token", async (req) => {
+  app.get("/api/v1/auth/reset/:token", async (req) => {
     const u = await resetUser(req.params.token);
     const at = u.email.indexOf("@");
     return { ok: true, email: at > 1 ? `${u.email[0]}\u2022\u2022\u2022${u.email.slice(at - 1)}` : u.email };
   });
-  app2.post("/api/v1/auth/reset", async (req) => {
+  app.post("/api/v1/auth/reset", async (req) => {
     const b = parseBody(ResetBody, req.body);
     const u = await resetUser(b.token);
     if (!passwordOk(b.password)) throw new ApiError("INVALID_INPUT", "Kata sandi minimal 8 karakter.", 422);
@@ -780,7 +780,7 @@ async function authRoutes(app2, { services: s }) {
     await s.audit("auth.password_reset", req, u);
     return { ok: true };
   });
-  app2.get("/api/v1/auth/providers", async () => ({
+  app.get("/api/v1/auth/providers", async () => ({
     google: s.oauth.configured("google"),
     apple: s.oauth.configured("apple"),
     dev: s.config.NODE_ENV !== "production",
@@ -790,7 +790,7 @@ async function authRoutes(app2, { services: s }) {
     reply.clearCookie(OAUTH_COOKIE, { path: OAUTH_PATH });
     return reply.redirect(`/oauth-error/${encodeURIComponent(code)}`, 303);
   };
-  app2.get("/api/v1/auth/oauth/:provider/start", async (req, reply) => {
+  app.get("/api/v1/auth/oauth/:provider/start", async (req, reply) => {
     const { provider } = req.params;
     const pub = new URL(s.config.PUBLIC_BASE_URL);
     const local = /* @__PURE__ */ new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
@@ -836,14 +836,14 @@ async function authRoutes(app2, { services: s }) {
     setSessionCookie(s, reply, await newSession(s, uid));
     return reply.redirect(u.onboardedAt ? "/dashboard" : "/onboarding", 303);
   };
-  app2.get(
+  app.get(
     "/api/v1/auth/oauth/:provider/callback",
     async (req, reply) => {
       if (req.query.error) return oauthFail(reply, "cancelled");
       return oauthComplete(req, reply, req.params.provider, req.query.code ?? "", req.query.state ?? "");
     }
   );
-  app2.post("/api/v1/auth/oauth/:provider/callback", async (req, reply) => {
+  app.post("/api/v1/auth/oauth/:provider/callback", async (req, reply) => {
     const f = req.body ?? {};
     if (f.error) return oauthFail(reply, "cancelled");
     return oauthComplete(req, reply, req.params.provider, f.code ?? "", f.state ?? "");
@@ -852,8 +852,8 @@ async function authRoutes(app2, { services: s }) {
 
 // src/modules/health/routes.ts
 var VERSION = "0.2.0";
-async function healthRoutes(app2, opts) {
-  app2.get("/health", async () => {
+async function healthRoutes(app, opts) {
+  app.get("/health", async () => {
     const database = opts.dbState?.status ?? "not_configured";
     return {
       status: database === "ready" ? "ok" : "degraded",
@@ -865,9 +865,9 @@ async function healthRoutes(app2, opts) {
 }
 
 // src/modules/uploads/routes.ts
+import { chmod, mkdir, writeFile } from "node:fs/promises";
 import { randomUUID as randomUUID2 } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 // src/lib/image.ts
 import { crc32 } from "node:zlib";
@@ -1033,55 +1033,49 @@ var UPLOAD_MSG = {
 };
 
 // src/modules/uploads/routes.ts
-var tooLarge = () => new ApiError("UPLOAD_REJECTED", "File terlalu besar.", 413);
-async function uploadRoutes(app2, { services: s }) {
-  const max2 = maxUploadBytes(s.config);
-  const users = /* @__PURE__ */ new WeakMap();
-  app2.removeAllContentTypeParsers();
-  app2.addContentTypeParser("*", { parseAs: "buffer", bodyLimit: max2 }, (_req, body, done) => done(null, body));
-  app2.setErrorHandler((err, _req, reply) => {
-    if (err instanceof ApiError) return reply.status(err.status).send(err.body());
-    if (err.code === "FST_ERR_CTP_BODY_TOO_LARGE") return reply.status(413).send(tooLarge().body());
-    throw err;
-  });
-  app2.post(
-    "/api/v1/uploads",
-    {
-      // Sign-in is checked before the body is read, so strangers cannot make the server read 8 MB.
-      onRequest: async (req) => {
-        users.set(req, await currentUser(s, req));
-        if (Number(req.headers["content-length"] ?? 0) > max2) throw tooLarge();
-      }
-    },
-    async (req, reply) => {
-      const user = users.get(req);
-      const declared = String(req.headers["content-type"] ?? "").split(";")[0].trim().toLowerCase();
-      let mime;
-      let data;
-      try {
-        mime = validateUpload(declared, req.body, max2);
-        data = stripMetadata(mime, req.body);
-      } catch (e) {
-        if (e instanceof UploadError) {
-          throw new ApiError("UPLOAD_REJECTED", UPLOAD_MSG[e.message] ?? "Gambar tidak bisa diproses. Gunakan PNG, JPEG, atau WebP.", 400);
-        }
-        throw e;
-      }
-      const dir = join(uploadDir(s.config), user.id);
-      await mkdir(dir, { recursive: true, mode: 448 });
-      const path = join(dir, `${randomUUID2().replace(/-/g, "")}${EXT[mime]}`);
-      await writeFile(path, data, { mode: 384 });
-      const id = await s.repo.addUpload({
-        owner: user.id,
-        path,
-        mime,
-        bytes: data.length,
-        sha256: sha256Hex(data),
-        retentionDays: s.config.UPLOAD_RETENTION_DAYS
-      });
-      return reply.status(201).send({ upload_id: id, mime, bytes: data.length });
-    }
+var STATUS = {
+  "empty file": 400,
+  "file too large": 413,
+  "unsupported file type": 400,
+  "declared type does not match file content": 400,
+  "image could not be decoded": 400
+};
+async function uploadRoutes(app, { services: s }) {
+  const maxBytes = maxUploadBytes(s.config);
+  const dir = uploadDir(s.config);
+  const limit = maxBytes + 1024 * 1024;
+  app.addContentTypeParser(
+    ["image/jpeg", "image/png", "image/webp", "application/octet-stream", "text/html"],
+    { parseAs: "buffer", bodyLimit: limit },
+    (_req, body, done) => done(null, body)
   );
+  app.post("/api/v1/uploads", { bodyLimit: limit }, async (req, reply) => {
+    const u = await currentUser(s, req);
+    const data = Buffer.isBuffer(req.body) ? req.body : void 0;
+    const declared = String(req.headers["content-type"] ?? "").split(";")[0].trim();
+    let mime;
+    try {
+      mime = validateUpload(declared, data, maxBytes);
+    } catch (e) {
+      if (e instanceof UploadError) throw new ApiError("UPLOAD_REJECTED", UPLOAD_MSG[e.message] ?? e.message, STATUS[e.message] ?? 400);
+      throw e;
+    }
+    const clean = stripMetadata(mime, data);
+    const name = `${randomUUID2().replace(/-/g, "")}${EXT[mime]}`;
+    const path = join(dir, u.id, name);
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, clean, { mode: 384 });
+    await chmod(path, 384);
+    const id = await s.repo.addUpload({
+      owner: u.id,
+      path,
+      mime,
+      bytes: clean.length,
+      sha256: sha256Hex(clean),
+      retentionDays: s.config.UPLOAD_RETENTION_DAYS
+    });
+    return reply.code(201).send({ upload_id: id, mime, bytes: clean.length });
+  });
 }
 
 // src/modules/missions/routes.ts
@@ -4087,7 +4081,7 @@ function missionView(m) {
 var AfterQuery = z4.object({ after: z4.coerce.number().int().min(0).default(0) });
 var InputBody = z4.record(z4.string(), z4.unknown());
 var missionLink = (s, mid) => `${linkBase(s)}/missions/${mid}`;
-async function missionRoutes(app2, { services: s }) {
+async function missionRoutes(app, { services: s }) {
   async function own(req, mid) {
     const u = await currentUser(s, req);
     const m = await s.repo.getMission(u.id, mid);
@@ -4126,7 +4120,7 @@ async function missionRoutes(app2, { services: s }) {
     await s.repo.markStarted(m.id);
     s.queue.kick();
   }
-  app2.post("/api/v1/missions", async (req, reply) => {
+  app.post("/api/v1/missions", async (req, reply) => {
     const u = await currentUser(s, req);
     const body = parseBody(missionCreate, req.body);
     const schema = body.type === "smart_purchase" ? smartPurchaseInput : businessStarterInput;
@@ -4148,21 +4142,21 @@ async function missionRoutes(app2, { services: s }) {
     await s.audit("mission.create", req, u, null, { mission: m.id, type: body.type });
     return reply.code(201).send(missionView(m));
   });
-  app2.get("/api/v1/missions", async (req) => {
+  app.get("/api/v1/missions", async (req) => {
     const u = await currentUser(s, req);
     return { missions: (await s.repo.listMissions(u.id)).map(missionView) };
   });
-  app2.get("/api/v1/missions/:mid", async (req) => missionView((await own(req, req.params.mid)).m));
-  app2.get("/api/v1/missions/:mid/events", async (req) => {
+  app.get("/api/v1/missions/:mid", async (req) => missionView((await own(req, req.params.mid)).m));
+  app.get("/api/v1/missions/:mid/events", async (req) => {
     const { m } = await own(req, req.params.mid);
     const { after } = parseBody(AfterQuery, req.query);
     return { events: await s.repo.listEvents(m.id, after) };
   });
-  app2.get("/api/v1/missions/:mid/evidence", async (req) => {
+  app.get("/api/v1/missions/:mid/evidence", async (req) => {
     const { m } = await own(req, req.params.mid);
     return { evidence: await s.repo.listEvidence(m.id) };
   });
-  app2.get("/api/v1/missions/:mid/report", async (req) => {
+  app.get("/api/v1/missions/:mid/report", async (req) => {
     const { m } = await own(req, req.params.mid);
     const r = await s.repo.getReport(m.id);
     if (!r || m.status !== S.COMPLETED) {
@@ -4170,13 +4164,13 @@ async function missionRoutes(app2, { services: s }) {
     }
     return r;
   });
-  app2.post("/api/v1/missions/:mid/run", async (req, reply) => {
+  app.post("/api/v1/missions/:mid/run", async (req, reply) => {
     const { u, m } = await own(req, req.params.mid);
     await launch(u, m);
     await s.audit("mission.run", req, u, null, { mission: m.id });
     return reply.code(202).send({ id: m.id, status: S.PLANNING });
   });
-  app2.post("/api/v1/missions/:mid/input", async (req, reply) => {
+  app.post("/api/v1/missions/:mid/input", async (req, reply) => {
     const { u, m } = await own(req, req.params.mid);
     if (m.status !== S.WAITING_FOR_INPUT) throw new ApiError("INVALID_STATE_TRANSITION", "Misi tidak sedang menunggu input.", 409);
     const body = parseBody(InputBody, req.body);
@@ -4199,7 +4193,7 @@ async function missionRoutes(app2, { services: s }) {
     await launch(u, await s.repo.getMission(u.id, m.id));
     return reply.code(202).send({ id: m.id, status: S.PLANNING });
   });
-  app2.post("/api/v1/missions/:mid/retry", async (req, reply) => {
+  app.post("/api/v1/missions/:mid/retry", async (req, reply) => {
     const { u, m } = await own(req, req.params.mid);
     if (m.status !== S.FAILED) throw new ApiError("INVALID_STATE_TRANSITION", "Hanya misi yang gagal yang bisa dicoba lagi.", 409);
     requireProviders();
@@ -4208,7 +4202,7 @@ async function missionRoutes(app2, { services: s }) {
     await s.audit("mission.retry", req, u, null, { mission: m.id });
     return reply.code(202).send({ id: m.id, status: S.PLANNING });
   });
-  app2.post("/api/v1/missions/:mid/cancel", async (req) => {
+  app.post("/api/v1/missions/:mid/cancel", async (req) => {
     const { u, m } = await own(req, req.params.mid);
     try {
       if (!isStatus(m.status)) throw new InvalidTransition(`${m.status} -> cancelled is not allowed`);
@@ -4222,11 +4216,11 @@ async function missionRoutes(app2, { services: s }) {
     await s.audit("mission.cancel", req, u, null, { mission: m.id });
     return missionView(await s.repo.getMission(u.id, m.id));
   });
-  app2.get("/api/v1/missions/:mid/actions", async (req) => {
+  app.get("/api/v1/missions/:mid/actions", async (req) => {
     const { m } = await own(req, req.params.mid);
     return { actions: actionState(await s.repo.listEvents(m.id, 0, 5e3)) };
   });
-  app2.post("/api/v1/missions/:mid/actions/:aid", async (req) => {
+  app.post("/api/v1/missions/:mid/actions/:aid", async (req) => {
     const { u, m } = await own(req, req.params.mid);
     const { decision } = parseBody(actionDecision, req.body);
     const aid = req.params.aid;
@@ -4335,7 +4329,7 @@ function csv(reply, name, header, rows) {
 async function removeFiles2(paths) {
   await Promise.all(paths.map((p) => rm2(p, { force: true })));
 }
-async function adminRoutes(app2, { services: s }) {
+async function adminRoutes(app, { services: s }) {
   const A = "/api/v1/admin";
   async function target(uid) {
     const u = await s.repo.getUser(uid);
@@ -4348,17 +4342,17 @@ async function adminRoutes(app2, { services: s }) {
     return m;
   }
   const ownerOf = async (m) => await s.repo.getUser(m.owner) ?? null;
-  app2.get(`${A}/stats`, async (req) => {
+  app.get(`${A}/stats`, async (req) => {
     await adminUser(s, req);
     return s.repo.adminStats();
   });
-  app2.get(`${A}/users`, async (req) => {
+  app.get(`${A}/users`, async (req) => {
     await adminUser(s, req);
     const p = parseBody(Page, req.query);
     const { total, rows } = await s.repo.adminUsers({ q: p.q || void 0, kind: p.kind || void 0, offset: p.offset, limit: p.limit });
     return { total, users: rows.map(adminUserView) };
   });
-  app2.get(`${A}/users/:uid`, async (req) => {
+  app.get(`${A}/users/:uid`, async (req) => {
     await adminUser(s, req);
     const u = await target(req.params.uid);
     return {
@@ -4369,7 +4363,7 @@ async function adminRoutes(app2, { services: s }) {
       activity: (await s.repo.listAudit({ userId: u.id, limit: 30 })).map(auditView)
     };
   });
-  app2.delete(`${A}/users/:uid`, async (req) => {
+  app.delete(`${A}/users/:uid`, async (req) => {
     const admin = await adminUser(s, req);
     const u = await target(req.params.uid);
     if (u.id === admin.id) throw new ApiError("FORBIDDEN", "Anda tidak bisa menghapus akun Anda sendiri.", 403);
@@ -4385,7 +4379,7 @@ async function adminRoutes(app2, { services: s }) {
     await s.audit("admin.user_deleted", req, admin, u, { missions_deleted: n });
     return { ok: true };
   });
-  app2.post(`${A}/users/:uid/plan`, async (req) => {
+  app.post(`${A}/users/:uid/plan`, async (req) => {
     const admin = await adminUser(s, req);
     const u = await target(req.params.uid);
     const { plan } = parseBody(PlanBody, req.body);
@@ -4394,14 +4388,14 @@ async function adminRoutes(app2, { services: s }) {
     await s.audit("admin.plan_changed", req, admin, u, { old: u.plan, new: plan });
     return { user: adminUserView(await target(u.id)) };
   });
-  app2.post(`${A}/users/:uid/verify`, async (req) => {
+  app.post(`${A}/users/:uid/verify`, async (req) => {
     const admin = await adminUser(s, req);
     const u = await target(req.params.uid);
     await s.repo.markVerified(u.id);
     await s.audit("admin.user_verified", req, admin, u);
     return { user: adminUserView(await target(u.id)) };
   });
-  app2.post(`${A}/users/:uid/resend`, async (req) => {
+  app.post(`${A}/users/:uid/resend`, async (req) => {
     const admin = await adminUser(s, req);
     const u = await target(req.params.uid);
     if (u.emailVerified || u.isGuest) throw new ApiError("INVALID_STATE", "Akun ini sudah terverifikasi.", 409);
@@ -4414,7 +4408,7 @@ async function adminRoutes(app2, { services: s }) {
     await s.audit("admin.verify_resent", req, admin, u);
     return { ok: true };
   });
-  app2.post(`${A}/users/:uid/revoke`, async (req) => {
+  app.post(`${A}/users/:uid/revoke`, async (req) => {
     const admin = await adminUser(s, req);
     const u = await target(req.params.uid);
     if (u.id === admin.id) throw new ApiError("FORBIDDEN", "Gunakan tombol Keluar untuk akun Anda sendiri.", 403);
@@ -4422,7 +4416,7 @@ async function adminRoutes(app2, { services: s }) {
     await s.audit("admin.sessions_revoked", req, admin, u, { sessions: n });
     return { ok: true, sessions: n };
   });
-  app2.post(`${A}/users/:uid/reset-link`, async (req) => {
+  app.post(`${A}/users/:uid/reset-link`, async (req) => {
     const admin = await adminUser(s, req);
     const u = await target(req.params.uid);
     if (u.isGuest) throw new ApiError("INVALID_STATE", "Akun tamu tidak punya email.", 409);
@@ -4435,12 +4429,12 @@ async function adminRoutes(app2, { services: s }) {
     await s.audit("admin.reset_sent", req, admin, u);
     return { ok: true };
   });
-  app2.get(`${A}/ip-blocks`, async (req) => {
+  app.get(`${A}/ip-blocks`, async (req) => {
     await adminUser(s, req);
     const blocks = (await s.repo.listIpBlocks()).map((b) => ({ ip: b.ip, reason: b.reason, created_at: iso(b.createdAt), created_by: b.createdBy }));
     return { blocks, guest_ips: await s.repo.guestIps(), your_ip: req.ip };
   });
-  app2.post(`${A}/ip-blocks`, async (req) => {
+  app.post(`${A}/ip-blocks`, async (req) => {
     const admin = await adminUser(s, req);
     const b = parseBody(IpBody, req.body);
     const ip = validIp(b.ip);
@@ -4450,14 +4444,14 @@ async function adminRoutes(app2, { services: s }) {
     await s.audit("admin.ip_blocked", req, admin, null, { ip_address: ip, reason });
     return { ok: true };
   });
-  app2.delete(`${A}/ip-blocks/:ip`, async (req) => {
+  app.delete(`${A}/ip-blocks/:ip`, async (req) => {
     const admin = await adminUser(s, req);
     const ip = validIp(req.params.ip);
     if (!await s.repo.removeIpBlock(ip)) throw new ApiError("NOT_FOUND", "IP ini tidak sedang diblokir.", 404);
     await s.audit("admin.ip_unblocked", req, admin, null, { ip_address: ip });
     return { ok: true };
   });
-  app2.post(`${A}/guests/cleanup`, async (req) => {
+  app.post(`${A}/guests/cleanup`, async (req) => {
     const admin = await adminUser(s, req);
     const b = parseBody(CleanupBody, req.body);
     const days = b.older_days === "" || b.older_days === null || b.older_days === void 0 ? null : b.older_days;
@@ -4466,7 +4460,7 @@ async function adminRoutes(app2, { services: s }) {
     await s.audit("admin.guests_deleted", req, admin, null, { count: ids.length, ip_address: b.ip || null });
     return { ok: true, deleted: ids.length };
   });
-  app2.get(`${A}/system`, async (req) => {
+  app.get(`${A}/system`, async (req) => {
     await adminUser(s, req);
     const c = s.config;
     return {
@@ -4504,7 +4498,7 @@ async function adminRoutes(app2, { services: s }) {
       your_ip: req.ip
     };
   });
-  app2.post(`${A}/test-email`, async (req) => {
+  app.post(`${A}/test-email`, async (req) => {
     const admin = await adminUser(s, req);
     const to = (parseBody(TestEmailBody, req.body).to || admin.email).trim().toLowerCase();
     if (!EMAIL.test(to)) throw new ApiError("INVALID_INPUT", "Email tujuan tidak valid.", 422);
@@ -4520,7 +4514,7 @@ async function adminRoutes(app2, { services: s }) {
     await s.audit("admin.test_email", req, admin, { email: to }, { ok: true });
     return { ok: true, to, dev: s.mailer.dev };
   });
-  app2.get(`${A}/export/users.csv`, async (req, reply) => {
+  app.get(`${A}/export/users.csv`, async (req, reply) => {
     await adminUser(s, req);
     const { kind } = parseBody(Page, req.query);
     const { rows } = await s.repo.adminUsers({ kind: kind || void 0, offset: 0, limit: 1e5 });
@@ -4544,7 +4538,7 @@ async function adminRoutes(app2, { services: s }) {
       ])
     );
   });
-  app2.get(`${A}/export/audit.csv`, async (req, reply) => {
+  app.get(`${A}/export/audit.csv`, async (req, reply) => {
     await adminUser(s, req);
     const q = parseBody(AuditQuery, req.query);
     const rows = await s.repo.listAudit({ action: q.action || void 0, q: q.q || void 0, limit: 2e4 });
@@ -4555,13 +4549,13 @@ async function adminRoutes(app2, { services: s }) {
       rows.map((e) => [e.id, e.at, e.action, e.actorEmail, e.targetEmail, e.detail ? JSON.stringify(e.detail) : "", e.ip])
     );
   });
-  app2.get(`${A}/missions`, async (req) => {
+  app.get(`${A}/missions`, async (req) => {
     await adminUser(s, req);
     const p = parseBody(Page, req.query);
     const { total, rows } = await s.repo.adminMissions({ status: p.status || void 0, q: p.q || void 0, offset: p.offset, limit: p.limit });
     return { total, missions: rows.map((r) => ({ ...missionView(r.mission), owner: r.mission.owner, owner_email: r.ownerEmail })) };
   });
-  app2.get(`${A}/missions/:mid`, async (req) => {
+  app.get(`${A}/missions/:mid`, async (req) => {
     await adminUser(s, req);
     const m = await mission(req.params.mid);
     const owner = await ownerOf(m);
@@ -4573,7 +4567,7 @@ async function adminRoutes(app2, { services: s }) {
       validation: r?.validation ?? null
     };
   });
-  app2.post(`${A}/missions/:mid/retry`, async (req, reply) => {
+  app.post(`${A}/missions/:mid/retry`, async (req, reply) => {
     const admin = await adminUser(s, req);
     const m = await mission(req.params.mid);
     if (m.status !== S.FAILED) throw new ApiError("INVALID_STATE_TRANSITION", "Hanya misi yang gagal yang bisa dijalankan ulang.", 409);
@@ -4585,7 +4579,7 @@ async function adminRoutes(app2, { services: s }) {
     await s.audit("admin.mission_retried", req, admin, await ownerOf(m), { mission: m.id });
     return reply.code(202).send({ ok: true });
   });
-  app2.post(`${A}/missions/:mid/cancel`, async (req) => {
+  app.post(`${A}/missions/:mid/cancel`, async (req) => {
     const admin = await adminUser(s, req);
     const m = await mission(req.params.mid);
     try {
@@ -4600,13 +4594,13 @@ async function adminRoutes(app2, { services: s }) {
     await s.audit("admin.mission_cancelled", req, admin, await ownerOf(m), { mission: m.id });
     return { ok: true };
   });
-  app2.get(`${A}/audit`, async (req) => {
+  app.get(`${A}/audit`, async (req) => {
     await adminUser(s, req);
     const q = parseBody(AuditQuery, req.query);
     const rows = await s.repo.listAudit({ action: q.action || void 0, q: q.q || void 0, before: q.before || void 0, limit: 50 });
     return { entries: rows.map(auditView) };
   });
-  app2.get(`${A}/errors`, async (req) => {
+  app.get(`${A}/errors`, async (req) => {
     await adminUser(s, req);
     const { before } = parseBody(AuditQuery, req.query);
     const rows = await s.repo.listErrors({ before: before || void 0, limit: 50 });
@@ -4616,7 +4610,7 @@ async function adminRoutes(app2, { services: s }) {
 
 // src/app.ts
 function defaultWebDir() {
-  const here = dirname(fileURLToPath(import.meta.url));
+  const here = dirname2(fileURLToPath(import.meta.url));
   for (const c of [resolve(here, "../../web/dist"), resolve(here, "../web/dist"), resolve(process.cwd(), "apps/web/dist")]) {
     if (existsSync(resolve(c, "index.html"))) return c;
   }
@@ -4628,68 +4622,68 @@ var DB_MESSAGES = {
   error: "Database sedang tidak bisa dihubungi. Coba lagi sebentar lagi."
 };
 async function buildApp(opts) {
-  const { config: config3, services: services2 } = opts;
-  const app2 = Fastify({
+  const { config: config2, services } = opts;
+  const app = Fastify({
     logger: opts.logger ?? false,
     // Trust only the proxies in front of us (count from the right of X-Forwarded-For), never what the client wrote itself
-    trustProxy: config3.TRUST_PROXY === false ? false : (_addr, hop) => hop < config3.TRUST_PROXY,
+    trustProxy: config2.TRUST_PROXY === false ? false : (_addr, hop) => hop < config2.TRUST_PROXY,
     bodyLimit: 1024 * 1024
     // JSON bodies; uploads have their own limit
   });
-  securityHeaders(app2);
-  app2.setErrorHandler((err, _req, reply) => {
+  securityHeaders(app);
+  app.setErrorHandler((err, _req, reply) => {
     if (err instanceof ApiError) return reply.status(err.status).send(err.body());
     const e = err;
     if (e.validation) return reply.status(422).send(new ApiError("INVALID_INPUT", "Data yang dikirim tidak valid.", 422).body());
     if (e.statusCode && e.statusCode >= 400 && e.statusCode < 500) {
       return reply.status(e.statusCode).send(new ApiError("INVALID_INPUT", "Permintaan tidak valid.", e.statusCode, { reason: e.code }).body());
     }
-    app2.log.error(err);
-    services2?.repo.logError("server", `${e.code ?? "error"}: ${err.message ?? ""}`).catch(() => {
+    app.log.error(err);
+    services?.repo.logError("server", `${e.code ?? "error"}: ${err.message ?? ""}`).catch(() => {
     });
     return reply.status(500).send(new ApiError("INTERNAL", "Terjadi kesalahan internal.", 500).body());
   });
-  await app2.register(healthRoutes, { config: config3, dbState: services2?.dbState ?? null });
-  if (services2) {
-    await app2.register(fastifyCookie);
-    app2.addContentTypeParser(
+  await app.register(healthRoutes, { config: config2, dbState: services?.dbState ?? null });
+  if (services) {
+    await app.register(fastifyCookie);
+    app.addContentTypeParser(
       "application/x-www-form-urlencoded",
       { parseAs: "string", bodyLimit: 2e4 },
       (_req, body, done) => done(null, Object.fromEntries(new URLSearchParams(String(body))))
     );
-    app2.addHook("onRequest", async (req) => {
-      if (req.url.startsWith("/api/") && services2.dbState.status !== "ready") {
-        throw new ApiError("DB_UNAVAILABLE", DB_MESSAGES[services2.dbState.status] ?? DB_MESSAGES.error, 503, {
-          database: services2.dbState.status
+    app.addHook("onRequest", async (req) => {
+      if (req.url.startsWith("/api/") && services.dbState.status !== "ready") {
+        throw new ApiError("DB_UNAVAILABLE", DB_MESSAGES[services.dbState.status] ?? DB_MESSAGES.error, 503, {
+          database: services.dbState.status
         });
       }
     });
-    await app2.register(authRoutes, { services: services2 });
-    await app2.register(accountRoutes, { services: services2 });
-    await app2.register(uploadRoutes, { services: services2 });
-    await app2.register(missionRoutes, { services: services2 });
-    await app2.register(adminRoutes, { services: services2 });
+    await app.register(authRoutes, { services });
+    await app.register(accountRoutes, { services });
+    await app.register(uploadRoutes, { services });
+    await app.register(missionRoutes, { services });
+    await app.register(adminRoutes, { services });
   } else {
-    app2.addHook("onRequest", async (req) => {
+    app.addHook("onRequest", async (req) => {
       if (req.url.startsWith("/api/")) throw new ApiError("DB_UNAVAILABLE", DB_MESSAGES.not_configured, 503);
     });
   }
   const webDir = opts.webDir === void 0 ? defaultWebDir() : opts.webDir;
   if (webDir) {
-    await app2.register(fastifyStatic, { root: webDir, wildcard: false, cacheControl: false });
-    app2.setNotFoundHandler((req, reply) => {
+    await app.register(fastifyStatic, { root: webDir, wildcard: false, cacheControl: false });
+    app.setNotFoundHandler((req, reply) => {
       if (req.method === "GET" && !req.url.startsWith("/api/")) return reply.type("text/html").sendFile("index.html");
       return reply.status(404).send(new ApiError("NOT_FOUND", "Tidak ditemukan.", 404).body());
     });
   } else {
-    app2.setNotFoundHandler((req, reply) => {
-      if (config3.NODE_ENV === "development" && req.method === "GET" && !req.url.startsWith("/api/")) {
+    app.setNotFoundHandler((req, reply) => {
+      if (config2.NODE_ENV === "development" && req.method === "GET" && !req.url.startsWith("/api/")) {
         return reply.redirect(`http://localhost:5173${req.url}`, 302);
       }
       return reply.status(404).send(new ApiError("NOT_FOUND", "Tidak ditemukan.", 404).body());
     });
   }
-  return app2;
+  return app;
 }
 
 // src/services.ts
@@ -7525,9 +7519,9 @@ var PIPELINES = {
 
 // src/pipeline/runner.ts
 var MAX_ATTEMPTS = 3;
-async function runMission(repo, config3, prov, pipelines, m, ctx) {
+async function runMission(repo, config2, prov, pipelines, m, ctx) {
   const mid = m.id;
-  const c = ctx ?? new Ctx(repo, config3, prov, m);
+  const c = ctx ?? new Ctx(repo, config2, prov, m);
   const err = (source, message) => repo.logError(source, message, mid, m.owner).catch(() => {
   });
   try {
@@ -8100,30 +8094,30 @@ function buildProviders(c) {
 
 // src/services.ts
 function buildServices(o) {
-  const { config: config3 } = o;
-  const log4 = o.log ?? ((m) => console.log(`[ventra] ${m}`));
-  const pool = config3.DATABASE_URL ? createPool(config3.DATABASE_URL, config3.DB_POOL_SIZE) : null;
+  const { config: config2 } = o;
+  const log3 = o.log ?? ((m) => console.log(`[ventra] ${m}`));
+  const pool = config2.DATABASE_URL ? createPool(config2.DATABASE_URL, config2.DB_POOL_SIZE) : null;
   const repo = new Repo(createDb(pool ?? createPool("mysql://unused@127.0.0.1:1/unused", 1)));
-  const dbState = new DbLifecycle(pool, log4);
-  const providers = o.providers ?? buildProviders(config3);
-  const queue = new MissionQueue({ repo, config: config3, providers, pipelines: o.pipelines ?? PIPELINES, log: (m) => s.log(m) });
+  const dbState = new DbLifecycle(pool, log3);
+  const providers = o.providers ?? buildProviders(config2);
+  const queue = new MissionQueue({ repo, config: config2, providers, pipelines: o.pipelines ?? PIPELINES, log: (m) => s.log(m) });
   const s = {
-    config: config3,
+    config: config2,
     repo,
     dbState,
-    mailer: o.mailer ?? buildMailer(config3),
-    oauth: new OAuthFlows(config3, o.oauthPost),
+    mailer: o.mailer ?? buildMailer(config2),
+    oauth: new OAuthFlows(config2, o.oauthPost),
     limiter: new Limiter(5, 15 * 6e4),
-    registerLimiter: new Limiter(Math.max(1, config3.REGISTER_PER_HOUR), 36e5),
+    registerLimiter: new Limiter(Math.max(1, config2.REGISTER_PER_HOUR), 36e5),
     providers,
     queue,
-    log: log4,
+    log: log3,
     async audit(action, req, actor, target = null, detail = {}) {
       const clean = Object.fromEntries(Object.entries(detail).filter(([, v2]) => v2 !== void 0 && v2 !== null));
       try {
         await repo.audit(action, actor, target, clean, req ? req.ip : null);
       } catch (e) {
-        log4(`audit gagal ditulis (${action}): ${e.message}`);
+        log3(`audit gagal ditulis (${action}): ${e.message}`);
       }
     }
   };
@@ -8145,40 +8139,46 @@ async function onDatabaseReady(s) {
 }
 
 // src/server.ts
-loadDotenv(".env");
-loadDotenv("apps/api/.env");
-var config2 = loadConfig();
-var services = buildServices({ config: config2 });
-var app = await buildApp({ config: config2, services, logger: true });
-var log3 = (m) => app.log.info(m);
-services.log = log3;
-if (!config2.DATABASE_URL) app.log.error("DATABASE_URL kosong: aplikasi jalan tanpa database. Isi DATABASE_URL di hPanel lalu restart.");
-if (isProduction(config2) && /localhost|127\.0\.0\.1/.test(config2.PUBLIC_BASE_URL)) {
-  app.log.error("PUBLIC_BASE_URL masih alamat lokal: link di email dan login Google akan salah. Isi https://domain-anda di hPanel.");
+async function main() {
+  loadDotenv(".env");
+  loadDotenv("apps/api/.env");
+  const config2 = loadConfig();
+  const services = buildServices({ config: config2 });
+  const app = await buildApp({ config: config2, services, logger: true });
+  const log3 = (m) => app.log.info(m);
+  services.log = log3;
+  if (!config2.DATABASE_URL) app.log.error("DATABASE_URL kosong: aplikasi jalan tanpa database. Isi DATABASE_URL di hPanel lalu restart.");
+  if (isProduction(config2) && /localhost|127\.0\.0\.1/.test(config2.PUBLIC_BASE_URL)) {
+    app.log.error("PUBLIC_BASE_URL masih alamat lokal: link di email dan login Google akan salah. Isi https://domain-anda di hPanel.");
+  }
+  if (isProduction(config2) && services.mailer.describe.startsWith("Email belum")) {
+    app.log.error("SMTP belum diatur: email verifikasi dan reset sandi tidak akan terkirim. Isi SMTP_* di hPanel.");
+  }
+  services.dbState.onReady = async () => {
+    await onDatabaseReady(services);
+    log3("database siap");
+  };
+  void services.dbState.start();
+  setInterval(() => {
+    if (services.dbState.status === "ready") runMaintenance(services).catch((e) => app.log.error(e, "maintenance gagal"));
+  }, 6 * 36e5).unref();
+  const listen = typeof config2.PORT === "string" ? { path: config2.PORT } : { host: process.env.PORT && isProduction(config2) ? "0.0.0.0" : config2.HOST, port: config2.PORT };
+  try {
+    await app.listen(listen);
+  } catch (err) {
+    app.log.error(err);
+    process.exit(1);
+  }
+  for (const sig of ["SIGTERM", "SIGINT"]) {
+    process.on(sig, () => {
+      void services.queue.stop().then(() => app.close()).then(() => services.dbState.close()).then(() => process.exit(0));
+    });
+  }
 }
-if (isProduction(config2) && services.mailer.describe.startsWith("Email belum")) {
-  app.log.error("SMTP belum diatur: email verifikasi dan reset sandi tidak akan terkirim. Isi SMTP_* di hPanel.");
-}
-services.dbState.onReady = async () => {
-  await onDatabaseReady(services);
-  log3("database siap");
-};
-void services.dbState.start();
-setInterval(() => {
-  if (services.dbState.status === "ready") runMaintenance(services).catch((e) => app.log.error(e, "maintenance gagal"));
-}, 6 * 36e5).unref();
-var listen = typeof config2.PORT === "string" ? { path: config2.PORT } : { host: process.env.PORT && isProduction(config2) ? "0.0.0.0" : config2.HOST, port: config2.PORT };
-try {
-  await app.listen(listen);
-} catch (err) {
-  app.log.error(err);
+main().catch((err) => {
+  console.error(err);
   process.exit(1);
-}
-for (const sig of ["SIGTERM", "SIGINT"]) {
-  process.on(sig, () => {
-    void services.queue.stop().then(() => app.close()).then(() => services.dbState.close()).then(() => process.exit(0));
-  });
-}
+});
 /*! Bundled license information:
 
 decimal.js/decimal.mjs:
