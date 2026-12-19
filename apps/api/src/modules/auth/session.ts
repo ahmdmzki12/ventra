@@ -42,6 +42,11 @@ export async function sessionUser(s: Services, req: FastifyRequest): Promise<Use
   }
   const u = token ? await s.repo.getUserByToken(hashToken(token)) : undefined;
   if (!u) throw new ApiError("UNAUTHENTICATED", "Silakan masuk terlebih dahulu.", 401);
+  // ADMIN_EMAILS also applies to sessions opened before the address was listed (no new login or restart needed)
+  if (u.role !== "admin" && !u.isGuest && s.config.ADMIN_EMAILS.includes(u.email.toLowerCase())) {
+    await ensureAdminRole(s, { ...u, email: u.email.toLowerCase() });
+    return { ...u, role: "admin" };
+  }
   return u;
 }
 

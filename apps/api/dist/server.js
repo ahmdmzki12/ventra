@@ -114,6 +114,10 @@ async function sessionUser(s, req) {
   }
   const u = token ? await s.repo.getUserByToken(hashToken(token)) : void 0;
   if (!u) throw new ApiError("UNAUTHENTICATED", "Silakan masuk terlebih dahulu.", 401);
+  if (u.role !== "admin" && !u.isGuest && s.config.ADMIN_EMAILS.includes(u.email.toLowerCase())) {
+    await ensureAdminRole(s, { ...u, email: u.email.toLowerCase() });
+    return { ...u, role: "admin" };
+  }
   return u;
 }
 async function currentUser(s, req) {

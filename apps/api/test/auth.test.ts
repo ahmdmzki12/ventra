@@ -326,6 +326,15 @@ describe("onboarding and account self-service", () => {
     expect(r.status).toBe(403);
   });
 
+  it("ADMIN_EMAILS upgrades a session that was already open (no new login)", async () => {
+    const t = await makeApp({ ADMIN_EMAILS: "Boss@Example.com" });
+    const hdr = await register(t, "boss@example.com");
+    await t.s.repo.setRole("boss@example.com", "user"); // as if the address was listed after this login
+    expect((await t.client.get("/api/v1/auth/me", { headers: hdr, noCookies: true })).body.user.is_admin).toBe(true);
+    expect((await t.client.get("/api/v1/admin/stats", { headers: hdr, noCookies: true })).status).toBe(200);
+    expect((await t.s.repo.getUserByEmail("boss@example.com"))!.role).toBe("admin");
+  });
+
   it("subscription shows the monthly plan quota", async () => {
     const t = await makeApp();
     const hdr = await register(t);
