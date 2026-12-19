@@ -75,7 +75,7 @@ repository** → hubungkan GitHub → repo `siaovan/ventra`, branch `master`.
 | Framework | Fastify (atau *Other*) |
 | Root directory | `/` |
 | Node.js version | 22 |
-| Build command | `npm run build` |
+| Build command | kosongkan / *none* (hasil build `apps/*/dist` sudah ikut di repo). Kalau wajib diisi: `npm run build` |
 | Entry file / start | `apps/api/dist/server.js` |
 
 ## 5. Isi environment variables
@@ -122,7 +122,7 @@ Atau buka langsung `https://ventra.example.id/health`; hasil yang benar:
 | `"database":"connecting"` atau `"error"` | Database tidak bisa dihubungi | Cek user, password, dan nama database; karakter khusus di password harus di-encode. Server mencoba ulang tiap 30 detik |
 | `providers_missing` berisi `llm` | Gemini belum lengkap | Isi `GEMINI_API_KEY` dan `LLM_TEXT_MODEL` |
 | `providers_missing` berisi `search` | Tavily belum diisi | Isi `TAVILY_API_KEY` |
-| Situs tidak terbuka / 503 dari Hostinger | Build atau start gagal | Buka log build di hPanel; pastikan Node 22, build command `npm run build`, dan entry file `apps/api/dist/server.js` |
+| Situs tidak terbuka / 503 dari Hostinger | Build atau start gagal | Buka log build di hPanel; pastikan Node 22, build command kosong (atau `npm run build`), dan entry file `apps/api/dist/server.js` |
 | Login Google: `redirect_uri_mismatch` | URI belum didaftarkan | Langkah 6; harus sama persis, termasuk `https` |
 | Email verifikasi tidak masuk | SMTP ditolak | Panel admin → **Log error** menyebut penyebabnya; untuk Gmail pakai *Sandi aplikasi* |
 | Setelah login langsung keluar lagi | Situs dibuka lewat `http` | Aktifkan SSL di hPanel; cookie login hanya dikirim lewat https |
@@ -158,7 +158,7 @@ ke `ventra-data/uploads` lewat File Manager.
 
 ## Memperbarui aplikasi
 1. Commit perubahan, lalu jalankan `npm test` dan `npm run deploy:check`.
-2. Push ke `master`, lalu tekan **Redeploy** di hPanel (atau aktifkan auto-deploy).
+2. Jalankan `npm run build`, commit folder `apps/*/dist` yang berubah, push ke `master`, lalu tekan **Redeploy** di hPanel (atau aktifkan auto-deploy).
 3. `npm run deploy:check -- --url https://ventra.example.id`
 
 Perubahan struktur database dijalankan otomatis saat aplikasi start. Misi yang sedang berjalan saat redeploy diambil

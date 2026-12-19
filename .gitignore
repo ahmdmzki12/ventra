@@ -18,6 +18,10 @@ service-account*.json
 # --- Node / build ---
 node_modules/
 dist/
+# Hasil build ikut di-commit agar Hostinger tidak perlu build (cukup npm install + start)
+!apps/web/dist/
+!apps/api/dist/
+apps/*/dist/**/*.map
 *.tsbuildinfo
 coverage/
 
