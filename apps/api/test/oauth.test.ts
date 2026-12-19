@@ -29,8 +29,9 @@ async function make(creds: Record<string, string> = {}) {
   return { t, c: t.client, tok };
 }
 
-async function start(c: Client, provider: string) {
-  const r = await c.get(`/api/v1/auth/oauth/${provider}/start`, { headers: { host: "ventra.example" } });
+/** Starts a sign-in ("login": existing accounts only) or a sign-up ("register": may create the account). */
+async function start(c: Client, provider: string, intent: "login" | "register" = "register") {
+  const r = await c.get(`/api/v1/auth/oauth/${provider}/start?intent=${intent}`, { headers: { host: "ventra.example" } });
   expect(r.status).toBe(302);
   return { r, q: Object.fromEntries(new URL(r.location!).searchParams) };
 }
@@ -124,6 +125,38 @@ describe("Sign in with Google / Apple", () => {
     expect((await c.get("/api/v1/auth/me")).body.user.email).toBe("abc@privaterelay.appleid.com");
   });
 
+  it("signing in with Google never creates an account; signing up does, once", async () => {
+    const { t, c, tok } = await make(GOOGLE);
+    const claims = (nonce?: string) => ({ iss: "https://accounts.google.com", aud: "gid", exp: soon(), nonce, email: "baru@gmail.com", email_verified: true });
+    // "Masuk dengan Google" with an address that has no account: sent to sign-up, nothing created
+    let { q } = await start(c, "google", "login");
+    tok.claims = claims(q.nonce);
+    expect((await c.get(`/api/v1/auth/oauth/google/callback?code=x&state=${q.state}`)).location).toBe("/oauth-error/not_registered");
+    expect(await t.s.repo.getUserByEmail("baru@gmail.com")).toBeUndefined();
+    expect((await c.get("/api/v1/auth/me")).status).toBe(401);
+    // no intent at all is treated as signing in
+    const plain = await c.get("/api/v1/auth/oauth/google/start", { headers: { host: "ventra.example" } });
+    q = Object.fromEntries(new URL(plain.location!).searchParams);
+    tok.claims = claims(q.nonce);
+    expect((await c.get(`/api/v1/auth/oauth/google/callback?code=x&state=${q.state}`)).location).toBe("/oauth-error/not_registered");
+    // "Daftar dengan Google" creates it
+    ({ q } = await start(c, "google", "register"));
+    tok.claims = claims(q.nonce);
+    expect((await c.get(`/api/v1/auth/oauth/google/callback?code=x&state=${q.state}`)).location).toBe("/onboarding");
+    const uid = (await t.s.repo.getUserByEmail("baru@gmail.com"))!.id;
+    // now "Masuk dengan Google" works, and signing up again just signs in (no second account)
+    c.clearCookies();
+    ({ q } = await start(c, "google", "login"));
+    tok.claims = claims(q.nonce);
+    await c.get(`/api/v1/auth/oauth/google/callback?code=x&state=${q.state}`);
+    expect((await c.get("/api/v1/auth/me")).body.user.id).toBe(uid);
+    c.clearCookies();
+    ({ q } = await start(c, "google", "register"));
+    tok.claims = claims(q.nonce);
+    await c.get(`/api/v1/auth/oauth/google/callback?code=x&state=${q.state}`);
+    expect((await c.get("/api/v1/auth/me")).body.user.id).toBe(uid);
+  });
+
   it("the user cancelling at Google goes to the error page", async () => {
     const { c } = await make(GOOGLE);
     const { q } = await start(c, "google");
@@ -138,7 +171,7 @@ describe("Sign in with Google / Apple", () => {
     const c = new Client(app);
     const r = await c.get("/api/v1/auth/oauth/google/start", { headers: { host: "127.0.0.1:8000" } });
     expect(r.status).toBe(302);
-    expect(r.location).toBe("http://localhost:8000/api/v1/auth/oauth/google/start");
+    expect(r.location).toBe("http://localhost:8000/api/v1/auth/oauth/google/start?intent=login");
     expect(r.headers["set-cookie"]).toBeUndefined();
     const r2 = await c.get("/api/v1/auth/oauth/google/start", { headers: { host: "10.0.0.5:8000" } });
     expect(r2.location!.startsWith("https://accounts.google.com/")).toBe(true);

@@ -58,7 +58,8 @@ function GuestOnly() {
 
 function OAuthError() {
   const { code } = useParams();
-  return <AuthPage initial="login" oauthError={code ?? "unknown"} />;
+  // an address that is not registered yet belongs on the sign-up tab
+  return <AuthPage initial={code === "not_registered" ? "register" : "login"} oauthError={code ?? "unknown"} />;
 }
 
 /** A reload of the page shown after a used verification link. */

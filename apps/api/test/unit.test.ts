@@ -66,7 +66,10 @@ describe("mailer", () => {
     const html = renderHtml("Halo <b>,\n\nhttps://x.example/verify/abc\n\nSalam", ["Verifikasi", "https://x.example/verify/abc"]);
     expect(html).toContain("Halo &lt;b&gt;,");
     expect(html).toContain('href="https://x.example/verify/abc"');
-    expect(html.match(/x\.example\/verify\/abc/g)).toHaveLength(2); // button + fallback text, not the raw paragraph
+    expect(html).not.toContain("<p style=\"margin:0 0 16px;font-size:15px;line-height:1.65;color:#2b3152\">https://x.example"); // raw link paragraph replaced by the button
+    expect(html.indexOf("href=\"https://x.example")).toBeLessThan(html.indexOf(">Salam</p>")); // button sits where the link was
+    expect(renderHtml("Halo", null, { heading: "Judul <x>", baseUrl: "https://v.id/" })).toContain("Judul &lt;x&gt;");
+    expect(renderHtml("Halo", null, { baseUrl: "https://v.id/" })).toContain('src="https://v.id/email-header.jpg"');
   });
 });
 

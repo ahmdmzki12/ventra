@@ -88,6 +88,7 @@ var squash = (s) => (s ?? "").replace(/\s+/g, " ").trim();
 var COOKIE = "ventra_session";
 var OAUTH_COOKIE = "ventra_oauth";
 var OAUTH_PATH = "/api/v1/auth/oauth";
+var OAUTH_INTENT_COOKIE = "ventra_oauth_intent";
 function userView(u) {
   return {
     id: u.id,
@@ -347,10 +348,29 @@ var MailError = class extends Error {
   detail;
 };
 var esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
-function renderHtml(text2, button) {
-  const paras = text2.split("\n\n").filter((p) => p.trim() && !(button && p.includes(button[1]))).map((p) => `<p style="margin:0 0 14px">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
-  const btn = button ? `<p style="margin:22px 0"><a href="${esc(button[1])}" style="display:inline-block;background:#7668F5;color:#ffffff;text-decoration:none;font-weight:700;padding:13px 26px;border-radius:999px">${esc(button[0])}</a></p><p style="margin:0 0 14px;font-size:12px;color:#6b7280">Jika tombol tidak berfungsi, salin link ini ke browser:<br><span style="word-break:break-all">${esc(button[1])}</span></p>` : "";
-  return `<!doctype html><html><body style="margin:0;background:#f5f4ff;font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#141833"><div style="max-width:520px;margin:0 auto;padding:32px 20px"><div style="background:#ffffff;border-radius:20px;padding:28px;border:1px solid #e6e3ff"><div style="font-weight:800;font-size:20px;color:#252B50;margin-bottom:18px">Ventra</div>${paras}${btn}</div><p style="text-align:center;font-size:12px;color:#7668F5;margin-top:16px">From Complexity to Clarity.</p></div></body></html>`;
+function renderHtml(text2, button, opts = {}) {
+  const base = (opts.baseUrl ?? "").replace(/\/+$/, "");
+  const all = text2.split("\n\n").map((p) => p.trim()).filter((p) => p && !p.startsWith("\u2014"));
+  const isLink = (p) => !!button && p.includes(button[1]);
+  const paras = all.filter((p) => !isLink(p));
+  const preheader = esc((paras.find((p) => !/^halo\b/i.test(p)) ?? "").slice(0, 140));
+  const cta = button ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 18px"><tr><td align="center" bgcolor="#7668F5" style="border-radius:999px;background:#7668F5;background-image:linear-gradient(100deg,#7668F5,#5a4bd8)"><a href="${esc(button[1])}" target="_blank" style="display:inline-block;padding:14px 30px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:999px">${esc(button[0])} &rarr;</a></td></tr></table><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px"><tr><td style="background:#f5f4ff;border:1px solid #e6e3ff;border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.5;color:#6b7190">Jika tombol di atas tidak berfungsi, salin dan tempel tautan berikut ke browser Anda:<br><a href="${esc(button[1])}" style="color:#5a4bd8;word-break:break-all;text-decoration:underline">${esc(button[1])}</a></td></tr></table>` : "";
+  let placed = false;
+  const body = all.map((p, i) => {
+    if (isLink(p)) {
+      if (placed) return "";
+      placed = true;
+      return cta;
+    }
+    const last = i === all.length - 1 && paras.length > 2;
+    const style = last ? "margin:0 0 16px;font-size:13px;line-height:1.6;color:#6b7190" : "margin:0 0 16px;font-size:15px;line-height:1.65;color:#2b3152";
+    return `<p style="${style}">${esc(p).replace(/\n/g, "<br>")}</p>`;
+  }).join("") + (placed ? "" : cta);
+  const site = base ? base.replace(/^https?:\/\//, "") : "";
+  const heading = opts.heading ? `<h1 style="margin:0 0 18px;font-size:22px;line-height:1.3;font-weight:800;color:#141833">${esc(opts.heading.replace(/\s+[-–·|]\s+Ventra$/, ""))}</h1>` : "";
+  return `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>Ventra</title></head><body style="margin:0;padding:0;background:#eeecfb;-webkit-text-size-adjust:100%"><div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${preheader}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eeecfb"><tr><td align="center" style="padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">` + // header: brand banner (dark band with the wordmark when images are off or no site address)
+  (base ? `<tr><td style="background:#07060f;border-radius:20px 20px 0 0;line-height:0;font-size:0"><img src="${esc(base)}/email-header.jpg" width="560" alt="Ventra" style="display:block;width:100%;max-width:560px;height:auto;border:0;border-radius:20px 20px 0 0;color:#ffffff;font-size:20px;font-weight:800"></td></tr>` : '<tr><td style="background:#07060f;border-radius:20px 20px 0 0;padding:26px 28px;font-size:22px;font-weight:800;color:#ffffff">Ventra</td></tr>') + // card
+  `<tr><td style="background:#ffffff;padding:30px 28px 10px;border-left:1px solid #e6e3ff;border-right:1px solid #e6e3ff">${heading}${body}</td></tr><tr><td style="background:#ffffff;border:1px solid #e6e3ff;border-top:0;border-radius:0 0 20px 20px;padding:0 28px 24px"><div style="border-top:1px solid #eeecfb;padding-top:16px;font-size:14px;line-height:1.5;color:#2b3152">Hormat kami,<br><strong style="color:#7668F5">Tim Ventra</strong></div></td></tr><tr><td align="center" style="padding:22px 16px 0;font-size:12px;line-height:1.7;color:#8a8fb0">Demi keamanan, Ventra tidak pernah meminta kata sandi atau kode rahasia Anda melalui email.<br>Email ini dikirim secara otomatis, mohon tidak membalas email ini.` + (site ? `<br>Butuh bantuan? Kunjungi <a href="${esc(base)}" style="color:#7668F5;text-decoration:none;font-weight:700">${esc(site)}</a>` : "") + `<br><br><span style="color:#a3a7c4">&copy; ${(/* @__PURE__ */ new Date()).getFullYear()} Ventra &middot; From Complexity to Clarity.</span></td></tr></table></td></tr></table></body></html>`;
 }
 var DevMailer = class {
   constructor(print = true) {
@@ -397,11 +417,8 @@ function classifySmtpError(e) {
   return new MailError("smtp", code || "unknown");
 }
 var SmtpMailer = class {
-  dev = false;
-  describe;
-  from;
-  transport;
-  constructor(host, port, user, password, sender, name = "Ventra") {
+  constructor(host, port, user, password, sender, name = "Ventra", baseUrl = "") {
+    this.baseUrl = baseUrl;
     const addr = (sender || user).trim();
     this.from = addr.includes("<") ? addr : `"${name}" <${addr}>`;
     this.describe = `SMTP ${host}:${port} sebagai ${user || "(tanpa login)"}`;
@@ -416,10 +433,15 @@ var SmtpMailer = class {
       socketTimeout: 2e4
     });
   }
+  baseUrl;
+  dev = false;
+  describe;
+  from;
+  transport;
   async send(to, subject, text2, button) {
     let info;
     try {
-      info = await this.transport.sendMail({ from: this.from, to, subject, text: text2, html: renderHtml(text2, button) });
+      info = await this.transport.sendMail({ from: this.from, to, subject, text: text2, html: renderHtml(text2, button, { heading: subject, baseUrl: this.baseUrl }) });
     } catch (e) {
       throw classifySmtpError(e);
     }
@@ -431,14 +453,16 @@ function parseSender(sender, fallbackName = "Ventra") {
   return m ? { name: m[1].trim() || fallbackName, email: m[2].trim() } : { name: fallbackName, email: sender.trim() };
 }
 var BrevoApiMailer = class {
-  constructor(apiKey, sender, fetcher = fetch) {
+  constructor(apiKey, sender, fetcher = fetch, baseUrl = "") {
     this.apiKey = apiKey;
     this.fetcher = fetcher;
+    this.baseUrl = baseUrl;
     this.sender = parseSender(sender);
     this.describe = `API Brevo (https) sebagai ${this.sender.email || "(MAIL_FROM kosong)"}`;
   }
   apiKey;
   fetcher;
+  baseUrl;
   dev = false;
   describe;
   sender;
@@ -449,7 +473,7 @@ var BrevoApiMailer = class {
       r = await this.fetcher("https://api.brevo.com/v3/smtp/email", {
         method: "POST",
         headers: { "api-key": this.apiKey.trim(), "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify({ sender: this.sender, to: [{ email: to }], subject, textContent: text2, htmlContent: renderHtml(text2, button) }),
+        body: JSON.stringify({ sender: this.sender, to: [{ email: to }], subject, textContent: text2, htmlContent: renderHtml(text2, button, { heading: subject, baseUrl: this.baseUrl }) }),
         signal: AbortSignal.timeout(2e4)
       });
     } catch (e) {
@@ -464,16 +488,16 @@ var BrevoApiMailer = class {
   }
 };
 function buildMailer(c, opts = {}) {
-  if (c.BREVO_API_KEY) return new BrevoApiMailer(c.BREVO_API_KEY, c.MAIL_FROM);
+  if (c.BREVO_API_KEY) return new BrevoApiMailer(c.BREVO_API_KEY, c.MAIL_FROM, fetch, c.PUBLIC_BASE_URL);
   const ready = !!c.SMTP_HOST && !(c.SMTP_USER && !c.SMTP_PASSWORD);
-  if (ready) return new SmtpMailer(c.SMTP_HOST, c.SMTP_PORT, c.SMTP_USER, c.SMTP_PASSWORD, c.MAIL_FROM);
+  if (ready) return new SmtpMailer(c.SMTP_HOST, c.SMTP_PORT, c.SMTP_USER, c.SMTP_PASSWORD, c.MAIL_FROM, "Ventra", c.PUBLIC_BASE_URL);
   return isProduction(c) ? new DisabledMailer() : new DevMailer(opts.print ?? true);
 }
 
 // src/modules/auth/emails.ts
-var SIGNATURE = "\u2014 Ventra \xB7 From Complexity to Clarity.";
+var SIGNATURE = "\u2014 Tim Ventra \xB7 From Complexity to Clarity.";
 var linkBase = (s) => s.config.PUBLIC_BASE_URL.replace(/\/+$/, "");
-var hello = (u) => u.name ? `Halo ${u.name},` : "Halo,";
+var hello = (u) => u.name ? `Halo, ${u.name}.` : "Halo,";
 async function mailOrLog(s, u, purpose, subject, text2, button) {
   try {
     await s.mailer.send(u.email, subject, text2, button);
@@ -490,14 +514,14 @@ async function sendVerification(s, u) {
   const link = `${linkBase(s)}/verify/${tok}`;
   const text2 = `${hello(u)}
 
-Terima kasih sudah mendaftar di Ventra. Klik tombol atau link di bawah ini untuk memverifikasi email Anda dan mengaktifkan akun:
+Terima kasih telah mendaftar di Ventra. Untuk menyelesaikan pendaftaran dan mengaktifkan akun Anda, silakan konfirmasi alamat email ini dengan menekan tombol di bawah.
 
 ${link}
 
-Link ini berlaku ${s.config.EMAIL_VERIFY_HOURS} jam. Jika Anda tidak merasa mendaftar, abaikan email ini.
+Demi keamanan akun Anda, tautan ini hanya berlaku selama ${s.config.EMAIL_VERIFY_HOURS} jam. Apabila Anda tidak merasa membuat akun di Ventra, abaikan email ini; tidak ada tindakan lebih lanjut yang diperlukan.
 
 ${SIGNATURE}`;
-  await mailOrLog(s, u, "verification", "Verifikasi email akun Ventra Anda", text2, ["Verifikasi akun saya", link]);
+  await mailOrLog(s, u, "verification", "Konfirmasi alamat email Anda - Ventra", text2, ["Konfirmasi Email", link]);
 }
 async function sendReset(s, u) {
   const tok = newToken();
@@ -505,14 +529,14 @@ async function sendReset(s, u) {
   const link = `${linkBase(s)}/reset/${tok}`;
   const text2 = `${hello(u)}
 
-Kami menerima permintaan untuk mengatur ulang kata sandi akun Ventra Anda. Klik tombol atau link di bawah ini untuk membuat kata sandi baru:
+Kami menerima permintaan untuk mengatur ulang kata sandi akun Ventra yang terhubung dengan alamat email ini. Tekan tombol di bawah untuk membuat kata sandi baru.
 
 ${link}
 
-Link ini hanya bisa dipakai satu kali dan berlaku ${s.config.PASSWORD_RESET_MINUTES} menit. Jika Anda tidak meminta ini, abaikan email ini \u2014 kata sandi Anda tidak berubah.
+Tautan ini hanya dapat digunakan satu kali dan berlaku selama ${s.config.PASSWORD_RESET_MINUTES} menit. Jika Anda tidak mengajukan permintaan ini, abaikan email ini; kata sandi Anda tetap aman dan tidak berubah.
 
 ${SIGNATURE}`;
-  await mailOrLog(s, u, "password_reset", "Atur ulang kata sandi Ventra Anda", text2, ["Buat kata sandi baru", link]);
+  await mailOrLog(s, u, "password_reset", "Permintaan atur ulang kata sandi - Ventra", text2, ["Atur Ulang Kata Sandi", link]);
 }
 
 // src/modules/auth/oauth.ts
@@ -826,14 +850,16 @@ async function authRoutes(app, { services: s }) {
   }));
   const oauthFail = (reply, code) => {
     reply.clearCookie(OAUTH_COOKIE, { path: OAUTH_PATH });
+    reply.clearCookie(OAUTH_INTENT_COOKIE, { path: OAUTH_PATH });
     return reply.redirect(`/oauth-error/${encodeURIComponent(code)}`, 303);
   };
   app.get("/api/v1/auth/oauth/:provider/start", async (req, reply) => {
     const { provider } = req.params;
+    const intent = req.query.intent === "register" ? "register" : "login";
     const pub = new URL(s.config.PUBLIC_BASE_URL);
     const local = /* @__PURE__ */ new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
     if (s.oauth.configured(provider) && local.has(pub.hostname) && local.has(req.hostname) && req.host !== pub.host) {
-      return reply.redirect(`${s.config.PUBLIC_BASE_URL.replace(/\/+$/, "")}/api/v1/auth/oauth/${provider}/start`, 302);
+      return reply.redirect(`${s.config.PUBLIC_BASE_URL.replace(/\/+$/, "")}/api/v1/auth/oauth/${provider}/start?intent=${intent}`, 302);
     }
     let started;
     try {
@@ -843,13 +869,15 @@ async function authRoutes(app, { services: s }) {
       throw e;
     }
     const apple = provider === "apple";
-    reply.setCookie(OAUTH_COOKIE, started.state, {
+    const cookieOpts = {
       httpOnly: true,
       sameSite: apple ? "none" : "lax",
       secure: apple || isProduction(s.config),
       maxAge: 600,
       path: OAUTH_PATH
-    });
+    };
+    reply.setCookie(OAUTH_COOKIE, started.state, cookieOpts);
+    reply.setCookie(OAUTH_INTENT_COOKIE, intent, cookieOpts);
     return reply.redirect(started.url, 302);
   });
   const oauthComplete = async (req, reply, provider, code, state) => {
@@ -863,6 +891,13 @@ async function authRoutes(app, { services: s }) {
     }
     if (!EMAIL.test(email)) return oauthFail(reply, "email_unverified");
     const existing = await s.repo.getUserByEmail(email);
+    if (!existing && req.cookies[OAUTH_INTENT_COOKIE] !== "register") return oauthFail(reply, "not_registered");
+    if (!existing) {
+      if (await s.repo.ipBlocked(req.ip)) return oauthFail(reply, "blocked");
+      const rkey = `register|${req.ip}`;
+      if (s.registerLimiter.blocked(rkey)) return oauthFail(reply, "rate_limited");
+      s.registerLimiter.fail(rkey);
+    }
     const uid = existing ? existing.id : await s.repo.createUser({ email, pwHash: null, name: oname, ip: req.ip });
     if (existing && !existing.name && oname) await s.repo.setName(uid, oname);
     if (existing && !existing.emailVerified) await s.repo.markVerified(uid);
@@ -871,6 +906,7 @@ async function authRoutes(app, { services: s }) {
     await s.audit(existing ? "auth.login" : "auth.register", req, u, null, { method: provider });
     await s.repo.touchLogin(uid, req.ip);
     reply.clearCookie(OAUTH_COOKIE, { path: OAUTH_PATH });
+    reply.clearCookie(OAUTH_INTENT_COOKIE, { path: OAUTH_PATH });
     setSessionCookie(s, reply, await newSession(s, uid));
     return reply.redirect(u.onboardedAt ? "/dashboard" : "/onboarding", 303);
   };
@@ -889,7 +925,7 @@ async function authRoutes(app, { services: s }) {
 }
 
 // src/modules/health/routes.ts
-var VERSION = "0.2.1" + (true ? "+202612190514" : "");
+var VERSION = "0.2.1" + (true ? "+202612191249" : "");
 async function healthRoutes(app, opts) {
   app.get("/health", async () => {
     const database = opts.dbState?.status ?? "not_configured";
@@ -4546,9 +4582,9 @@ async function adminRoutes(app, { services: s }) {
     const admin = await adminUser(s, req);
     const to = (parseBody(TestEmailBody, req.body).to || admin.email).trim().toLowerCase();
     if (!EMAIL.test(to)) throw new ApiError("INVALID_INPUT", "Email tujuan tidak valid.", 422);
-    const body = "Halo,\n\nIni email tes dari panel admin Ventra. Jika Anda menerima pesan ini, pengiriman email (SMTP) sudah berfungsi.\n\n\u2014 Ventra \xB7 From Complexity to Clarity.";
+    const body = "Halo,\n\nIni adalah email uji coba yang dikirim dari panel admin Ventra. Jika Anda menerima pesan ini, layanan pengiriman email telah terkonfigurasi dengan benar dan siap digunakan.\n\nTidak ada tindakan yang perlu Anda lakukan.\n\n\u2014 Tim Ventra \xB7 From Complexity to Clarity.";
     try {
-      await s.mailer.send(to, "Tes email Ventra", body, null);
+      await s.mailer.send(to, "Email uji coba - Ventra", body, null);
     } catch (e) {
       const err = e instanceof MailError ? e : new MailError("smtp", String(e));
       await s.repo.logError("email", `test: ${KIND_HELP[err.kind] ?? err.kind}`, null, admin.id);

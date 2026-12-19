@@ -18,6 +18,9 @@ export const OAUTH_ERR: Record<string, string> = {
   exchange_failed: "Gagal menghubungi penyedia login. Coba lagi sebentar lagi.",
   invalid_token: "Respons dari penyedia login tidak valid. Silakan coba lagi.",
   busy: "Server sedang sibuk. Coba lagi sebentar lagi.",
+  not_registered: "Akun Google tersebut belum terdaftar di Ventra. Silakan daftar terlebih dahulu dengan menekan \"Daftar dengan Google\" di bawah.",
+  blocked: "Akses dari jaringan ini diblokir. Hubungi admin Ventra jika ini keliru.",
+  rate_limited: "Terlalu banyak pendaftaran dari jaringan ini. Coba lagi dalam 1 jam.",
 };
 
 type Mode = "login" | "register";
@@ -36,6 +39,7 @@ const EMAIL_CODES = ["EMAIL_TYPO", "INVALID_EMAIL", "EMAIL_UNDELIVERABLE", "EMAI
 
 export function AuthPage({ initial, oauthError }: { initial: Mode; oauthError?: string }) {
   const [mode, setMode] = useState<Mode>(initial);
+  const [oerr, setOerr] = useState(oauthError);
   const [prov, setProv] = useState<Providers | null>(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -50,6 +54,7 @@ export function AuthPage({ initial, oauthError }: { initial: Mode; oauthError?: 
   useTitle(mode === "register" ? "Daftar" : "Masuk");
 
   useEffect(() => setMode(initial), [initial]);
+  useEffect(() => setOerr(oauthError), [oauthError]);
   useEffect(() => {
     api<Providers>("/auth/providers").then(setProv, () => {});
   }, []);
@@ -57,6 +62,7 @@ export function AuthPage({ initial, oauthError }: { initial: Mode; oauthError?: 
   function switchTo(k: Mode) {
     setMode(k);
     setErr(null);
+    setOerr(undefined); // a sign-in error does not belong on the other tab
     pwRef.current?.hide();
     history.replaceState(history.state, "", "/" + k);
   }
@@ -99,7 +105,8 @@ export function AuthPage({ initial, oauthError }: { initial: Mode; oauthError?: 
       );
       return;
     }
-    location.href = `/api/v1/auth/oauth/${key}/start`;
+    // the server only creates an account from the sign-up tab; the sign-in tab accepts existing accounts only
+    location.href = `/api/v1/auth/oauth/${key}/start?intent=${mode}`;
   }
 
   // providers the server has not been set up for are not shown at all (a "not active" button looks unfinished)
@@ -129,24 +136,24 @@ export function AuthPage({ initial, oauthError }: { initial: Mode; oauthError?: 
             </div>
           </div>
           <div aria-live="polite">
-            {oauthError && (
+            {oerr && (
               <div className="err" role="alert">
-                {OAUTH_ERR[oauthError] ?? "Gagal masuk. Silakan coba lagi."}
+                {OAUTH_ERR[oerr] ?? "Gagal masuk. Silakan coba lagi."}
               </div>
             )}
           </div>
           <div className="social" hidden={!anySocial}>
             <button type="button" className="btn block press social-btn google" hidden={!prov?.google} onClick={() => social("google", "Google")}>
               <GoogleLogo />
-              <span className="lbl">Lanjutkan dengan Google</span>
+              <span className="lbl">{reg ? "Daftar dengan Google" : "Masuk dengan Google"}</span>
             </button>
             <button type="button" className="btn block press social-btn apple" hidden={!prov?.apple} onClick={() => social("apple", "Apple")}>
               <AppleLogo />
-              <span className="lbl">Lanjutkan dengan Apple</span>
+              <span className="lbl">{reg ? "Daftar dengan Apple" : "Masuk dengan Apple"}</span>
             </button>
           </div>
           <div className="or" hidden={!anySocial}>
-            atau dengan email
+            {reg ? "atau daftar dengan email" : "atau masuk dengan email"}
           </div>
           <form className="fields" onSubmit={submit}>
             <div className="field" hidden={!reg}>

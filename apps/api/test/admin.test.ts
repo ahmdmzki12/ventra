@@ -195,7 +195,7 @@ describe("admin API", () => {
     expect((await call(t, "POST", "/api/v1/admin/test-email", admin, { to: "bukan email" })).status).toBe(422);
     const te = await call(t, "POST", "/api/v1/admin/test-email", admin, {});
     expect(te.body).toMatchObject({ ok: true, to: "boss@example.com", dev: true });
-    expect(t.mailer.outbox.at(-1)!.subject).toBe("Tes email Ventra");
+    expect(t.mailer.outbox.at(-1)!.subject).toBe("Email uji coba - Ventra");
 
     await t.s.repo.setName(await uidOf(t, "user@example.com"), "=HYPERLINK(\"x\")");
     const u = await call(t, "GET", "/api/v1/admin/export/users.csv", admin);

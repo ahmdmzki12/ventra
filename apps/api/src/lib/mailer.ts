@@ -33,24 +33,79 @@ export interface Mailer {
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
 
-/** HTML alternative of the plain text. `button` renders a call-to-action; the paragraph holding the raw link is left out. */
-export function renderHtml(text: string, button?: Button | null): string {
-  const paras = text
-    .split("\n\n")
-    .filter((p) => p.trim() && !(button && p.includes(button[1])))
-    .map((p) => `<p style="margin:0 0 14px">${esc(p).replace(/\n/g, "<br>")}</p>`)
-    .join("");
-  const btn = button
-    ? `<p style="margin:22px 0"><a href="${esc(button[1])}" style="display:inline-block;background:#7668F5;color:#ffffff;` +
-      `text-decoration:none;font-weight:700;padding:13px 26px;border-radius:999px">${esc(button[0])}</a></p>` +
-      `<p style="margin:0 0 14px;font-size:12px;color:#6b7280">Jika tombol tidak berfungsi, salin link ini ke browser:<br>` +
-      `<span style="word-break:break-all">${esc(button[1])}</span></p>`
+export interface HtmlOpts {
+  /** Big title at the top of the card (the subject). */
+  heading?: string;
+  /** Site address (PUBLIC_BASE_URL): logo image and footer link. */
+  baseUrl?: string;
+}
+
+/**
+ * Branded HTML version of the plain text: header with logo, title, paragraphs, a call-to-action button, a fallback link
+ * and a footer. Tables + inline styles so it renders the same in Gmail, Outlook and phone mail apps.
+ * `button` renders the call-to-action; the paragraph holding the raw link and the "— Ventra" signature are left out.
+ */
+export function renderHtml(text: string, button?: Button | null, opts: HtmlOpts = {}): string {
+  const base = (opts.baseUrl ?? "").replace(/\/+$/, "");
+  const all = text.split("\n\n").map((p) => p.trim()).filter((p) => p && !p.startsWith("—"));
+  const isLink = (p: string) => !!button && p.includes(button[1]);
+  const paras = all.filter((p) => !isLink(p));
+  const preheader = esc((paras.find((p) => !/^halo\b/i.test(p)) ?? "").slice(0, 140));
+  const cta = button
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 18px"><tr>` +
+      `<td align="center" bgcolor="#7668F5" style="border-radius:999px;background:#7668F5;background-image:linear-gradient(100deg,#7668F5,#5a4bd8)">` +
+      `<a href="${esc(button[1])}" target="_blank" style="display:inline-block;padding:14px 30px;font-size:15px;font-weight:700;` +
+      `color:#ffffff;text-decoration:none;border-radius:999px">${esc(button[0])} &rarr;</a></td></tr></table>` +
+      `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px"><tr>` +
+      `<td style="background:#f5f4ff;border:1px solid #e6e3ff;border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.5;color:#6b7190">` +
+      `Jika tombol di atas tidak berfungsi, salin dan tempel tautan berikut ke browser Anda:<br>` +
+      `<a href="${esc(button[1])}" style="color:#5a4bd8;word-break:break-all;text-decoration:underline">${esc(button[1])}</a></td></tr></table>`
+    : "";
+  let placed = false;
+  const body = all
+    .map((p, i) => {
+      if (isLink(p)) {
+        if (placed) return "";
+        placed = true;
+        return cta; // the button takes the place of the raw link
+      }
+      const last = i === all.length - 1 && paras.length > 2;
+      const style = last
+        ? "margin:0 0 16px;font-size:13px;line-height:1.6;color:#6b7190"
+        : "margin:0 0 16px;font-size:15px;line-height:1.65;color:#2b3152";
+      return `<p style="${style}">${esc(p).replace(/\n/g, "<br>")}</p>`;
+    })
+    .join("") + (placed ? "" : cta);
+  const site = base ? base.replace(/^https?:\/\//, "") : "";
+  const heading = opts.heading
+    ? `<h1 style="margin:0 0 18px;font-size:22px;line-height:1.3;font-weight:800;color:#141833">${esc(opts.heading.replace(/\s+[-–·|]\s+Ventra$/, ""))}</h1>`
     : "";
   return (
-    '<!doctype html><html><body style="margin:0;background:#f5f4ff;font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#141833">' +
-    '<div style="max-width:520px;margin:0 auto;padding:32px 20px"><div style="background:#ffffff;border-radius:20px;padding:28px;border:1px solid #e6e3ff">' +
-    '<div style="font-weight:800;font-size:20px;color:#252B50;margin-bottom:18px">Ventra</div>' +
-    `${paras}${btn}</div><p style="text-align:center;font-size:12px;color:#7668F5;margin-top:16px">From Complexity to Clarity.</p></div></body></html>`
+    '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>Ventra</title></head>' +
+    '<body style="margin:0;padding:0;background:#eeecfb;-webkit-text-size-adjust:100%">' +
+    `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${preheader}</div>` +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eeecfb">' +
+    '<tr><td align="center" style="padding:32px 16px;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">' +
+    // header: brand banner (dark band with the wordmark when images are off or no site address)
+    (base
+      ? `<tr><td style="background:#07060f;border-radius:20px 20px 0 0;line-height:0;font-size:0">` +
+        `<img src="${esc(base)}/email-header.jpg" width="560" alt="Ventra" style="display:block;width:100%;max-width:560px;height:auto;border:0;border-radius:20px 20px 0 0;color:#ffffff;font-size:20px;font-weight:800"></td></tr>`
+      : '<tr><td style="background:#07060f;border-radius:20px 20px 0 0;padding:26px 28px;font-size:22px;font-weight:800;color:#ffffff">Ventra</td></tr>') +
+    // card
+    `<tr><td style="background:#ffffff;padding:30px 28px 10px;border-left:1px solid #e6e3ff;border-right:1px solid #e6e3ff">${heading}${body}</td></tr>` +
+    // footer inside card
+    '<tr><td style="background:#ffffff;border:1px solid #e6e3ff;border-top:0;border-radius:0 0 20px 20px;padding:0 28px 24px">' +
+    '<div style="border-top:1px solid #eeecfb;padding-top:16px;font-size:14px;line-height:1.5;color:#2b3152">Hormat kami,<br>' +
+    '<strong style="color:#7668F5">Tim Ventra</strong></div></td></tr>' +
+    // outer footer
+    '<tr><td align="center" style="padding:22px 16px 0;font-size:12px;line-height:1.7;color:#8a8fb0">' +
+    "Demi keamanan, Ventra tidak pernah meminta kata sandi atau kode rahasia Anda melalui email.<br>" +
+    "Email ini dikirim secara otomatis, mohon tidak membalas email ini." +
+    (site ? `<br>Butuh bantuan? Kunjungi <a href="${esc(base)}" style="color:#7668F5;text-decoration:none;font-weight:700">${esc(site)}</a>` : "") +
+    `<br><br><span style="color:#a3a7c4">&copy; ${new Date().getFullYear()} Ventra &middot; From Complexity to Clarity.</span></td></tr>` +
+    "</table></td></tr></table></body></html>"
   );
 }
 
@@ -107,7 +162,7 @@ export class SmtpMailer implements Mailer {
   private readonly from: string;
   private readonly transport: Transporter;
 
-  constructor(host: string, port: number, user: string, password: string, sender: string, name = "Ventra") {
+  constructor(host: string, port: number, user: string, password: string, sender: string, name = "Ventra", private readonly baseUrl = "") {
     const addr = (sender || user).trim();
     this.from = addr.includes("<") ? addr : `"${name}" <${addr}>`;
     this.describe = `SMTP ${host}:${port} sebagai ${user || "(tanpa login)"}`;
@@ -126,7 +181,7 @@ export class SmtpMailer implements Mailer {
   async send(to: string, subject: string, text: string, button?: Button | null): Promise<void> {
     let info: { rejected?: unknown[] };
     try {
-      info = await this.transport.sendMail({ from: this.from, to, subject, text, html: renderHtml(text, button) });
+      info = await this.transport.sendMail({ from: this.from, to, subject, text, html: renderHtml(text, button, { heading: subject, baseUrl: this.baseUrl }) });
     } catch (e) {
       throw classifySmtpError(e);
     }
@@ -150,6 +205,7 @@ export class BrevoApiMailer implements Mailer {
     private readonly apiKey: string,
     sender: string,
     private readonly fetcher: typeof fetch = fetch,
+    private readonly baseUrl = "",
   ) {
     this.sender = parseSender(sender);
     this.describe = `API Brevo (https) sebagai ${this.sender.email || "(MAIL_FROM kosong)"}`;
@@ -162,7 +218,7 @@ export class BrevoApiMailer implements Mailer {
       r = await this.fetcher("https://api.brevo.com/v3/smtp/email", {
         method: "POST",
         headers: { "api-key": this.apiKey.trim(), "content-type": "application/json", accept: "application/json" },
-        body: JSON.stringify({ sender: this.sender, to: [{ email: to }], subject, textContent: text, htmlContent: renderHtml(text, button) }),
+        body: JSON.stringify({ sender: this.sender, to: [{ email: to }], subject, textContent: text, htmlContent: renderHtml(text, button, { heading: subject, baseUrl: this.baseUrl }) }),
         signal: AbortSignal.timeout(20_000),
       });
     } catch (e) {
@@ -178,9 +234,9 @@ export class BrevoApiMailer implements Mailer {
 }
 
 export function buildMailer(c: Config, opts: { print?: boolean } = {}): Mailer {
-  if (c.BREVO_API_KEY) return new BrevoApiMailer(c.BREVO_API_KEY, c.MAIL_FROM);
+  if (c.BREVO_API_KEY) return new BrevoApiMailer(c.BREVO_API_KEY, c.MAIL_FROM, fetch, c.PUBLIC_BASE_URL);
   // A login name without its password cannot work: treat it as not configured.
   const ready = !!c.SMTP_HOST && !(c.SMTP_USER && !c.SMTP_PASSWORD);
-  if (ready) return new SmtpMailer(c.SMTP_HOST, c.SMTP_PORT, c.SMTP_USER, c.SMTP_PASSWORD, c.MAIL_FROM);
+  if (ready) return new SmtpMailer(c.SMTP_HOST, c.SMTP_PORT, c.SMTP_USER, c.SMTP_PASSWORD, c.MAIL_FROM, "Ventra", c.PUBLIC_BASE_URL);
   return isProduction(c) ? new DisabledMailer() : new DevMailer(opts.print ?? true);
 }

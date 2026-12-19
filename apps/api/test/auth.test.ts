@@ -119,7 +119,7 @@ describe("email verification", () => {
     expect(r.body.user.name).toBe("Sinta Dewi");
     const msg = t.mailer.outbox.at(-1)!;
     expect(msg.to).toBe("sinta@example.com");
-    expect(msg.text).toContain("Halo Sinta Dewi,");
+    expect(msg.text).toContain("Halo, Sinta Dewi.");
     expect(msg.text).toContain("http://localhost:3000/verify/"); // browser route, not /#/verify
     expect((await c.get("/api/v1/auth/me")).status).toBe(200);
     expect((await c.get("/api/v1/subscription")).body.error.code).toBe("EMAIL_UNVERIFIED");

@@ -18,6 +18,7 @@ import {
   ensureAdminRole,
   newSession,
   OAUTH_COOKIE,
+  OAUTH_INTENT_COOKIE,
   OAUTH_PATH,
   sessionUser,
   setSessionCookie,
@@ -228,18 +229,21 @@ export async function authRoutes(app: FastifyInstance, { services: s }: { servic
 
   const oauthFail = (reply: FastifyReply, code: string) => {
     reply.clearCookie(OAUTH_COOKIE, { path: OAUTH_PATH });
+    reply.clearCookie(OAUTH_INTENT_COOKIE, { path: OAUTH_PATH });
     return reply.redirect(`/oauth-error/${encodeURIComponent(code)}`, 303);
   };
 
-  app.get<{ Params: { provider: string } }>("/api/v1/auth/oauth/:provider/start", async (req, reply) => {
+  app.get<{ Params: { provider: string }; Querystring: { intent?: string } }>("/api/v1/auth/oauth/:provider/start", async (req, reply) => {
     const { provider } = req.params;
+    // "Masuk dengan Google" signs in existing accounts only; "Daftar dengan Google" may create one. Default: sign in.
+    const intent = req.query.intent === "register" ? "register" : "login";
     // The provider returns to PUBLIC_BASE_URL. If the page was opened on another local alias (127.0.0.1 vs localhost),
     // the state cookie would be set for the wrong host: move to the configured address first. Only between local
     // aliases: behind a proxy the Host seen here can differ from the public address, and redirecting would loop.
     const pub = new URL(s.config.PUBLIC_BASE_URL);
     const local = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
     if (s.oauth.configured(provider) && local.has(pub.hostname) && local.has(req.hostname) && req.host !== pub.host) {
-      return reply.redirect(`${s.config.PUBLIC_BASE_URL.replace(/\/+$/, "")}/api/v1/auth/oauth/${provider}/start`, 302);
+      return reply.redirect(`${s.config.PUBLIC_BASE_URL.replace(/\/+$/, "")}/api/v1/auth/oauth/${provider}/start?intent=${intent}`, 302);
     }
     let started: { url: string; state: string };
     try {
@@ -250,13 +254,15 @@ export async function authRoutes(app: FastifyInstance, { services: s }: { servic
     }
     // Apple posts the callback cross-site (form_post), so its state cookie must be SameSite=None (needs HTTPS).
     const apple = provider === "apple";
-    reply.setCookie(OAUTH_COOKIE, started.state, {
+    const cookieOpts = {
       httpOnly: true,
-      sameSite: apple ? "none" : "lax",
+      sameSite: apple ? ("none" as const) : ("lax" as const),
       secure: apple || isProduction(s.config),
       maxAge: 600,
       path: OAUTH_PATH,
-    });
+    };
+    reply.setCookie(OAUTH_COOKIE, started.state, cookieOpts);
+    reply.setCookie(OAUTH_INTENT_COOKIE, intent, cookieOpts);
     return reply.redirect(started.url, 302);
   });
 
@@ -271,6 +277,15 @@ export async function authRoutes(app: FastifyInstance, { services: s }: { servic
     }
     if (!EMAIL.test(email)) return oauthFail(reply, "email_unverified");
     const existing = await s.repo.getUserByEmail(email);
+    // Signing in never creates an account: a new address is sent to the sign-up page instead.
+    if (!existing && req.cookies[OAUTH_INTENT_COOKIE] !== "register") return oauthFail(reply, "not_registered");
+    if (!existing) {
+      // same safeguards as signing up with email
+      if (await s.repo.ipBlocked(req.ip)) return oauthFail(reply, "blocked");
+      const rkey = `register|${req.ip}`;
+      if (s.registerLimiter.blocked(rkey)) return oauthFail(reply, "rate_limited");
+      s.registerLimiter.fail(rkey);
+    }
     const uid = existing ? existing.id : await s.repo.createUser({ email, pwHash: null, name: oname, ip: req.ip });
     if (existing && !existing.name && oname) await s.repo.setName(uid, oname);
     if (existing && !existing.emailVerified) await s.repo.markVerified(uid); // the provider has verified this address
@@ -279,6 +294,7 @@ export async function authRoutes(app: FastifyInstance, { services: s }: { servic
     await s.audit(existing ? "auth.login" : "auth.register", req, u, null, { method: provider });
     await s.repo.touchLogin(uid, req.ip);
     reply.clearCookie(OAUTH_COOKIE, { path: OAUTH_PATH });
+    reply.clearCookie(OAUTH_INTENT_COOKIE, { path: OAUTH_PATH });
     setSessionCookie(s, reply, await newSession(s, uid));
     return reply.redirect(u.onboardedAt ? "/dashboard" : "/onboarding", 303);
   };

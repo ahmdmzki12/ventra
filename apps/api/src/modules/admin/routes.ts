@@ -303,10 +303,11 @@ export async function adminRoutes(app: FastifyInstance, { services: s }: { servi
     const to = (parseBody(TestEmailBody, req.body).to || admin.email).trim().toLowerCase();
     if (!EMAIL.test(to)) throw new ApiError("INVALID_INPUT", "Email tujuan tidak valid.", 422);
     const body =
-      "Halo,\n\nIni email tes dari panel admin Ventra. Jika Anda menerima pesan ini, pengiriman email (SMTP) sudah berfungsi.\n\n" +
-      "— Ventra · From Complexity to Clarity.";
+      "Halo,\n\nIni adalah email uji coba yang dikirim dari panel admin Ventra. Jika Anda menerima pesan ini, layanan pengiriman email " +
+      "telah terkonfigurasi dengan benar dan siap digunakan.\n\nTidak ada tindakan yang perlu Anda lakukan.\n\n" +
+      "— Tim Ventra · From Complexity to Clarity.";
     try {
-      await s.mailer.send(to, "Tes email Ventra", body, null);
+      await s.mailer.send(to, "Email uji coba - Ventra", body, null);
     } catch (e) {
       const err = e instanceof MailError ? e : new MailError("smtp", String(e));
       await s.repo.logError("email", `test: ${KIND_HELP[err.kind] ?? err.kind}`, null, admin.id);

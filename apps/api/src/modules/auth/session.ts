@@ -8,6 +8,8 @@ import type { Services } from "../../services.js";
 export const COOKIE = "ventra_session";
 export const OAUTH_COOKIE = "ventra_oauth";
 export const OAUTH_PATH = "/api/v1/auth/oauth";
+/** "login" (existing accounts only) or "register" (may create the account), chosen by the button the user pressed. */
+export const OAUTH_INTENT_COOKIE = "ventra_oauth_intent";
 
 /** What the browser may know about the signed-in account. */
 export function userView(u: User) {
