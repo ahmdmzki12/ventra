@@ -26,8 +26,8 @@ apps/*/dist/**/*.map
 coverage/
 
 # --- Data runtime (upload, log, database lokal) ---
-data/
-uploads/
+/data/
+/uploads/
 *.log
 *.db
 *.sqlite
