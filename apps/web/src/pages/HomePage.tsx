@@ -52,10 +52,43 @@ function HeroCheck() {
   );
 }
 
+/** A number that counts up once it scrolls into view (shows the final value straight away with reduced motion). */
+function CountUp({ to, delay = 0, ms = 1100, fmt = (n: number) => n.toLocaleString("id-ID") }: { to: number; delay?: number; ms?: number; fmt?: (n: number) => string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [n, setN] = useState(to);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    setN(0);
+    let raf = 0;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e?.isIntersecting) return;
+      io.disconnect();
+      t = setTimeout(() => {
+        const start = performance.now();
+        const tick = (now: number) => {
+          const p = Math.min(1, (now - start) / ms);
+          setN(Math.round(to * (1 - Math.pow(1 - p, 3))));
+          if (p < 1) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      }, delay);
+    });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      clearTimeout(t);
+      cancelAnimationFrame(raf);
+    };
+  }, [to, delay, ms]);
+  return <span ref={ref}>{fmt(n)}</span>;
+}
+
 /** A static picture of a finished report, so a visitor sees what they get before signing up. */
 function ReportPreview() {
   return (
-    <div className="lp-preview" aria-hidden="true">
+    <div className="lp-preview reveal" aria-hidden="true">
       <div className="glass lp-shot">
         <div className="lp-bar">
           <i />
@@ -89,7 +122,9 @@ function ReportPreview() {
           <div className="lp-offer best">
             <div>
               <span>Gerai Resmi Contoh</span>
-              <b>Rp16.249.000</b>
+              <b>
+                <CountUp to={16249000} delay={1350} ms={900} fmt={(n) => "Rp" + n.toLocaleString("id-ID")} />
+              </b>
             </div>
             <em>Hemat Rp1,89 jt</em>
           </div>
@@ -100,7 +135,9 @@ function ReportPreview() {
           <Icon name="spark" size={16} />
         </span>
         <div>
-          <b>41 sumber diperiksa</b>
+          <b>
+            <CountUp to={41} delay={1600} /> sumber diperiksa
+          </b>
           <small>semua bisa diklik</small>
         </div>
       </div>
@@ -128,8 +165,8 @@ function MiniRead() {
   ];
   return (
     <div className="lp-mini" aria-hidden="true">
-      {rows.map(([k, v]) => (
-        <div className="lp-mini-row" key={k}>
+      {rows.map(([k, v], i) => (
+        <div className="lp-mini-row" key={k} style={{ ["--i" as string]: i }}>
           <small>{k}</small>
           <b>{v}</b>
           <span className="lp-tag">terbaca</span>
@@ -147,8 +184,8 @@ function MiniCompare() {
   ];
   return (
     <div className="lp-mini" aria-hidden="true">
-      {rows.map(([n, p, w, best]) => (
-        <div className={"lp-mini-bar" + (best ? " best" : "")} key={n}>
+      {rows.map(([n, p, w, best], i) => (
+        <div className={"lp-mini-bar" + (best ? " best" : "")} key={n} style={{ ["--i" as string]: i }}>
           <div>
             <small>{n}</small>
             <b>{p}</b>
@@ -261,7 +298,7 @@ function BizCard() {
       </div>
       <div className="lp-bars">
         {bars.map((h, i) => (
-          <span key={i} style={{ height: h + "%" }}>
+          <span key={i} style={{ height: h + "%", ["--i" as string]: i }}>
             <em>B{i + 1}</em>
           </span>
         ))}
