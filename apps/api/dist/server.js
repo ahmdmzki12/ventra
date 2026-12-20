@@ -1101,7 +1101,7 @@ async function authRoutes(app, { services: s }) {
 }
 
 // src/modules/health/routes.ts
-var VERSION = "0.2.1" + (true ? "+202612200841" : "");
+var VERSION = "0.2.1" + (true ? "+202612202224" : "");
 async function healthRoutes(app, opts) {
   app.get("/api/v1/site", async (_req, reply) => {
     reply.header("Cache-Control", "public, max-age=300");
@@ -3970,6 +3970,30 @@ async function listingFromSearch(ctx, url, hints, src) {
   const text2 = keep.slice(0, 6).map(([e, blob]) => `[Hasil pencarian ${key && listingKey(e.source_url) === key ? "(listing yang sama)" : "(menyebut judul listing ini)"}] ${around(blob)}`).join("\n");
   return { text: text2, ids: keep.slice(0, 6).map(([e]) => e.evidence_id), same };
 }
+function publicLinkKey(raw) {
+  const normalized = classifyLink(raw).normalized_url;
+  try {
+    const u = new URL(normalized ?? raw);
+    const host = u.hostname.toLowerCase().replace(/^www\./, "");
+    const path = u.pathname.replace(/\/+$/, "");
+    const query = new URLSearchParams([...u.searchParams].sort(([a], [b]) => a.localeCompare(b))).toString();
+    return `${host}${path}${query ? `?${query}` : ""}`;
+  } catch {
+    return null;
+  }
+}
+async function listingFromExactLinkSearch(ctx, url) {
+  const key = publicLinkKey(url);
+  if (!key) return null;
+  const { flat } = await ctx.searchMany([[`"${classifyLink(url).normalized_url ?? url}"`, { country: "indonesia" }]], 5);
+  const matches = flat.filter((e) => publicLinkKey(e.source_url ?? "") === key);
+  if (!matches.length) return null;
+  return {
+    text: matches.slice(0, 5).map((e) => `[Hasil pencarian yang cocok dengan tautan] ${ctx.fulltext.get(e.evidence_id) ?? `${e.title}. ${e.excerpt}`}`).join("\n"),
+    ids: matches.slice(0, 5).map((e) => e.evidence_id),
+    same: matches[0].evidence_id
+  };
+}
 var STAT = '{"text_as_seen":string|null}';
 var LISTING_PROMPT = `Task: read a shopping listing (screenshot images and/or page text). Return JSON: {"product":{"name","type","brand","model","variant","storage","ram","condition":"new|used|refurbished|unknown","category":"phone|laptop|generic"},"search_query":string,"broad_query":string|null,"platform_seen":string|null,"price":{"amount":number|null,"text_as_seen":string|null},"seller":{"display_name":string|null,"claims":[string]},"shipping_cost":number|null,"warranty_return_claims":[string],"payment_requested":"unknown|marketplace_checkout|bank_transfer|cod|ewallet|other","urgency_language":[string],"store":{"rating":${STAT},"rating_count":${STAT},"sold":${STAT},"label":${STAT},"joined":${STAT},"location":${STAT}},"product_stats":{"rating":${STAT},"review_count":${STAT},"sold":${STAT}},"reviews_sample":[{"text":string,"stars":string|null}],"missing_information":[string],"readable":boolean}. Amounts are plain numbers in IDR. Set readable=false if you cannot read the listing. store = the SELLER'S STORE (store rating, number of store ratings, store sales/transactions, the platform badge such as Mall, Official Store, Star, Star+, Power Merchant, LazMall, the 'joined/bergabung' text, city). product_stats = THIS product only. For every text_as_seen copy the characters exactly as displayed (e.g. "4.9", "1,2rb penilaian", "10RB+ terjual", "Bergabung 3 tahun lalu"); null when it is not visible. Never compute, round or guess these values. reviews_sample: at most 10 buyer reviews that are visible, copied verbatim; [] if none. How marketplaces show these numbers: Tokopedia store block '<Store> Follow 4.9(9 rb) 190 total barang' = store rating "4.9", store rating_count "9 rb"; product line 'Terjual 3 \u2022 bintang 5(2 rating)' = product sold "Terjual 3", product rating "5", review_count "2 rating"; badges 'Mall'/'Official Store'/'Power Merchant' appear next to the store name. Shopee: '4.8 | 1,2RB Penilaian | 10RB+ Terjual' for the product; store box shows 'Penilaian 12,3RB', 'Bergabung 5 tahun lalu', badges 'Star', 'Star+', 'Mall'. Lazada: 'LazMall', 'Penilaian Positif Seller 95%'. Ignore site menus and banners. urgency_language = only words that push the buyer to PAY NOW or lose the deal (e.g. 'transfer hari ini juga', 'promo berakhir 1 jam lagi, langsung bayar', 'stok terakhir, DP sekarang'); ordinary selling words such as 'terlaris', 'best seller', 'ready stock', 'promo', 'diskon', 'ori 100%' are NOT urgency language; [] when none. product.name = the product title as shown. product.type = the KIND of item as a short common Indonesian noun (e.g. "sandal", "sepatu lari", "HP", "laptop", "kaos", "tas ransel"); always fill it when you can tell what the item is. brand = only a real brand name shown on the listing (not a size, color or seller name). Sizes such as "UK 30" or "42" go in variant. search_query = what an Indonesian shopper would type on Tokopedia/Shopee to find this exact product: kind of item + brand + model (+ key variant), 2-6 words, e.g. "sandal Hero RDM", "iPhone 13 128GB". broad_query = 2-5 Indonesian words for the same KIND of item without brand, model, size or seller words, used to learn the usual market price (e.g. "sandal jepit anak laki-laki", "HP Android 128GB", "kaos polos pria"). platform_seen = the marketplace whose page this is when its name/domain is visible (address bar, logo, 'Jaminan Shopee'), one of Tokopedia, Shopee, Lazada, Blibli, Bukalapak, TikTok Shop; null when not visible.`;
 async function stepListing(ctx) {
@@ -4028,12 +4052,11 @@ async function stepListing(ctx) {
       bodyTexts.push(stPrefix && page.text.startsWith(stPrefix) ? page.text.slice(stPrefix.length) : page.text);
     } catch (e) {
       if (!(e instanceof FetchError)) throw e;
-      const canSearch = src.kind === "marketplace" && !images.length && !manual;
-      const found = canSearch ? await listingFromSearch(ctx, url, hints, src) : null;
+      const canSearch = src.kind !== "unsupported" && !images.length && !manual;
+      const found = canSearch ? src.kind === "marketplace" && hints.product ? await listingFromSearch(ctx, url, hints, src) : await listingFromExactLinkSearch(ctx, url) : null;
       if (found) {
         fromSearch = true;
-        texts2.push(`Judul listing dari tautan: ${hints.product}
-${found.text}`);
+        texts2.push([hints.product ? `Judul listing dari tautan: ${hints.product}` : "", found.text].filter(Boolean).join("\n"));
         evIds.push(...found.ids);
         urlEv = found.same;
         listingUrls = found.ids.map((i) => ctx.evidence.get(i)?.source_url).filter((u) => !!u && listingKey(u) === listingKey(url));
@@ -4084,8 +4107,8 @@ ${found.text}`);
           );
         } else if (src.kind === "social") {
           msg = tx(
-            `Tautan ${src.platform} biasanya butuh login sehingga tidak bisa dibaca otomatis. Unggah screenshot iklan/percakapan, atau isi data produk secara manual.`,
-            `${src.platform} links usually need a login, so they cannot be read automatically. Upload a screenshot of the ad/chat, or fill in the product details manually.`
+            `Tautan ${src.platform} tidak menampilkan detail produk yang bisa dibaca dan hasil pencarian publik yang cocok tidak ditemukan. Agar tidak menebak nama produk atau harga, unggah screenshot iklan/percakapan atau isi data produk secara manual.`,
+            `This ${src.platform} link does not expose readable product details, and no matching public search result was found. To avoid guessing the product name or price, upload a screenshot of the ad/chat or enter the product details manually.`
           );
         } else {
           msg = tx(
@@ -4851,6 +4874,25 @@ var HEADLINE_EN = {
     "We could not find enough information about this seller online yet. That does not mean the seller is bad, but you should be more careful and use a protected way to pay."
   ]
 };
+function insufficientMeaning(inv) {
+  const causes = [];
+  if (!inv.identity_resolved) {
+    causes.push(tx("identitas toko belum bisa dicocokkan dengan bukti publik", "the store identity could not be matched to public evidence"));
+  }
+  if (inv.independent_sources < 2) {
+    causes.push(
+      tx(
+        `baru ada ${inv.independent_sources} sumber independen yang bisa dikaitkan dengan toko ini`,
+        `only ${inv.independent_sources} independent source${inv.independent_sources === 1 ? "" : "s"} could be linked to this store`
+      )
+    );
+  }
+  const because = causes.join(tx(" dan ", " and "));
+  return tx(
+    `Penilaian ini belum cukup karena ${because}. Untuk menilai penjual, identitasnya perlu jelas dan didukung minimal 2 sumber independen. Ini bukan bukti bahwa penjualnya buruk.`,
+    `There is not enough information to assess this seller because ${because}. An assessment needs a clear identity supported by at least 2 independent sources. This does not mean the seller is bad.`
+  );
+}
 var FACT_ROWS = [
   ["Nama toko", "Store name", null],
   ["Rating toko", "Store rating", "s.rating"],
@@ -4974,7 +5016,8 @@ function safetyTips(L, status) {
 }
 function buildSimple(L, origInv, rejected, ev0) {
   const status = origInv.status;
-  const [head, meaning] = tx(HEADLINE_ID, HEADLINE_EN)[status];
+  const [head, baseMeaning] = tx(HEADLINE_ID, HEADLINE_EN)[status];
+  const meaning = status === INSUFFICIENT ? insufficientMeaning(origInv) : baseMeaning;
   const notFound = tx("Tidak ditemukan", "Not found");
   const facts = FACT_ROWS.map(([labelId, labelEn, key]) => {
     const label = tx(labelId, labelEn);
