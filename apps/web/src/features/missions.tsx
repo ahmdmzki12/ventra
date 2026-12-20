@@ -9,7 +9,8 @@ import type { Mission } from "../api/types";
 import { MoneyInput } from "../components/forms";
 import { Icon } from "../components/Icon";
 import { Chip } from "../components/ui";
-import { safeUrl, when } from "../lib/format";
+import { LS, safeUrl, when } from "../lib/format";
+import { PENDING_LINK } from "../lib/site";
 import { STATUS } from "../lib/labels";
 import { toast } from "../lib/toast";
 
@@ -165,7 +166,15 @@ const digits = (v: string) => v.replace(/\D/g, "");
 export function useSmartForm(): MissionForm {
   const [files, setFiles] = useState<{ file: File; url: string }[]>([]);
   const [over, setOver] = useState(false);
-  const [url, setUrl] = useState("");
+  // a link pasted in the landing page hero (before sign-in) fills the field once
+  const [url, setUrl] = useState(() => LS.get(PENDING_LINK) ?? "");
+  useEffect(() => {
+    try {
+      localStorage.removeItem(PENDING_LINK);
+    } catch {
+      /* storage unavailable */
+    }
+  }, []);
   const [eq, setEq] = useState(false);
   const fi = useRef<HTMLInputElement>(null);
   const m = {

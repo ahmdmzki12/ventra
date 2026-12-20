@@ -1,9 +1,11 @@
-import type { ReactNode } from "react";
-import { Link } from "react-router";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
 import { useSession } from "../app/session";
 import { Icon, type IconName } from "../components/Icon";
 import { Page, Tile, useTitle } from "../components/ui";
+import { LS } from "../lib/format";
 import { DISCLAIMER } from "../lib/labels";
+import { CONTACT, mailLink, PENDING_LINK, waLink } from "../lib/site";
 
 const Step = ({ n, t, d }: { n: string; t: string; d: string }) => (
   <div className="glass card sm lp-step">
@@ -117,6 +119,177 @@ function ReportPreview() {
   );
 }
 
+/** Hero form: paste an ad link, then (after sign-in) the Smart Purchase form opens with it filled in. */
+function HeroCheck() {
+  const { user } = useSession();
+  const nav = useNavigate();
+  const [link, setLink] = useState("");
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const v = link.trim();
+    if (v) LS.set(PENDING_LINK, v);
+    nav(user ? "/new/smart" : "/register");
+  };
+  return (
+    <form className="glass lp-try" onSubmit={submit}>
+      <Icon name="external" size={18} />
+      <label className="sr" htmlFor="lp-link">
+        Tautan iklan
+      </label>
+      <input id="lp-link" type="text" inputMode="url" autoComplete="off" placeholder="Tempel tautan iklan Tokopedia, Shopee, Lazada…" value={link} onChange={(e) => setLink(e.target.value)} />
+      <button className="btn press" type="submit">
+        Cek sekarang
+        <Icon name="arrow" size={18} />
+      </button>
+    </form>
+  );
+}
+
+const DEMO: [string, string][] = [
+  ["Membaca iklan", "Produk, harga Rp18.132.000, toko, rating 4.9 dari 9 rb penilaian"],
+  ["Mencari toko lain", "12 hasil diperiksa, 3 penawaran produk yang sama ditemukan"],
+  ["Memeriksa penjual", "Jejak publik toko dan ulasan dibandingkan dari berbagai sumber"],
+  ["Menyusun laporan", "Status risiko, harga pasar, dan saran sebelum membayar"],
+];
+
+/** A looping picture of the agent at work: each step turns from "working" to done, then the report is ready. */
+function AgentDemo() {
+  const [step, setStep] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setStep(DEMO.length);
+    let t: ReturnType<typeof setInterval> | undefined;
+    const io = new IntersectionObserver(([e]) => {
+      clearInterval(t);
+      if (e?.isIntersecting) t = setInterval(() => setStep((n) => (n >= DEMO.length + 2 ? 0 : n + 1)), 1300);
+    });
+    if (ref.current) io.observe(ref.current);
+    return () => {
+      clearInterval(t);
+      io.disconnect();
+    };
+  }, []);
+  return (
+    <div className="glass lp-demo" ref={ref} aria-label="Contoh langkah agen AI">
+      <div className="lp-demo-head">
+        <span className="lp-pulse" />
+        Agen AI VENTRA {step >= DEMO.length ? "selesai" : "sedang bekerja…"}
+      </div>
+      <ol className="lp-demo-steps">
+        {DEMO.map(([t, d], i) => (
+          <li key={t} className={i < step ? "done" : i === step ? "now" : ""}>
+            <span className="lp-dot">{i < step ? <Icon name="check" size={13} /> : i + 1}</span>
+            <div>
+              <b>{t}</b>
+              <small>{d}</small>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div className={"lp-demo-done" + (step >= DEMO.length ? " on" : "")}>
+        <span className="chip warn">Perlu berhati-hati</span>
+        <span>Laporan siap · ada penawaran lebih murah Rp1,89 jt</span>
+      </div>
+    </div>
+  );
+}
+
+/** Business Starter at a glance: the numbers it works out (illustration). */
+function BusinessPreview() {
+  const bars = [18, 34, 52, 71, 88, 100];
+  return (
+    <div className="glass lp-biz">
+      <div className="lp-biz-text">
+        <span className="chip info">Business Starter</span>
+        <h3>Mau mulai jualan? Hitung dulu angkanya.</h3>
+        <p className="sub">Ceritakan ide usaha Anda. Agen AI meriset peluang dan pemasok, lalu menghitung modal, margin, dan kapan modal kembali, lengkap dengan asumsi yang dipakai.</p>
+        <ul className="lp-list">
+          <Ck>Riset peluang dan pesaing</Ck>
+          <Ck>Daftar pemasok yang bisa ditelusuri</Ck>
+          <Ck>Hitungan modal, margin, dan titik impas</Ck>
+        </ul>
+        <Link className="btn ghost press" to="/contoh/bisnis">
+          Lihat contoh Business Starter
+          <Icon name="arrow" size={18} />
+        </Link>
+      </div>
+      <div className="lp-biz-card" aria-hidden="true">
+        <small className="lp-side-t">Contoh: kedai kopi susu rumahan</small>
+        <div className="lp-kpis">
+          <div>
+            <small>Modal awal</small>
+            <b>Rp6,5 jt</b>
+          </div>
+          <div>
+            <small>Margin kotor</small>
+            <b>42%</b>
+          </div>
+          <div>
+            <small>Titik impas</small>
+            <b>±5 bulan</b>
+          </div>
+        </div>
+        <div className="lp-bars">
+          {bars.map((h, i) => (
+            <span key={i} style={{ height: h + "%" }}>
+              <em>B{i + 1}</em>
+            </span>
+          ))}
+        </div>
+        <small className="lp-note">Ilustrasi. Angka sebenarnya dihitung dari riset untuk ide Anda.</small>
+      </div>
+    </div>
+  );
+}
+
+/** Fades sections in as they scroll into view (skipped with reduced motion and in print). */
+function useReveal() {
+  useEffect(() => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>(".reveal"));
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      els.forEach((e) => e.classList.add("in"));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("in");
+            io.unobserve(e.target);
+          }
+        }),
+      { rootMargin: "0px 0px -8% 0px" },
+    );
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, []);
+}
+
+/** "/#faq" from the top bar: scroll to the section once the page has drawn (after the router's jump to the top). */
+function useHashScroll() {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    return () => clearTimeout(t);
+  }, [hash]);
+}
+
+/** FAQ as schema.org data, so search engines can show the answers. */
+function useFaqSchema() {
+  useEffect(() => {
+    const s = document.createElement("script");
+    s.type = "application/ld+json";
+    s.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+    });
+    document.head.appendChild(s);
+    return () => s.remove();
+  }, []);
+}
+
 const FAQ: [string, string][] = [
   [
     "Apa itu VENTRA?",
@@ -142,6 +315,11 @@ const FAQ: [string, string][] = [
     "Apakah gratis?",
     "Ya. Paket Free memberi 5 misi per bulan tanpa kartu kredit. Paket Pro dan Tim tersedia untuk kebutuhan yang lebih banyak.",
   ],
+  [
+    "Bagaimana cara berlangganan Pro atau Tim?",
+    "Pembayaran online segera hadir. Untuk saat ini, hubungi kami lewat WhatsApp atau email dan paket Anda akan diaktifkan secara manual.",
+  ],
+  ["Bagaimana cara menghubungi VENTRA?", `Kirim email ke ${CONTACT.email} atau WhatsApp ke ${CONTACT.phone}. Kami membalas pada jam kerja.`],
 ];
 
 const COMPARE: [string, string, string][] = [
@@ -157,6 +335,9 @@ export function HomePage() {
   useTitle(null);
   const { user } = useSession();
   const start = user ? "/new/smart" : "/register";
+  useReveal();
+  useHashScroll();
+  useFaqSchema();
   return (
     <Page>
       <section className="hero">
@@ -169,15 +350,10 @@ export function HomePage() {
           Kirim tautan atau screenshot iklan. Agen AI VENTRA membaca iklan, mencari toko lain, dan memeriksa jejak penjual, lalu memberi laporan bersumber.
           Tindakan penting hanya dijalankan setelah Anda setujui.
         </p>
-        <div className="row c">
-          <Link className="btn press" to="/new/smart">
-            Cek penawaran sekarang
-            <Icon name="arrow" size={18} />
-          </Link>
-          <Link className="btn ghost press" to="/contoh">
-            Lihat contoh laporan
-          </Link>
-        </div>
+        <HeroCheck />
+        <p className="lp-or">
+          Punya screenshot dari media sosial? <Link to="/new/smart">Unggah screenshot</Link> · <Link to="/contoh">Lihat contoh laporan</Link>
+        </p>
         <ul className="lp-trust">
           <li>
             <Icon name="check" size={16} /> Gratis 5 misi per bulan
@@ -191,9 +367,11 @@ export function HomePage() {
         </ul>
       </section>
 
-      <ReportPreview />
+      <div className="reveal">
+        <ReportPreview />
+      </div>
 
-      <section className="lp-platforms">
+      <section className="lp-platforms reveal">
         <p>Bisa membaca iklan dari</p>
         <div className="lp-logos">
           {["Tokopedia", "Shopee", "Lazada", "Blibli", "Toko online lain", "Screenshot media sosial"].map((p) => (
@@ -202,7 +380,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="lp-sec">
+      <section className="lp-sec reveal">
         <Head
           eyebrow="Masalahnya"
           title={
@@ -219,16 +397,17 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="lp-sec">
+      <section className="lp-sec reveal" id="cara-kerja">
         <Head eyebrow="Cara kerja" title="Tiga langkah, beberapa menit." sub="Anda cukup mengirim iklannya. Sisanya dikerjakan agen AI, dan Anda yang memutuskan." />
         <div className="grid3">
           <Step n="1" t="Kirim iklannya" d="Tautan Tokopedia, Shopee, Lazada, Blibli, toko online lain, atau screenshot dari media sosial." />
           <Step n="2" t="Agen AI bekerja" d="AI memilih sendiri langkahnya: membaca iklan, mencari toko lain, memeriksa penjual. Setiap keputusan dan alasannya terlihat." />
           <Step n="3" t="Anda yang memutuskan" d="Laporan dengan sumber dan perbandingan harga. Usulan tindakan baru dijalankan setelah Anda menekan Setujui." />
         </div>
+        <AgentDemo />
       </section>
 
-      <section className="lp-sec">
+      <section className="lp-sec reveal" id="fitur">
         <Head eyebrow="Fitur" title="Semua yang Anda perlukan sebelum checkout." />
         <div className="grid3">
           <Feature icon="upload" t="Baca iklan otomatis" d="Dari tautan atau screenshot: nama produk, harga, toko, rating, dan jumlah ulasan diambil langsung." />
@@ -240,7 +419,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="lp-sec">
+      <section className="lp-sec reveal" id="produk">
         <Head eyebrow="Produk" title="Dua cara memakai VENTRA." />
         <div className="grid2">
           <Tile
@@ -253,9 +432,10 @@ export function HomePage() {
           />
           <Tile to="/new/business" icon="brief" label="Fitur tambahan" title="Business Starter" desc="Untuk calon penjual: riset peluang, pemasok, modal, margin, dan titik impas." />
         </div>
+        <BusinessPreview />
       </section>
 
-      <section className="lp-sec">
+      <section className="lp-sec reveal">
         <Head eyebrow="Kenapa VENTRA" title="Lebih cepat dari mengecek sendiri." />
         <div className="glass lp-compare">
           <div className="lp-row lp-row-h">
@@ -281,7 +461,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="lp-sec lp-split">
+      <section className="lp-sec lp-split reveal">
         <div>
           <Head eyebrow="Transparan" title="Dibangun untuk dipercaya." sub="Kami lebih memilih berkata belum tahu daripada menebak." />
           <ul className="lp-list">
@@ -303,7 +483,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="lp-sec">
+      <section className="lp-sec reveal" id="harga">
         <Head eyebrow="Harga" title="Mulai gratis, upgrade kapan saja." />
         <div className="lp-plans">
           <div className="glass lp-plan">
@@ -330,6 +510,9 @@ export function HomePage() {
             <p className="sub">200 misi per bulan, hingga 5 anggota.</p>
           </div>
         </div>
+        <p className="lp-paynote">
+          <Icon name="clock" size={16} /> Pembayaran online segera hadir. Untuk Pro dan Tim, <a href={waLink("Halo Ventra, saya ingin berlangganan paket Pro/Tim.")} target="_blank" rel="noopener noreferrer">hubungi kami</a> dan paket diaktifkan manual.
+        </p>
         <div className="row c">
           <Link className="btn ghost press" to="/pricing">
             Bandingkan semua paket
@@ -338,7 +521,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="lp-sec lp-faq">
+      <section className="lp-sec lp-faq reveal" id="faq">
         <Head eyebrow="FAQ" title="Pertanyaan yang sering diajukan" />
         <div className="stack sm">
           {FAQ.map(([q, a]) => (
@@ -350,7 +533,33 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="glass lp-cta">
+      <section className="lp-sec reveal" id="kontak">
+        <Head eyebrow="Kontak" title="Ada pertanyaan? Kami siap membantu." sub="Pertanyaan tentang laporan, paket, kerja sama, atau privasi data. Kami membalas pada jam kerja." />
+        <div className="grid2 lp-contact">
+          <a className="glass card sm lp-ct press" href={waLink()} target="_blank" rel="noopener noreferrer">
+            <span className="lp-ic ok">
+              <Icon name="chat" size={22} />
+            </span>
+            <div>
+              <small>WhatsApp</small>
+              <b>{CONTACT.phone}</b>
+            </div>
+            <Icon name="external" size={18} />
+          </a>
+          <a className="glass card sm lp-ct press" href={mailLink()}>
+            <span className="lp-ic">
+              <Icon name="mail" size={22} />
+            </span>
+            <div>
+              <small>Email</small>
+              <b>{CONTACT.email}</b>
+            </div>
+            <Icon name="external" size={18} />
+          </a>
+        </div>
+      </section>
+
+      <section className="glass lp-cta reveal">
         <div className="orb" aria-hidden="true" />
         <h2>Jangan bayar sebelum yakin.</h2>
         <p>Cek iklan pertama Anda sekarang. Gratis, tanpa kartu kredit.</p>

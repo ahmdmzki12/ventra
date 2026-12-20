@@ -9,6 +9,7 @@ import { Chip, ErrBox, Loading, Page, useTitle } from "../components/ui";
 import { useBusinessForm, useSmartForm, useStartMission } from "../features/missions";
 import { AgentTrail } from "../features/progress";
 import { ReportView } from "../features/report";
+import { CONTACT } from "../lib/site";
 import { cx } from "../lib/format";
 
 // ---- onboarding (new accounts only) -------------------------------------------------------------------------------
@@ -337,7 +338,7 @@ export const PrivacyPage = () => (
       ],
       [
         "Pihak ketiga",
-        "Untuk menyusun laporan, isi misi (tanpa email dan kata sandi Anda) dikirim ke penyedia AI (Google Gemini) dan mesin pencari (Tavily). Email dikirim melalui layanan SMTP (Gmail). Jika Anda masuk dengan Google, kami hanya menerima nama dan email terverifikasi Anda.",
+        "Untuk menyusun laporan, isi misi (tanpa email dan kata sandi Anda) dikirim ke penyedia AI (Google Gemini) dan mesin pencari (Tavily). Email dikirim melalui layanan email Brevo. Jika Anda masuk dengan Google, kami hanya menerima nama dan email terverifikasi Anda.",
       ],
       [
         "Penyimpanan & keamanan",
@@ -351,7 +352,7 @@ export const PrivacyPage = () => (
           "Menghapus akun beserta seluruh datanya (Pengaturan → Hapus akun).",
         ],
       ],
-      ["Kontak", "Pertanyaan tentang privasi dapat dikirim dengan membalas email notifikasi dari Ventra."],
+      ["Kontak", `Pertanyaan tentang privasi atau permintaan penghapusan data dapat dikirim ke ${CONTACT.email} atau WhatsApp ${CONTACT.phone}.`],
     ]}
   />
 );

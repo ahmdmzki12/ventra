@@ -11,7 +11,7 @@ import {
   safeEqual,
   sha256Hex,
   verifyPassword
-} from "./chunk-43JU366V.js";
+} from "./chunk-EZAGKMGR.js";
 import {
   DbLifecycle,
   __export,
@@ -25,7 +25,7 @@ import {
   missingProviders,
   searchConfigured,
   uploadDir
-} from "./chunk-BITNPXL5.js";
+} from "./chunk-NIH4PXZ3.js";
 
 // src/app.ts
 import { existsSync } from "node:fs";
@@ -52,10 +52,15 @@ var ApiError = class extends Error {
 };
 
 // src/lib/security-headers.ts
-var CSP = "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
-function securityHeaders(app) {
+function csp(analytics) {
+  const script = analytics ? "'self' https://static.cloudflareinsights.com" : "'self'";
+  const connect = analytics ? "'self' https://cloudflareinsights.com" : "'self'";
+  return `default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src ${script}; connect-src ${connect}; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`;
+}
+function securityHeaders(app, opts = {}) {
+  const policy = csp(!!opts.analytics);
   app.addHook("onSend", async (req, reply) => {
-    reply.header("Content-Security-Policy", CSP);
+    reply.header("Content-Security-Policy", policy);
     reply.header("X-Content-Type-Options", "nosniff");
     reply.header("Referrer-Policy", "no-referrer");
     reply.header("X-Frame-Options", "DENY");
@@ -924,8 +929,12 @@ async function authRoutes(app, { services: s }) {
 }
 
 // src/modules/health/routes.ts
-var VERSION = "0.2.1" + (true ? "+202612200329" : "");
+var VERSION = "0.2.1" + (true ? "+202612200350" : "");
 async function healthRoutes(app, opts) {
+  app.get("/api/v1/site", async (_req, reply) => {
+    reply.header("Cache-Control", "public, max-age=300");
+    return { cf_analytics_token: opts.config.CF_ANALYTICS_TOKEN || null };
+  });
   app.get("/health", async () => {
     const database = opts.dbState?.status ?? "not_configured";
     return {
@@ -4700,6 +4709,7 @@ var DB_MESSAGES = {
   connecting: "Server sedang menyiapkan database. Coba lagi sebentar lagi.",
   error: "Database sedang tidak bisa dihubungi. Coba lagi sebentar lagi."
 };
+var needsDb = (url) => url.startsWith("/api/") && !url.startsWith("/api/v1/site");
 async function buildApp(opts) {
   const { config: config2, services } = opts;
   const app = Fastify({
@@ -4709,7 +4719,7 @@ async function buildApp(opts) {
     bodyLimit: 1024 * 1024
     // JSON bodies; uploads have their own limit
   });
-  securityHeaders(app);
+  securityHeaders(app, { analytics: !!config2.CF_ANALYTICS_TOKEN });
   app.setErrorHandler((err, _req, reply) => {
     if (err instanceof ApiError) return reply.status(err.status).send(err.body());
     const e = err;
@@ -4731,7 +4741,7 @@ async function buildApp(opts) {
       (_req, body, done) => done(null, Object.fromEntries(new URLSearchParams(String(body))))
     );
     app.addHook("onRequest", async (req) => {
-      if (req.url.startsWith("/api/") && services.dbState.status !== "ready") {
+      if (needsDb(req.url) && services.dbState.status !== "ready") {
         throw new ApiError("DB_UNAVAILABLE", DB_MESSAGES[services.dbState.status] ?? DB_MESSAGES.error, 503, {
           database: services.dbState.status
         });
@@ -4744,7 +4754,7 @@ async function buildApp(opts) {
     await app.register(adminRoutes, { services });
   } else {
     app.addHook("onRequest", async (req) => {
-      if (req.url.startsWith("/api/")) throw new ApiError("DB_UNAVAILABLE", DB_MESSAGES.not_configured, 503);
+      if (needsDb(req.url)) throw new ApiError("DB_UNAVAILABLE", DB_MESSAGES.not_configured, 503);
     });
   }
   const webDir = opts.webDir === void 0 ? defaultWebDir() : opts.webDir;

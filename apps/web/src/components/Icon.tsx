@@ -42,6 +42,7 @@ const ICONS = {
   upload: ["M12 16V4M7 9l5-5 5 5", "M5 20h14"],
   print: ["M7 9V3h10v6", "M7 17H4v-7h16v7h-3", "M7 14h10v7H7z"],
   spark: ["M12 3v4M12 17v4M3 12h4M17 12h4", "M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"],
+  chat: ["M20.5 11.5a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1.4-4.4A8.5 8.5 0 1 1 20.5 11.5z", "M8.5 10.5h7M8.5 13.5h4.5"],
 } as const;
 
 export type IconName = keyof typeof ICONS;

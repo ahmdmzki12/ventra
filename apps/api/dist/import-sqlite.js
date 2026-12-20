@@ -3,7 +3,7 @@ import {
   loadConfig,
   loadDotenv,
   migrate
-} from "./chunk-BITNPXL5.js";
+} from "./chunk-NIH4PXZ3.js";
 
 // src/import-sqlite.ts
 import { copyFile, mkdir, writeFile } from "node:fs/promises";

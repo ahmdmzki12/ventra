@@ -18,6 +18,19 @@ describe("health without a database", () => {
     expect((await app.inject({ method: "GET", url: "/health" })).json().providers_missing).toBeNull();
   });
 
+  it("Cloudflare analytics: off by default; the token opens the CSP for its script and beacon and reaches the web app", async () => {
+    const off = await buildApp({ config: loadConfig({}), services: null, webDir: null });
+    const r0 = await off.inject({ method: "GET", url: "/api/v1/site" });
+    expect(r0.statusCode).toBe(200);
+    expect(r0.json()).toEqual({ cf_analytics_token: null });
+    expect(r0.headers["content-security-policy"]).not.toContain("cloudflareinsights");
+    const on = await buildApp({ config: loadConfig({ CF_ANALYTICS_TOKEN: "abc123" }), services: null, webDir: null });
+    const r1 = await on.inject({ method: "GET", url: "/api/v1/site" });
+    expect(r1.json()).toEqual({ cf_analytics_token: "abc123" });
+    expect(r1.headers["content-security-policy"]).toContain("script-src 'self' https://static.cloudflareinsights.com");
+    expect(r1.headers["content-security-policy"]).toContain("connect-src 'self' https://cloudflareinsights.com");
+  });
+
   it("API calls explain that the database is not set up", async () => {
     const app = await buildApp({ config: loadConfig({}), services: null, webDir: null });
     const r = await app.inject({ method: "GET", url: "/api/v1/auth/session" });

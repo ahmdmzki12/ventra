@@ -10,6 +10,7 @@ import { cx, LS } from "../lib/format";
 import { cycleTheme, THEME_LABEL, useTheme } from "../lib/theme";
 import { useSession } from "./session";
 import { ConfirmHost, confirmDialog } from "../lib/confirm";
+import { CONTACT, mailLink, waLink } from "../lib/site";
 
 function ThemeLabel() {
   const t = useTheme();
@@ -72,12 +73,26 @@ export function SiteFooter({ compact }: { compact?: boolean }) {
             <Link to="/privasi">Kebijakan privasi</Link>
             <Link to="/syarat">Syarat penggunaan</Link>
           </div>
+          <div className="sf-col">
+            <b>Kontak</b>
+            <a href={mailLink()}>{CONTACT.email}</a>
+            <a href={waLink()} target="_blank" rel="noopener noreferrer">
+              WhatsApp {CONTACT.phone}
+            </a>
+          </div>
         </nav>
       )}
       <p className="sf-copy">© {new Date().getFullYear()} Ventra · From Complexity to Clarity.</p>
     </footer>
   );
 }
+
+/** Landing page sections reachable from the top bar. */
+const SECTIONS: [string, string][] = [
+  ["fitur", "Fitur"],
+  ["cara-kerja", "Cara kerja"],
+  ["faq", "FAQ"],
+];
 
 const navCls = (extra?: string) => ({ isActive }: { isActive: boolean }) => cx("tap", extra, isActive && "on");
 
@@ -90,21 +105,27 @@ export function GuestShell() {
       <nav className="topnav glass" aria-label="Navigasi utama">
         <Brand to="/" />
         <div className="tlinks">
-          <NavLink className={navCls("tl hide-xs")} to="/" end>
-            Beranda
-          </NavLink>
-          <NavLink className={navCls("tl")} to="/pricing">
+          {SECTIONS.map(([id, text]) => (
+            <Link key={id} className="tl tap sec-link" to={"/#" + id}>
+              {text}
+            </Link>
+          ))}
+          <NavLink className={navCls("tl sec-link")} to="/pricing">
             Harga
           </NavLink>
-          <button className="tl theme tap" onClick={cycleTheme} data-theme-btn="1" aria-label={"Ganti tema (sekarang: " + THEME_LABEL[theme] + ")"}>
+          <button className="tl theme tap" onClick={cycleTheme} data-theme-btn="1" aria-label={"Ganti tema (sekarang: " + THEME_LABEL[theme] + ")"} title={"Tema: " + THEME_LABEL[theme]}>
             <Icon name="moon" size={18} />
-            <span className="tt">
-              <ThemeLabel />
-            </span>
           </button>
-          <Link className="btn sm press" to="/login" hidden={onAuth}>
-            Masuk
-          </Link>
+          {!onAuth && (
+            <>
+              <Link className="tl tap hide-xs" to="/login">
+                Masuk
+              </Link>
+              <Link className="btn sm press" to="/register">
+                Daftar gratis
+              </Link>
+            </>
+          )}
         </div>
       </nav>
       <main className="wrap" id="main">

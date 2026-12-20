@@ -76,6 +76,9 @@ const envSchema = z.object({
   APPLE_CLIENT_ID: z.string().default(""),
   APPLE_CLIENT_SECRET: z.string().default(""),
 
+  // Cloudflare Web Analytics token (dash.cloudflare.com -> Analytics & Logs -> Web Analytics); empty = no analytics
+  CF_ANALYTICS_TOKEN: z.string().trim().default(""),
+
   SESSION_DAYS: z.coerce.number().int().min(1).default(30),
   GUEST_MISSIONS: int(1),
   GUEST_PER_IP_DAYS: int(30),

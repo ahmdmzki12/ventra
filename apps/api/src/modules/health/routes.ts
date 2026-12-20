@@ -8,6 +8,12 @@ declare const __BUILD_TIME__: string | undefined;
 export const VERSION = "0.2.1" + (typeof __BUILD_TIME__ === "string" ? "+" + __BUILD_TIME__ : "");
 
 export async function healthRoutes(app: FastifyInstance, opts: { config: Config; dbState: DbLifecycle | null }): Promise<void> {
+  // public, cacheable settings the web app needs at start (no secrets)
+  app.get("/api/v1/site", async (_req, reply) => {
+    reply.header("Cache-Control", "public, max-age=300");
+    return { cf_analytics_token: opts.config.CF_ANALYTICS_TOKEN || null };
+  });
+
   app.get("/health", async (): Promise<Health> => {
     const database = opts.dbState?.status ?? "not_configured";
     return {

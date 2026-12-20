@@ -1,13 +1,20 @@
 import type { FastifyInstance } from "fastify";
 
-const CSP =
-  "default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; " +
-  "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+/** Strict CSP; Cloudflare Web Analytics (script + beacon) is allowed only when its token is configured. */
+export function csp(analytics: boolean): string {
+  const script = analytics ? "'self' https://static.cloudflareinsights.com" : "'self'";
+  const connect = analytics ? "'self' https://cloudflareinsights.com" : "'self'";
+  return (
+    `default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src ${script}; ` +
+    `connect-src ${connect}; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`
+  );
+}
 
 /** Same headers as the Python version: strict CSP, no sniffing, no framing, no referrer. */
-export function securityHeaders(app: FastifyInstance): void {
+export function securityHeaders(app: FastifyInstance, opts: { analytics?: boolean } = {}): void {
+  const policy = csp(!!opts.analytics);
   app.addHook("onSend", async (req, reply) => {
-    reply.header("Content-Security-Policy", CSP);
+    reply.header("Content-Security-Policy", policy);
     reply.header("X-Content-Type-Options", "nosniff");
     reply.header("Referrer-Policy", "no-referrer");
     reply.header("X-Frame-Options", "DENY");

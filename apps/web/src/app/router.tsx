@@ -21,6 +21,14 @@ function Root() {
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     document.body.classList.remove("scrolled");
+    // each page is its own canonical address (the SPA serves one index.html for all of them)
+    let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = "canonical";
+      document.head.appendChild(link);
+    }
+    link.href = "https://ventra.web.id" + pathname;
   }, [pathname]);
   return (
     <>

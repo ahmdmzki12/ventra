@@ -39,6 +39,9 @@ const DB_MESSAGES: Record<string, string> = {
   error: "Database sedang tidak bisa dihubungi. Coba lagi sebentar lagi.",
 };
 
+/** Every API route uses the database except the public site settings. */
+const needsDb = (url: string) => url.startsWith("/api/") && !url.startsWith("/api/v1/site");
+
 export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
   const { config, services } = opts;
   const app = Fastify({
@@ -48,7 +51,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     bodyLimit: 1024 * 1024, // JSON bodies; uploads have their own limit
   });
 
-  securityHeaders(app);
+  securityHeaders(app, { analytics: !!config.CF_ANALYTICS_TOKEN });
 
   app.setErrorHandler((err, _req, reply) => {
     if (err instanceof ApiError) return reply.status(err.status).send(err.body());
@@ -73,7 +76,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     );
     // Until the database is ready every API call answers 503 with the reason (the page and /health keep working).
     app.addHook("onRequest", async (req) => {
-      if (req.url.startsWith("/api/") && services.dbState.status !== "ready") {
+      if (needsDb(req.url) && services.dbState.status !== "ready") {
         throw new ApiError("DB_UNAVAILABLE", DB_MESSAGES[services.dbState.status] ?? DB_MESSAGES.error!, 503, {
           database: services.dbState.status,
         });
@@ -86,7 +89,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     await app.register(adminRoutes, { services });
   } else {
     app.addHook("onRequest", async (req) => {
-      if (req.url.startsWith("/api/")) throw new ApiError("DB_UNAVAILABLE", DB_MESSAGES.not_configured!, 503);
+      if (needsDb(req.url)) throw new ApiError("DB_UNAVAILABLE", DB_MESSAGES.not_configured!, 503);
     });
   }
 

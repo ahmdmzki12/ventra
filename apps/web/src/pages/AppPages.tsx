@@ -10,6 +10,7 @@ import { Chip, ErrBox, GuestSignup, Header, Loading, Page, Tile, useTitle } from
 import { MissionList, useBusinessForm, useSmartForm, useStartMission } from "../features/missions";
 import { cx, displayName } from "../lib/format";
 import { DISCLAIMER, PLAN_NAME, STATUS } from "../lib/labels";
+import { waLink } from "../lib/site";
 import { setTheme, THEME_LABEL, useTheme, type Theme } from "../lib/theme";
 import { toast } from "../lib/toast";
 
@@ -230,12 +231,17 @@ export function PricingPage() {
         {label}
       </Link>
     ) : (
-      <button
-        className={"btn block press " + cls}
-        onClick={() => toast("Pembayaran online segera hadir. Untuk sementara, hubungi admin Ventra untuk mengaktifkan paket " + (plan === "pro" ? "Pro" : "Tim") + ".", 5000)}
-      >
-        {label}
-      </button>
+      <>
+        <a
+          className={"btn block press " + cls}
+          href={waLink("Halo Ventra, saya ingin mengaktifkan paket " + (plan === "pro" ? "Pro" : "Tim") + (user?.email ? " untuk akun " + user.email : "") + ".")}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {label}
+        </a>
+        <small className="sub center-t">Pembayaran online segera hadir. Untuk sekarang, paket diaktifkan manual lewat WhatsApp.</small>
+      </>
     );
   return (
     <Page>
@@ -265,7 +271,7 @@ export function PricingPage() {
             Rp50.000<span className="per"> /bulan</span>
           </div>
           <p className="sub">Untuk pelaku usaha dan pembeli aktif.</p>
-          {cta("pro", "Pilih Pro")}
+          {cta("pro", "Aktifkan Pro via WhatsApp")}
           <Feats
             list={[
               "50 misi per bulan (10× Free)",
@@ -286,7 +292,7 @@ export function PricingPage() {
             Rp100.000<span className="per"> /bulan</span>
           </div>
           <p className="sub">Untuk UMKM, komunitas & tim kecil — hingga 5 anggota.</p>
-          {cta("team", "Pilih Tim", "ghost")}
+          {cta("team", "Aktifkan Tim via WhatsApp", "ghost")}
           <Feats
             list={[
               "200 misi per bulan untuk tim (4× Pro)",
