@@ -925,7 +925,7 @@ async function authRoutes(app, { services: s }) {
 }
 
 // src/modules/health/routes.ts
-var VERSION = "0.2.1" + (true ? "+202612191249" : "");
+var VERSION = "0.2.1" + (true ? "+202612200251" : "");
 async function healthRoutes(app, opts) {
   app.get("/health", async () => {
     const database = opts.dbState?.status ?? "not_configured";

@@ -9,6 +9,7 @@ import { Brand, Icon, Mark, type IconName } from "../components/Icon";
 import { cx, LS } from "../lib/format";
 import { cycleTheme, THEME_LABEL, useTheme } from "../lib/theme";
 import { useSession } from "./session";
+import { ConfirmHost, confirmDialog } from "../lib/confirm";
 
 function ThemeLabel() {
   const t = useTheme();
@@ -16,9 +17,20 @@ function ThemeLabel() {
 }
 
 function useLogout() {
-  const { logout } = useSession();
+  const { logout, user } = useSession();
   const nav = useNavigate();
   return async () => {
+    const ok = await confirmDialog({
+      title: "Keluar dari Ventra?",
+      message: user?.is_guest
+        ? "Anda masuk sebagai tamu. Setelah keluar, misi dan laporan tamu ini tidak bisa dibuka lagi."
+        : "Anda perlu masuk kembali untuk melihat misi dan laporan Anda.",
+      confirm: "Ya, keluar",
+      cancel: "Batal",
+      icon: "logout",
+      danger: !!user?.is_guest,
+    });
+    if (!ok) return;
     await logout();
     nav("/");
   };
@@ -262,6 +274,7 @@ export function BodyExtras() {
         Lewati ke konten utama
       </button>
       {createPortal(<PrintExtras />, document.body)}
+      {createPortal(<ConfirmHost />, document.body)}
     </>
   );
 }
@@ -269,10 +282,21 @@ export function BodyExtras() {
 function PrintExtras() {
   return (
     <>
-      <div className="print-wm print-only" aria-hidden="true">
-        <Mark />
-        <div className="wm-word">VENTRA</div>
-      </div>
+      {/* pre-rotated geometry, no transforms or opacity layers: print engines flatten the whole page under a rotated fixed layer */}
+      <svg className="print-wm print-only" viewBox="0 0 600 600" aria-hidden="true">
+        <defs>
+          <path id="vwm-line" d="M109.8 490.6 L560.2 230.6" />
+        </defs>
+        <g fill="#6a5cf0" fillOpacity=".13">
+          <polygon points="127.6,249.4 251.3,178.0 238.9,253.1 198.8,276.2" />
+          <polygon points="275.5,164.0 341.6,125.9 317.0,280.7 228.5,331.8 237.2,278.3 282.1,252.4 293.6,173.0 271.8,185.6" />
+          <text fontSize="64" fontWeight="800" letterSpacing="22" fontFamily="Inter, -apple-system, Segoe UI, Arial, sans-serif">
+            <textPath href="#vwm-line" startOffset="50%" textAnchor="middle">
+              VENTRA
+            </textPath>
+          </text>
+        </g>
+      </svg>
       <div className="print-guest" aria-hidden="true">
         <strong>Ekspor PDF hanya untuk akun terdaftar.</strong>
         <p>Daftar gratis di Ventra untuk menyimpan dan mencetak laporan.</p>
