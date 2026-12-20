@@ -9,16 +9,17 @@ import { Icon } from "../components/Icon";
 import { Chip, ErrBox, GuestSignup, Header, Loading, Page, Tile, useTitle } from "../components/ui";
 import { MissionList, useBusinessForm, useSmartForm, useStartMission } from "../features/missions";
 import { cx, displayName } from "../lib/format";
-import { DISCLAIMER, PLAN_NAME, STATUS } from "../lib/labels";
+import { disclaimer, PLAN_NAME, STATUS } from "../lib/labels";
 import { mailLink } from "../lib/site";
 import { setTheme, THEME_LABEL, useTheme, type Theme } from "../lib/theme";
 import { toast } from "../lib/toast";
-import { useT } from "../lib/i18n";
+import { useLang, useT, type Lang } from "../lib/i18n";
 
 const planChip = (plan: string) => PLAN_NAME[plan] ?? plan.toUpperCase();
 
 /** Accounts made before names existed (or via a provider without one) are asked once, right on the dashboard. */
 function NameCard() {
+  const t = useT();
   const { setUser } = useSession();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -32,7 +33,7 @@ function NameCard() {
         setBusy(true);
         try {
           setUser((await api<{ user: User }>("/account/profile", { method: "PATCH", json: { name } })).user);
-          toast("Nama disimpan.");
+          toast(t("Nama disimpan.", "Name saved."));
         } catch (x) {
           setErr(asFailure(x));
           setBusy(false);
@@ -41,13 +42,13 @@ function NameCard() {
     >
       <div className="stack sm grow">
         <label htmlFor="nmq">
-          <strong>Bagaimana kami memanggil Anda?</strong>
-          <span className="sub"> Nama ini muncul di sapaan dan laporan Anda.</span>
+          <strong>{t("Bagaimana kami memanggil Anda?", "What should we call you?")}</strong>
+          <span className="sub"> {t("Nama ini muncul di sapaan dan laporan Anda.", "This name appears in greetings and your reports.")}</span>
         </label>
         <div className="row nowrap">
-          <input type="text" id="nmq" maxLength={80} autoComplete="name" placeholder="Mis. Farrel Abdillah" value={name} onChange={(e) => setName(e.target.value)} />
+          <input type="text" id="nmq" maxLength={80} autoComplete="name" placeholder={t("Mis. Farrel Abdillah", "e.g. Alex Morgan")} value={name} onChange={(e) => setName(e.target.value)} />
           <button className="btn sm press" type="submit" disabled={busy}>
-            Simpan
+            {t("Simpan", "Save")}
           </button>
         </div>
         <div aria-live="polite">
@@ -59,7 +60,8 @@ function NameCard() {
 }
 
 export function DashboardPage() {
-  useTitle("Beranda");
+  const t = useT();
+  useTitle(t("Beranda", "Home"));
   const { user } = useSession();
   const [data, setData] = useState<{ sub: Subscription; ms: Mission[] } | null>(null);
   const [err, setErr] = useState<ApiFailure | null>(null);
@@ -76,42 +78,53 @@ export function DashboardPage() {
   const pct = sub.limit ? Math.max(0, Math.min(100, Math.round((sub.remaining / sub.limit) * 100))) : 0;
   return (
     <Page>
-      <Header eyebrow="Beranda" title={"Halo, " + displayName(user)} sub="Apa yang ingin Anda putuskan hari ini?" />
+      <Header eyebrow={t("Beranda", "Home")} title={t("Halo, ", "Hi, ") + displayName(user)} sub={t("Apa yang ingin Anda putuskan hari ini?", "What do you want to decide today?")} />
       {!user.name && !user.is_guest ? <NameCard /> : null}
       <div className="grid2">
         <Tile
           to="/new/smart"
           icon="shield"
-          label="Fitur utama"
-          title="Cek penawaran sebelum membayar"
-          desc="Kirim tautan atau screenshot iklan; agen AI memeriksa penjual dan mencari harga yang lebih baik."
+          label={t("Fitur utama", "Main feature")}
+          title={t("Cek penawaran sebelum membayar", "Check an offer before you pay")}
+          desc={t(
+            "Kirim tautan atau screenshot iklan; agen AI memeriksa penjual dan mencari harga yang lebih baik.",
+            "Send a link or screenshot of the ad; the AI agent checks the seller and looks for a better price.",
+          )}
           green
         />
-        <Tile to="/new/business" icon="brief" label="Fitur tambahan" title="Business Starter" desc="Untuk calon penjual: riset peluang, pemasok, dan modal." />
+        <Tile
+          to="/new/business"
+          icon="brief"
+          label={t("Fitur tambahan", "Extra feature")}
+          title="Business Starter"
+          desc={t("Untuk calon penjual: riset peluang, pemasok, dan modal.", "For aspiring sellers: research opportunities, suppliers and capital.")}
+        />
       </div>
       <div className="grid2">
         <div className="glass card stack sm">
           <div className="row sb">
-            <h3>{sub.guest ? "Kuota tamu" : "Kuota bulan ini"}</h3>
+            <h3>{sub.guest ? t("Kuota tamu", "Guest quota") : t("Kuota bulan ini", "This month's quota")}</h3>
             <Chip cls="info">{planChip(sub.plan)}</Chip>
           </div>
           <div className="big">
             {sub.remaining}
-            <span className="sub"> dari {sub.limit} misi tersisa</span>
+            <span className="sub"> {t(`dari ${sub.limit} misi tersisa`, `of ${sub.limit} missions left`)}</span>
           </div>
-          <div className="bar" role="progressbar" aria-label="Kuota tersisa" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+          <div className="bar" role="progressbar" aria-label={t("Kuota tersisa", "Quota left")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
             <i style={{ width: pct + "%" }} />
           </div>
           {sub.guest ? (
             <p className="sub" data-small="1">
-              Akun tamu: 1 misi, tanpa ekspor PDF. <GuestSignup text="Daftar gratis" /> untuk 5 misi per bulan dan laporan PDF.
+              {t("Akun tamu: 1 misi, tanpa ekspor PDF. ", "Guest account: 1 mission, no PDF export. ")}
+              <GuestSignup text={t("Daftar gratis", "Sign up free")} />
+              {t(" untuk 5 misi per bulan dan laporan PDF.", " for 5 missions a month and PDF reports.")}
             </p>
           ) : null}
         </div>
         <div className="glass card sm">
           <div className="row sb">
-            <h3>Misi terakhir</h3>
-            {ms.length > 0 && <Link to="/history">Lihat semua</Link>}
+            <h3>{t("Misi terakhir", "Recent missions")}</h3>
+            {ms.length > 0 && <Link to="/history">{t("Lihat semua", "See all")}</Link>}
           </div>
           <MissionList list={ms.slice(0, 4)} />
         </div>
@@ -121,42 +134,52 @@ export function DashboardPage() {
 }
 
 export function NewSmartPage() {
-  useTitle("Beli dengan cerdas");
+  const t = useT();
+  useTitle(t("Beli dengan cerdas", "Smart Purchase"));
   const form = useSmartForm();
   const { start, busy, err } = useStartMission();
   return (
     <Page>
-      <Header eyebrow="Beli dengan cerdas" title="Apa yang ingin Anda beli?" sub="Kirim screenshot atau tautan iklan. Kami periksa penjualnya dan cari penawaran yang sama." />
+      <Header
+        eyebrow={t("Beli dengan cerdas", "Smart Purchase")}
+        title={t("Apa yang ingin Anda beli?", "What do you want to buy?")}
+        sub={t("Kirim screenshot atau tautan iklan. Kami periksa penjualnya dan cari penawaran yang sama.", "Send a screenshot or link of the ad. We check the seller and look for the same offer elsewhere.")}
+      />
       <div className="glass card fields">
         {form.node}
         <ErrBox e={err} />
         <div className="form-foot">
           <button className="btn press" disabled={busy} onClick={() => start(form)}>
-            Periksa sekarang
+            {t("Periksa sekarang", "Check now")}
           </button>
-          <span className="sub">Memakai 1 kuota misi. Bisa dibatalkan kapan saja.</span>
+          <span className="sub">{t("Memakai 1 kuota misi. Bisa dibatalkan kapan saja.", "Uses 1 mission from your quota. You can cancel any time.")}</span>
         </div>
       </div>
-      <p className="disclaimer">{DISCLAIMER}</p>
+      <p className="disclaimer">{disclaimer()}</p>
     </Page>
   );
 }
 
 export function NewBusinessPage() {
-  useTitle("Mulai bisnis");
+  const t = useT();
+  useTitle(t("Mulai bisnis", "Start a business"));
   const form = useBusinessForm();
   const { start, busy, err } = useStartMission();
   return (
     <Page>
-      <Header eyebrow="Business Starter" title="Ceritakan tujuan Anda" sub="Kami meriset peluang, memeriksa pemasok, dan menghitung modal Anda." />
+      <Header
+        eyebrow="Business Starter"
+        title={t("Ceritakan tujuan Anda", "Tell us your goal")}
+        sub={t("Kami meriset peluang, memeriksa pemasok, dan menghitung modal Anda.", "We research opportunities, check suppliers and work out your capital.")}
+      />
       <div className="glass card fields">
         {form.node}
         <ErrBox e={err} />
         <div className="form-foot">
           <button className="btn press" disabled={busy} onClick={() => start(form)}>
-            Mulai riset
+            {t("Mulai riset", "Start research")}
           </button>
-          <span className="sub">Memakai 1 kuota misi. Hasil berupa estimasi dengan asumsi yang dicantumkan.</span>
+          <span className="sub">{t("Memakai 1 kuota misi. Hasil berupa estimasi dengan asumsi yang dicantumkan.", "Uses 1 mission from your quota. Results are estimates with the assumptions stated.")}</span>
         </div>
       </div>
     </Page>
@@ -164,7 +187,8 @@ export function NewBusinessPage() {
 }
 
 export function HistoryPage() {
-  useTitle("Riwayat");
+  const t = useT();
+  useTitle(t("Riwayat", "History"));
   const [ms, setMs] = useState<Mission[] | null>(null);
   const [err, setErr] = useState<ApiFailure | null>(null);
   const [f, setF] = useState("");
@@ -175,10 +199,10 @@ export function HistoryPage() {
   if (!ms) return <Loading />;
   return (
     <Page>
-      <Header title="Riwayat misi" sub="Semua misi Anda, lengkap dengan statusnya." />
+      <Header title={t("Riwayat misi", "Mission history")} sub={t("Semua misi Anda, lengkap dengan statusnya.", "All your missions, with their status.")} />
       <div className="field">
-        <select className="sel" id="f" aria-label="Filter status" value={f} onChange={(e) => setF(e.target.value)}>
-          <option value="">Semua status</option>
+        <select className="sel" id="f" aria-label={t("Filter status", "Filter by status")} value={f} onChange={(e) => setF(e.target.value)}>
+          <option value="">{t("Semua status", "All statuses")}</option>
           {Object.entries(STATUS).map(([k, v]) => (
             <option key={k} value={k}>
               {v[0]}
@@ -356,7 +380,9 @@ export function PricingPage() {
 const THEMES: Theme[] = ["system", "dark", "light"];
 
 export function SettingsPage() {
-  useTitle("Pengaturan");
+  const t = useT();
+  const { lang, setLang } = useLang();
+  useTitle(t("Pengaturan", "Settings"));
   const { user, setUser, logout } = useSession();
   const nav = useNavigate();
   const theme = useTheme();
@@ -388,7 +414,7 @@ export function SettingsPage() {
     setNmBusy(true);
     try {
       setUser((await api<{ user: User }>("/account/profile", { method: "PATCH", json: { name } })).user);
-      toast("Nama diperbarui.");
+      toast(t("Nama diperbarui.", "Name updated."));
     } catch (x) {
       setNmErr(asFailure(x));
     }
@@ -404,19 +430,19 @@ export function SettingsPage() {
       await api("/account/password", { method: "POST", json: { current: cur, new: nw } });
       setCur("");
       setNw("");
-      toast("Kata sandi diganti. Perangkat lain sudah dikeluarkan.", 4000);
+      toast(t("Kata sandi diganti. Perangkat lain sudah dikeluarkan.", "Password changed. Other devices have been signed out."), 4000);
     } catch (x) {
       setPErr(asFailure(x));
     }
     setPBusy(false);
   }
   async function deleteAccount() {
-    if (!confirm("Hapus akun ini selamanya? Semua misi, laporan, dan screenshot ikut terhapus.")) return;
+    if (!confirm(t("Hapus akun ini selamanya? Semua misi, laporan, dan screenshot ikut terhapus.", "Delete this account forever? All missions, reports and screenshots are deleted too."))) return;
     setDelBusy(true);
     try {
       await api("/account", { method: "DELETE", json: { confirm: conf } });
       setUser(null);
-      toast("Akun Anda sudah dihapus.", 4000);
+      toast(t("Akun Anda sudah dihapus.", "Your account has been deleted."), 4000);
       nav("/");
     } catch (x) {
       setDErr(asFailure(x));
@@ -427,22 +453,22 @@ export function SettingsPage() {
   const delBtn = (
     <div>
       <button className="btn danger press" disabled={delDisabled} onClick={deleteAccount}>
-        Hapus akun saya
+        {t("Hapus akun saya", "Delete my account")}
       </button>
     </div>
   );
 
   return (
     <Page>
-      <Header title="Pengaturan" sub="Profil, keamanan, tampilan, dan data Anda." />
+      <Header title={t("Pengaturan", "Settings")} sub={t("Profil, keamanan, tampilan, bahasa, dan data Anda.", "Your profile, security, appearance, language and data.")} />
       <div className="glass card stack sm">
         <div className="row sb">
-          <h3>Profil</h3>
+          <h3>{t("Profil", "Profile")}</h3>
           <Chip cls="info">{planChip(sub.plan)}</Chip>
         </div>
         <p className="sub">
           {u.is_guest ? (
-            "Akun tamu"
+            t("Akun tamu", "Guest account")
           ) : (
             <span>
               Email: <strong>{u.email}</strong>
@@ -451,11 +477,11 @@ export function SettingsPage() {
         </p>
         <form className="fields" onSubmit={saveName}>
           <div className="field">
-            <label htmlFor="set-nm">Nama tampilan</label>
+            <label htmlFor="set-nm">{t("Nama tampilan", "Display name")}</label>
             <div className="row nowrap">
-              <input type="text" id="set-nm" maxLength={80} autoComplete="name" placeholder="Nama Anda" value={name} onChange={(e) => setName(e.target.value)} />
+              <input type="text" id="set-nm" maxLength={80} autoComplete="name" placeholder={t("Nama Anda", "Your name")} value={name} onChange={(e) => setName(e.target.value)} />
               <button className="btn sm press" type="submit" disabled={nmBusy}>
-                Simpan nama
+                {t("Simpan nama", "Save name")}
               </button>
             </div>
           </div>
@@ -464,7 +490,10 @@ export function SettingsPage() {
           </div>
         </form>
         <p className="sub">
-          Misi terpakai {sub.guest ? "" : "bulan ini"}: {sub.used} dari {sub.limit}. <Link to="/pricing">Lihat paket</Link>
+          {sub.guest
+            ? t(`Misi terpakai: ${sub.used} dari ${sub.limit}.`, `Missions used: ${sub.used} of ${sub.limit}.`)
+            : t(`Misi terpakai bulan ini: ${sub.used} dari ${sub.limit}.`, `Missions used this month: ${sub.used} of ${sub.limit}.`)}{" "}
+          <Link to="/pricing">{t("Lihat paket", "See plans")}</Link>
         </p>
         <div>
           <button
@@ -475,42 +504,42 @@ export function SettingsPage() {
             }}
           >
             <Icon name="logout" size={16} />
-            Keluar
+            {t("Keluar", "Sign out")}
           </button>
         </div>
       </div>
 
       {!u.is_guest && (
         <div className="glass card stack sm">
-          <h3>Keamanan</h3>
+          <h3>{t("Keamanan", "Security")}</h3>
           <p className="sub">
-            Setelah kata sandi diganti, perangkat lain otomatis dikeluarkan. Lupa kata sandi lama?{" "}
+            {t("Setelah kata sandi diganti, perangkat lain otomatis dikeluarkan. Lupa kata sandi lama?", "After you change your password, other devices are signed out automatically. Forgot your old password?")}{" "}
             <button
               type="button"
               className="linkbtn"
               onClick={async () => {
                 try {
                   await api("/auth/forgot", { method: "POST", json: { email: u.email } });
-                  toast("Link atur ulang dikirim ke " + u.email + ".", 4000);
+                  toast(t("Link atur ulang dikirim ke ", "Reset link sent to ") + u.email + ".", 4000);
                 } catch (x) {
                   toast(asFailure(x).message, 4000);
                 }
               }}
             >
-              Kirim link atur ulang
+              {t("Kirim link atur ulang", "Send a reset link")}
             </button>
             .
           </p>
           <form className="fields" onSubmit={changePw}>
             <div className="field">
-              <label htmlFor="pw-cur">Kata sandi saat ini</label>
+              <label htmlFor="pw-cur">{t("Kata sandi saat ini", "Current password")}</label>
               <div className="inp has-eye">
                 <Icon name="lock" size={20} />
-                <PasswordInput ref={e1} id="pw-cur" autoComplete="current-password" placeholder="Kata sandi saat ini" value={cur} onChange={(e) => setCur(e.target.value)} />
+                <PasswordInput ref={e1} id="pw-cur" autoComplete="current-password" placeholder={t("Kata sandi saat ini", "Current password")} value={cur} onChange={(e) => setCur(e.target.value)} />
               </div>
             </div>
             <div className="field">
-              <label htmlFor="pw-new">Kata sandi baru</label>
+              <label htmlFor="pw-new">{t("Kata sandi baru", "New password")}</label>
               <div className="inp has-eye">
                 <Icon name="lock" size={20} />
                 <PasswordInput
@@ -519,7 +548,7 @@ export function SettingsPage() {
                   autoComplete="new-password"
                   minLength={8}
                   required
-                  placeholder="Minimal 8 karakter"
+                  placeholder={t("Minimal 8 karakter", "At least 8 characters")}
                   value={nw}
                   onChange={(e) => setNw(e.target.value)}
                 />
@@ -528,7 +557,7 @@ export function SettingsPage() {
             <PwMeter value={nw} />
             <div>
               <button className="btn sm press" type="submit" disabled={pBusy}>
-                Ganti kata sandi
+                {t("Ganti kata sandi", "Change password")}
               </button>
             </div>
             <div aria-live="polite">
@@ -539,51 +568,70 @@ export function SettingsPage() {
       )}
 
       <div className="glass card stack sm">
-        <h3>Tampilan</h3>
-        <p className="sub">Pilih tema. "Otomatis" mengikuti pengaturan perangkat Anda.</p>
-        <div className={cx("seg three", ti === 1 && "p1", ti === 2 && "p2")} role="radiogroup" aria-label="Tema">
+        <h3>{t("Tampilan", "Appearance")}</h3>
+        <p className="sub">{t('Pilih tema. "Otomatis" mengikuti pengaturan perangkat Anda.', 'Choose a theme. "Automatic" follows your device settings.')}</p>
+        <div className={cx("seg three", ti === 1 && "p1", ti === 2 && "p2")} role="radiogroup" aria-label={t("Tema", "Theme")}>
           <i className="thumb" />
-          {THEMES.map((t, j) => (
-            <button key={t} type="button" role="radio" className={cx(ti === j && "on")} aria-checked={ti === j} onClick={() => setTheme(t)}>
-              {THEME_LABEL[t]}
+          {THEMES.map((th, j) => (
+            <button key={th} type="button" role="radio" className={cx(ti === j && "on")} aria-checked={ti === j} onClick={() => setTheme(th)}>
+              {THEME_LABEL[th]}
             </button>
           ))}
         </div>
       </div>
 
       <div className="glass card stack sm">
-        <h3>Data Anda</h3>
+        <h3>{t("Bahasa", "Language")}</h3>
         <p className="sub">
-          Screenshot yang diunggah disimpan privat di server ini dan dihapus otomatis setelah masa retensi. Anda bisa menghapus semua misi dan laporan sekarang; akun
-          tetap ada.
+          {u.is_guest
+            ? t("Bahasa tampilan di perangkat ini.", "The display language on this device.")
+            : t("Disimpan di akun Anda: dipakai juga untuk email dan laporan misi baru.", "Saved on your account: also used for emails and new mission reports.")}
+        </p>
+        <div className={cx("seg", lang === "en" && "p1")} role="radiogroup" aria-label={t("Bahasa", "Language")}>
+          <i className="thumb" />
+          {(["id", "en"] as Lang[]).map((l) => (
+            <button key={l} type="button" role="radio" lang={l} className={cx(lang === l && "on")} aria-checked={lang === l} onClick={() => setLang(l)}>
+              {l === "id" ? "Bahasa Indonesia" : "English"}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="glass card stack sm">
+        <h3>{t("Data Anda", "Your data")}</h3>
+        <p className="sub">
+          {t(
+            "Screenshot yang diunggah disimpan privat di server ini dan dihapus otomatis setelah masa retensi. Anda bisa menghapus semua misi dan laporan sekarang; akun tetap ada.",
+            "Uploaded screenshots are stored privately on this server and deleted automatically after the retention period. You can delete all missions and reports now; the account stays.",
+          )}
         </p>
         <ErrBox e={dataErr} />
         <div>
           <button
             className="btn ghost press"
             onClick={async () => {
-              if (!confirm("Hapus semua misi, laporan, dan screenshot Anda? Tindakan ini tidak bisa dibatalkan.")) return;
+              if (!confirm(t("Hapus semua misi, laporan, dan screenshot Anda? Tindakan ini tidak bisa dibatalkan.", "Delete all your missions, reports and screenshots? This cannot be undone."))) return;
               try {
                 await api("/account/data", { method: "DELETE" });
-                toast("Data dihapus");
+                toast(t("Data dihapus", "Data deleted"));
                 nav("/dashboard");
               } catch (e) {
                 setDataErr(asFailure(e));
               }
             }}
           >
-            Hapus semua data saya
+            {t("Hapus semua data saya", "Delete all my data")}
           </button>
         </div>
       </div>
 
       <div className="glass card stack sm adanger">
-        <h3>Hapus akun</h3>
+        <h3>{t("Hapus akun", "Delete account")}</h3>
         {u.is_admin ? (
-          <p className="sub">Akun admin tidak bisa dihapus dari sini.</p>
+          <p className="sub">{t("Akun admin tidak bisa dihapus dari sini.", "Admin accounts cannot be deleted here.")}</p>
         ) : u.is_guest ? (
           <>
-            <p className="sub">Menghapus akun tamu ini beserta misinya.</p>
+            <p className="sub">{t("Menghapus akun tamu ini beserta misinya.", "Deletes this guest account and its missions.")}</p>
             {delBtn}
             <div aria-live="polite">
               <ErrBox e={dErr} />
@@ -592,14 +640,16 @@ export function SettingsPage() {
         ) : (
           <>
             <p className="sub">
-              Akun, misi, laporan, dan screenshot Anda dihapus permanen. Ketik <strong>{u.email}</strong> untuk konfirmasi.
+              {t("Akun, misi, laporan, dan screenshot Anda dihapus permanen. Ketik ", "Your account, missions, reports and screenshots are deleted permanently. Type ")}
+              <strong>{u.email}</strong>
+              {t(" untuk konfirmasi.", " to confirm.")}
             </p>
             <input
               type="text"
               id="del-conf"
               autoComplete="off"
               placeholder={u.email ?? ""}
-              aria-label="Ketik email Anda untuk konfirmasi"
+              aria-label={t("Ketik email Anda untuk konfirmasi", "Type your email to confirm")}
               value={conf}
               onChange={(e) => setConf(e.target.value)}
             />
@@ -611,7 +661,7 @@ export function SettingsPage() {
         )}
       </div>
       <p className="sub center">
-        <Link to="/privasi">Kebijakan privasi</Link> · <Link to="/syarat">Syarat penggunaan</Link>
+        <Link to="/privasi">{t("Kebijakan privasi", "Privacy policy")}</Link> · <Link to="/syarat">{t("Syarat penggunaan", "Terms of use")}</Link>
       </p>
     </Page>
   );

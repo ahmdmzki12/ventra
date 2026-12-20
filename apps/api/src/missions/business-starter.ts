@@ -9,16 +9,17 @@ import { calc, Decimal, parseMoney, priceWindow } from "@ventra/core";
 import { untrusted, type Ctx, type Evidence } from "../pipeline/ctx.js";
 import { BudgetExceeded, FetchError, NeedInput, type InputField } from "../pipeline/errors.js";
 import type { PipelineResult } from "../pipeline/runner.js";
-import { BS_DISCLAIMER, hasBanned } from "../pipeline/validator.js";
+import { bsDisclaimer, hasBanned } from "../pipeline/validator.js";
+import { tx } from "../lib/i18n.js";
 import { byEvidenceNumber, fmt, LABEL, rp } from "./smart/common.js";
 import { investigate, type Investigation } from "./smart/seller.js";
 
 type J = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 export const ASK: InputField[] = [
-  { name: "selling_price", label: "Perkiraan harga jual per unit (Rp)" },
-  { name: "unit_cost", label: "Perkiraan harga modal per unit (Rp)" },
-  { name: "fixed_costs", label: "Biaya tetap per periode (Rp, opsional)" },
+  { name: "selling_price", get label() { return tx("Perkiraan harga jual per unit (Rp)", "Estimated selling price per unit (Rp)"); } },
+  { name: "unit_cost", get label() { return tx("Perkiraan harga modal per unit (Rp)", "Estimated cost per unit (Rp)"); } },
+  { name: "fixed_costs", get label() { return tx("Biaya tetap per periode (Rp, opsional)", "Fixed costs per period (Rp, optional)"); } },
 ];
 
 interface ProductOption {
@@ -63,7 +64,7 @@ export async function runBusinessStarter(ctx: Ctx): Promise<J> {
   const inp: J = ctx.m.input;
   const capital = parseMoney(inp.capital);
   if (capital === null || capital.lte(0)) {
-    throw new NeedInput("Modal awal diperlukan untuk menghitung estimasi.", [{ name: "capital", label: "Modal awal (Rp)" }]);
+    throw new NeedInput(tx("Modal awal diperlukan untuk menghitung estimasi.", "Starting capital is needed to calculate the estimate."), [{ name: "capital", label: tx("Modal awal (Rp)", "Starting capital (Rp)") }]);
   }
   const description = String(inp.description ?? "");
 
@@ -89,7 +90,7 @@ export async function runBusinessStarter(ctx: Ctx): Promise<J> {
         evs.push(...(await ctx.search(q)));
       } catch (e) {
         if (!(e instanceof BudgetExceeded)) throw e;
-        lim.push("Batas pencarian misi tercapai; riset tidak lengkap.");
+        lim.push(tx("Batas pencarian misi tercapai; riset tidak lengkap.", "The mission's search limit was reached; the research is incomplete."));
         break;
       }
     }
@@ -107,7 +108,7 @@ export async function runBusinessStarter(ctx: Ctx): Promise<J> {
       "bs_synth",
       'Task: synthesize market research strictly from the evidence items. Return {"opportunities":[{"title","reason","evidence_ids":[id]}],"competitors":[{"name","note","evidence_ids":[id]}],' +
         '"product_options":[{"name","selling_price":number|null,"unit_cost":number|null,"price_evidence_ids":[id],"cost_evidence_ids":[id]}],' +
-        '"suppliers":[{"name","evidence_ids":[id]}],"missing_information":[string]}. Prices and costs only if literally written in the cited item. Max 4 items per list. Indonesian text.',
+        '"suppliers":[{"name","evidence_ids":[id]}],"missing_information":[string]}. Prices and costs only if literally written in the cited item. Max 4 items per list. ' + tx('Indonesian text.', 'Write all text in simple English.'),
       untrusted(`Business idea: ${description}\nEvidence items:\n${ctx.evidenceBrief(uniq.slice(0, 8))}`),
     );
   });
@@ -142,11 +143,14 @@ export async function runBusinessStarter(ctx: Ctx): Promise<J> {
     const sp = parseMoney(a.selling_price);
     const uc = parseMoney(a.unit_cost);
     if (sp && uc && sp.gt(0) && uc.gt(0)) {
-      chosen = { name: "Produk (asumsi pengguna)", selling_price: sp, unit_cost: uc, price_evidence: null, cost_evidence: null };
+      chosen = { name: tx("Produk (asumsi pengguna)", "Product (your assumption)"), selling_price: sp, unit_cost: uc, price_evidence: null, cost_evidence: null };
       basis = "asumsi pengguna";
     } else {
       throw new NeedInput(
-        "Harga jual dan harga modal per unit tidak ditemukan secara eksplisit di sumber. Masukkan perkiraan Anda agar perhitungan bisa dijalankan.",
+        tx(
+          "Harga jual dan harga modal per unit tidak ditemukan secara eksplisit di sumber. Masukkan perkiraan Anda agar perhitungan bisa dijalankan.",
+          "The selling price and cost per unit were not found explicitly in the sources. Enter your estimates so the calculation can run.",
+        ),
         ASK,
       );
     }
@@ -160,7 +164,7 @@ export async function runBusinessStarter(ctx: Ctx): Promise<J> {
     const units = capital.times("0.6").div(u).floor().toNumber();
     const scen: Scenario[] = [];
     if (units >= 1) {
-      const variants: [string, string, string][] = [["Konservatif", "0.9", "0.6"], ["Dasar", "1", "0.8"], ["Optimis", "1.05", "1"]];
+      const variants: [string, string, string][] = [[tx("Konservatif", "Conservative"), "0.9", "0.6"], [tx("Dasar", "Base"), "1", "0.8"], [tx("Optimis", "Optimistic"), "1.05", "1"]];
       for (const [name, pf, share] of variants) {
         const sold = new Decimal(units).times(share).floor().toNumber();
         const price = p.times(pf);
@@ -174,7 +178,7 @@ export async function runBusinessStarter(ctx: Ctx): Promise<J> {
           operating_profit: fmt(s.estimated_operating_profit),
           // without fixed costs "break-even at 0 units" is true but meaningless: say it was not computed
           break_even_units: fixedGiven ? s.break_even_units : null,
-          break_even_note: fixedGiven ? null : "biaya tetap belum diisi",
+          break_even_note: fixedGiven ? null : tx("biaya tetap belum diisi", "fixed costs not entered"),
         });
       }
     }
@@ -218,18 +222,24 @@ async function buildBsReport(ctx: Ctx, d: BsData): Promise<J> {
   const evAll = [...ctx.evidence.keys()].sort(byEvidenceNumber);
   const C = (text: string, kind: string, ev: string[] = []) => ({ text, kind, evidence_ids: [...ev] });
   const fromSource = basis === "sumber";
+  const basisText = fromSource ? tx("sumber", "from sources") : tx("asumsi pengguna", "your assumption");
   const chosenIds = [chosen.price_evidence, chosen.cost_evidence].filter((i): i is string => !!i);
 
-  let summary =
+  let summary = tx(
     `Dengan modal ${rp(capital)}, riset menemukan ${opps.length} peluang dan ${comps.length} kompetitor yang bersumber. ` +
-    (scen.length
-      ? `Perhitungan memakai harga jual ${rp(chosen.selling_price)} dan modal ${rp(chosen.unit_cost)} per unit (${basis}); hasilnya estimasi, bukan jaminan keuntungan.`
-      : "Modal belum cukup untuk membeli stok awal.");
+      (scen.length
+        ? `Perhitungan memakai harga jual ${rp(chosen.selling_price)} dan modal ${rp(chosen.unit_cost)} per unit (${basisText}); hasilnya estimasi, bukan jaminan keuntungan.`
+        : "Modal belum cukup untuk membeli stok awal."),
+    `With capital of ${rp(capital)}, the research found ${opps.length} sourced opportunities and ${comps.length} competitors. ` +
+      (scen.length
+        ? `The calculation uses a selling price of ${rp(chosen.selling_price)} and a cost of ${rp(chosen.unit_cost)} per unit (${basisText}); the results are estimates, not a guarantee of profit.`
+        : "The capital is not enough to buy initial stock."),
+  );
   try {
     const r = await ctx.llmJson(
       "summary",
-      'Write a 3-4 sentence neutral Indonesian summary using ONLY the facts. No guarantees of profit. Return {"summary": string}.',
-      untrusted(JSON.stringify({ capital: fmt(capital), opportunities: opps.map((o) => o.title), scenarios: scen, basis })),
+      'Write a 3-4 sentence neutral ' + tx('Indonesian', 'English') + ' summary using ONLY the facts. No guarantees of profit. Return {"summary": string}.',
+      untrusted(JSON.stringify({ capital: fmt(capital), opportunities: opps.map((o) => o.title), scenarios: scen, basis: basisText })),
     );
     const t = String(r.summary ?? "").trim();
     if (t.length >= 40 && t.length <= 900 && !hasBanned(t)) summary = t;
@@ -238,71 +248,143 @@ async function buildBsReport(ctx: Ctx, d: BsData): Promise<J> {
   }
 
   const assump = [
-    C(`Harga jual ${rp(chosen.selling_price)} dan modal per unit ${rp(chosen.unit_cost)} (${basis}).`, fromSource ? "fact" : "assumption", fromSource ? chosenIds : []),
-    C("Asumsi: 60% modal dialokasikan untuk stok awal; 40% sisanya menjadi cadangan operasional.", "assumption"),
-    C(`Asumsi biaya tetap per periode: ${rp(fixed)}${fixed.isZero() ? " (tidak diisi, dianggap nol)" : ""}`, "assumption"),
-    C("Asumsi penjualan: konservatif 60%, dasar 80%, optimis 100% dari stok awal; harga jual 90%, 100%, 105% dari harga dasar.", "assumption"),
+    C(
+      tx(`Harga jual ${rp(chosen.selling_price)} dan modal per unit ${rp(chosen.unit_cost)} (${basisText}).`, `Selling price ${rp(chosen.selling_price)} and cost per unit ${rp(chosen.unit_cost)} (${basisText}).`),
+      fromSource ? "fact" : "assumption",
+      fromSource ? chosenIds : [],
+    ),
+    C(tx("Asumsi: 60% modal dialokasikan untuk stok awal; 40% sisanya menjadi cadangan operasional.", "Assumption: 60% of capital goes to initial stock; the remaining 40% is an operating reserve."), "assumption"),
+    C(
+      tx(`Asumsi biaya tetap per periode: ${rp(fixed)}`, `Assumed fixed costs per period: ${rp(fixed)}`) + (fixed.isZero() ? tx(" (tidak diisi, dianggap nol)", " (not entered, treated as zero)") : ""),
+      "assumption",
+    ),
+    C(
+      tx(
+        "Asumsi penjualan: konservatif 60%, dasar 80%, optimis 100% dari stok awal; harga jual 90%, 100%, 105% dari harga dasar.",
+        "Sales assumption: conservative 60%, base 80%, optimistic 100% of initial stock; selling price 90%, 100%, 105% of the base price.",
+      ),
+      "assumption",
+    ),
   ];
   const missing = (Array.isArray(syn.missing_information) ? syn.missing_information : []).slice(0, 6).map(String);
   const unkTexts = [...missing, ...lim];
-  const unk = unkTexts.length ? unkTexts.map((x) => C(x, "unknown")) : [C("Tidak ada batasan tambahan yang tercatat.", "unknown")];
-  const capitalText = `Modal ${rp(capital)}: stok awal ${units} unit senilai ${rp(invCost)}; sisanya cadangan.`;
+  const unk = unkTexts.length ? unkTexts.map((x) => C(x, "unknown")) : [C(tx("Tidak ada batasan tambahan yang tercatat.", "No further limitations recorded."), "unknown")];
+  const capitalText = tx(
+    `Modal ${rp(capital)}: stok awal ${units} unit senilai ${rp(invCost)}; sisanya cadangan.`,
+    `Capital ${rp(capital)}: initial stock of ${units} units worth ${rp(invCost)}; the rest is reserve.`,
+  );
   const breakEven = (s: Scenario) =>
-    s.break_even_units !== null ? `${s.break_even_units} unit` : s.break_even_note ? `belum dihitung karena ${s.break_even_note}` : "tidak tercapai";
+    s.break_even_units !== null
+      ? `${s.break_even_units} ${tx("unit", "units")}`
+      : s.break_even_note
+        ? tx(`belum dihitung karena ${s.break_even_note}`, `not calculated because ${s.break_even_note}`)
+        : tx("tidak tercapai", "not reached");
   const or = <T>(xs: T[], fallback: T) => (xs.length ? xs : [fallback]);
 
   const secs: [number, string, ReturnType<typeof C>[]][] = [
-    [1, "Ringkasan Eksekutif", [C(summary, evAll.length ? "estimate" : "unknown", evAll.slice(0, 6))]],
-    [2, "Peluang Bisnis", or(opps.map((o) => C(`${o.title}: ${o.reason ?? ""}`.slice(0, 300), "fact", ok(o.evidence_ids))), C("Belum ada peluang yang didukung sumber.", "unknown"))],
-    [3, "Riset Pasar", [evAll.length ? C(`${evAll.length} sumber dikumpulkan dan dibaca untuk riset ini.`, "fact", evAll.slice(0, 1)) : C("Tidak ada sumber yang terkumpul.", "unknown")]],
-    [4, "Analisis Kompetitor", or(comps.map((c) => C(`${c.name ?? ""}: ${c.note ?? ""}`.slice(0, 300), "fact", ok(c.evidence_ids))), C("Kompetitor belum teridentifikasi dari sumber.", "unknown"))],
+    [1, tx("Ringkasan Eksekutif", "Executive Summary"), [C(summary, evAll.length ? "estimate" : "unknown", evAll.slice(0, 6))]],
+    [
+      2,
+      tx("Peluang Bisnis", "Business Opportunities"),
+      or(
+        opps.map((o) => C(`${o.title}: ${o.reason ?? ""}`.slice(0, 300), "fact", ok(o.evidence_ids))),
+        C(tx("Belum ada peluang yang didukung sumber.", "No opportunities backed by sources yet."), "unknown"),
+      ),
+    ],
+    [
+      3,
+      tx("Riset Pasar", "Market Research"),
+      [
+        evAll.length
+          ? C(tx(`${evAll.length} sumber dikumpulkan dan dibaca untuk riset ini.`, `${evAll.length} sources were collected and read for this research.`), "fact", evAll.slice(0, 1))
+          : C(tx("Tidak ada sumber yang terkumpul.", "No sources were collected."), "unknown"),
+      ],
+    ],
+    [
+      4,
+      tx("Analisis Kompetitor", "Competitor Analysis"),
+      or(
+        comps.map((c) => C(`${c.name ?? ""}: ${c.note ?? ""}`.slice(0, 300), "fact", ok(c.evidence_ids))),
+        C(tx("Kompetitor belum teridentifikasi dari sumber.", "No competitors identified from sources yet."), "unknown"),
+      ),
+    ],
     [
       5,
-      "Rekomendasi Produk",
+      tx("Rekomendasi Produk", "Product Recommendations"),
       or(
         prods.map((p) => {
           const ids = [p.price_evidence, p.cost_evidence].filter((i): i is string => !!i);
           return C(
-            `${p.name}: harga jual ${p.selling_price ? rp(p.selling_price) : "belum diketahui"}, modal ${p.unit_cost ? rp(p.unit_cost) : "belum diketahui"}`,
+            tx(
+              `${p.name}: harga jual ${p.selling_price ? rp(p.selling_price) : "belum diketahui"}, modal ${p.unit_cost ? rp(p.unit_cost) : "belum diketahui"}`,
+              `${p.name}: selling price ${p.selling_price ? rp(p.selling_price) : "not known yet"}, cost ${p.unit_cost ? rp(p.unit_cost) : "not known yet"}`,
+            ),
             ids.length ? "fact" : "unknown",
             ids,
           );
         }),
-        C("Belum ada opsi produk dengan harga bersumber.", "unknown"),
+        C(tx("Belum ada opsi produk dengan harga bersumber.", "No product options with sourced prices yet."), "unknown"),
       ),
     ],
     [
       6,
-      "Investigasi Pemasok",
+      tx("Investigasi Pemasok", "Supplier Investigation"),
       or(
         suppliers.map((s) => C(`${s.name}: ${LABEL[s.inv.status]}. ${s.inv.reasons.join("; ")}`, s.inv.evidence_ids.length ? "fact" : "unknown", s.inv.evidence_ids)),
-        C("Belum ada pemasok bersumber untuk diperiksa.", "unknown"),
+        C(tx("Belum ada pemasok bersumber untuk diperiksa.", "No sourced suppliers to check yet."), "unknown"),
       ),
     ],
-    [7, "Estimasi Modal Awal", [fromSource ? C(capitalText, "estimate", chosenIds) : C(capitalText, "assumption")]],
+    [7, tx("Estimasi Modal Awal", "Starting Capital Estimate"), [fromSource ? C(capitalText, "estimate", chosenIds) : C(capitalText, "assumption")]],
     [
       8,
-      "Skenario Keuangan",
+      tx("Skenario Keuangan", "Financial Scenarios"),
       or(
         scen.map((s) =>
           C(
-            `${s.name}: pendapatan ${rp(s.revenue)}, margin kotor ${s.gross_margin_pct}%, estimasi laba operasi ${s.operating_profit} IDR, titik impas ${breakEven(s)}.`,
+            tx(
+              `${s.name}: pendapatan ${rp(s.revenue)}, margin kotor ${s.gross_margin_pct}%, estimasi laba operasi ${s.operating_profit} IDR, titik impas ${breakEven(s)}.`,
+              `${s.name}: revenue ${rp(s.revenue)}, gross margin ${s.gross_margin_pct}%, estimated operating profit ${s.operating_profit} IDR, break-even ${breakEven(s)}.`,
+            ),
             "assumption",
           ),
         ),
-        C("Modal belum cukup untuk membeli satu unit stok awal.", "unknown"),
+        C(tx("Modal belum cukup untuk membeli satu unit stok awal.", "The capital is not enough to buy one unit of initial stock."), "unknown"),
       ),
     ],
-    [9, "Penilaian Risiko", [C("Risiko utama: permintaan, harga pemasok, dan biaya yang belum masuk perhitungan (pajak, platform, retur).", "assumption")]],
-    [10, "Langkah Berikutnya", [C("Verifikasi harga pemasok langsung, uji pasar skala kecil, lalu perbarui asumsi sebelum membeli stok besar.", "assumption")]],
-    [11, "Asumsi dan Batasan", [...assump, ...unk]],
-    [12, "Sumber dan Waktu Pengecekan", [C(`Terakhir dicek: ${ts}`, evAll.length ? "fact" : "unknown", evAll.slice(0, 1))]],
+    [
+      9,
+      tx("Penilaian Risiko", "Risk Assessment"),
+      [
+        C(
+          tx(
+            "Risiko utama: permintaan, harga pemasok, dan biaya yang belum masuk perhitungan (pajak, platform, retur).",
+            "Main risks: demand, supplier prices, and costs not yet in the calculation (tax, platform fees, returns).",
+          ),
+          "assumption",
+        ),
+      ],
+    ],
+    [
+      10,
+      tx("Langkah Berikutnya", "Next Steps"),
+      [
+        C(
+          tx(
+            "Verifikasi harga pemasok langsung, uji pasar skala kecil, lalu perbarui asumsi sebelum membeli stok besar.",
+            "Verify supplier prices directly, test the market on a small scale, then update the assumptions before buying large stock.",
+          ),
+          "assumption",
+        ),
+      ],
+    ],
+    [11, tx("Asumsi dan Batasan", "Assumptions and Limitations"), [...assump, ...unk]],
+    [12, tx("Sumber dan Waktu Pengecekan", "Sources and Time of Check"), [C(tx(`Terakhir dicek: ${ts}`, `Last checked: ${ts}`), evAll.length ? "fact" : "unknown", evAll.slice(0, 1))]],
   ];
   return {
     type: "business_starter",
     generated_at: ts,
     summary,
-    disclaimer: BS_DISCLAIMER,
+    disclaimer: bsDisclaimer(),
     scenarios: scen,
     assumptions: assump.map((x) => x.text),
     sections: secs.map(([n, title, claims]) => ({ n, title, claims })),

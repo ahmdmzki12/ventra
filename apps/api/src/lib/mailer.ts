@@ -1,3 +1,4 @@
+import { curLang, tx } from "./i18n.js";
 import nodemailer, { type Transporter } from "nodemailer";
 import type { Config } from "../config/env.js";
 import { isProduction } from "../config/env.js";
@@ -58,7 +59,7 @@ export function renderHtml(text: string, button?: Button | null, opts: HtmlOpts 
       `color:#ffffff;text-decoration:none;border-radius:999px">${esc(button[0])} &rarr;</a></td></tr></table>` +
       `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px"><tr>` +
       `<td style="background:#f5f4ff;border:1px solid #e6e3ff;border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.5;color:#6b7190">` +
-      `Jika tombol di atas tidak berfungsi, salin dan tempel tautan berikut ke browser Anda:<br>` +
+      tx("Jika tombol di atas tidak berfungsi, salin dan tempel tautan berikut ke browser Anda:", "If the button above does not work, copy and paste this link into your browser:") + "<br>" +
       `<a href="${esc(button[1])}" style="color:#5a4bd8;word-break:break-all;text-decoration:underline">${esc(button[1])}</a></td></tr></table>`
     : "";
   let placed = false;
@@ -81,7 +82,7 @@ export function renderHtml(text: string, button?: Button | null, opts: HtmlOpts 
     ? `<h1 style="margin:0 0 18px;font-size:22px;line-height:1.3;font-weight:800;color:#141833">${esc(opts.heading.replace(/\s+[-–·|]\s+Ventra$/, ""))}</h1>`
     : "";
   return (
-    '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    `<!doctype html><html lang="${curLang()}"><head>` + '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>Ventra</title></head>' +
     '<body style="margin:0;padding:0;background:#eeecfb;-webkit-text-size-adjust:100%">' +
     `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${preheader}</div>` +
@@ -97,13 +98,17 @@ export function renderHtml(text: string, button?: Button | null, opts: HtmlOpts 
     `<tr><td style="background:#ffffff;padding:30px 28px 10px;border-left:1px solid #e6e3ff;border-right:1px solid #e6e3ff">${heading}${body}</td></tr>` +
     // footer inside card
     '<tr><td style="background:#ffffff;border:1px solid #e6e3ff;border-top:0;border-radius:0 0 20px 20px;padding:0 28px 24px">' +
-    '<div style="border-top:1px solid #eeecfb;padding-top:16px;font-size:14px;line-height:1.5;color:#2b3152">Hormat kami,<br>' +
-    '<strong style="color:#7668F5">Tim Ventra</strong></div></td></tr>' +
+    '<div style="border-top:1px solid #eeecfb;padding-top:16px;font-size:14px;line-height:1.5;color:#2b3152">' +
+    tx("Hormat kami,", "Kind regards,") +
+    '<br><strong style="color:#7668F5">' +
+    tx("Tim Ventra", "The Ventra Team") +
+    "</strong></div></td></tr>" +
     // outer footer
     '<tr><td align="center" style="padding:22px 16px 0;font-size:12px;line-height:1.7;color:#8a8fb0">' +
-    "Demi keamanan, Ventra tidak pernah meminta kata sandi atau kode rahasia Anda melalui email.<br>" +
-    "Email ini dikirim secara otomatis, mohon tidak membalas email ini." +
-    (site ? `<br>Butuh bantuan? Kunjungi <a href="${esc(base)}" style="color:#7668F5;text-decoration:none;font-weight:700">${esc(site)}</a>` : "") +
+    tx("Demi keamanan, Ventra tidak pernah meminta kata sandi atau kode rahasia Anda melalui email.", "For your security, Ventra never asks for your password or secret codes by email.") +
+    "<br>" +
+    tx("Email ini dikirim secara otomatis, mohon tidak membalas email ini.", "This email was sent automatically; please do not reply to it.") +
+    (site ? `<br>${tx("Butuh bantuan? Kunjungi", "Need help? Visit")} <a href="${esc(base)}" style="color:#7668F5;text-decoration:none;font-weight:700">${esc(site)}</a>` : "") +
     `<br><br><span style="color:#a3a7c4">&copy; ${new Date().getFullYear()} Ventra &middot; From Complexity to Clarity.</span></td></tr>` +
     "</table></td></tr></table></body></html>"
   );

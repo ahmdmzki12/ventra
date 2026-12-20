@@ -14,8 +14,9 @@ import { CONTACT, mailLink } from "../lib/site";
 import { useLang, useT } from "../lib/i18n";
 
 function ThemeLabel() {
-  const t = useTheme();
-  return <span className="theme-label">Tema: {THEME_LABEL[t]}</span>;
+  const th = useTheme();
+  const t = useT();
+  return <span className="theme-label">{t("Tema: ", "Theme: ")}{THEME_LABEL[th]}</span>;
 }
 
 function useLogout() {
@@ -179,11 +180,12 @@ function SideItem({ to, icon, text, short, extra, end }: { to: string; icon: Ico
 }
 
 function useCollapsed() {
+  const t = useT();
   const [collapsed, setCollapsed] = useState(LS.get("ventra_side") === "1");
   const toggle = (
     <button
       className="iconbtn side-toggle"
-      aria-label={collapsed ? "Perluas menu" : "Ciutkan menu"}
+      aria-label={collapsed ? t("Perluas menu", "Expand menu") : t("Ciutkan menu", "Collapse menu")}
       aria-expanded={!collapsed}
       onClick={() => {
         const c = !collapsed;
@@ -199,18 +201,28 @@ function useCollapsed() {
 
 function SideFoot({ children }: { children?: ReactNode }) {
   const logout = useLogout();
+  const t = useT();
+  const { lang, setLang } = useLang();
   return (
     <div className="side-foot">
       {children}
-      <button className="nav-item tap" onClick={cycleTheme} title="Ganti tema" data-theme-btn="1">
+      <button
+        className="nav-item tap"
+        onClick={() => setLang(lang === "id" ? "en" : "id")}
+        title={lang === "id" ? "Ganti bahasa ke English" : "Switch language to Bahasa Indonesia"}
+      >
+        <Icon name="globe" />
+        <span className="label">{lang === "id" ? "Bahasa: Indonesia" : "Language: English"}</span>
+      </button>
+      <button className="nav-item tap" onClick={cycleTheme} title={t("Ganti tema", "Change theme")} data-theme-btn="1">
         <Icon name="moon" />
         <span className="label">
           <ThemeLabel />
         </span>
       </button>
-      <button className="nav-item tap" onClick={logout} title="Keluar">
+      <button className="nav-item tap" onClick={logout} title={t("Keluar", "Sign out")}>
         <Icon name="logout" />
-        <span className="label">Keluar</span>
+        <span className="label">{t("Keluar", "Sign out")}</span>
       </button>
     </div>
   );
@@ -219,13 +231,15 @@ function SideFoot({ children }: { children?: ReactNode }) {
 function MobileButtons({ children }: { children?: ReactNode }) {
   const theme = useTheme();
   const logout = useLogout();
+  const t = useT();
   return (
     <div className="row">
       {children}
-      <button className="iconbtn" onClick={cycleTheme} data-theme-btn="1" aria-label={"Ganti tema (sekarang: " + THEME_LABEL[theme] + ")"}>
+      <LangButton className="iconbtn lang-mini" />
+      <button className="iconbtn" onClick={cycleTheme} data-theme-btn="1" aria-label={t("Ganti tema (sekarang: ", "Change theme (now: ") + THEME_LABEL[theme] + ")"}>
         <Icon name="moon" size={18} />
       </button>
-      <button className="iconbtn" onClick={logout} aria-label="Keluar">
+      <button className="iconbtn" onClick={logout} aria-label={t("Keluar", "Sign out")}>
         <Icon name="logout" size={18} />
       </button>
     </div>
@@ -235,6 +249,7 @@ function MobileButtons({ children }: { children?: ReactNode }) {
 export function UserShell({ children }: { children?: ReactNode } = {}) {
   const { user } = useSession();
   const { collapsed, toggle } = useCollapsed();
+  const t = useT();
   const admin = !!user?.is_admin;
   return (
     <div className="shell">
@@ -244,13 +259,13 @@ export function UserShell({ children }: { children?: ReactNode } = {}) {
           {toggle}
         </div>
         <nav className="side-nav">
-          <SideItem to="/dashboard" icon="home" text="Beranda" short="Beranda" />
-          <SideItem to="/new/smart" icon="shield" text="Beli dengan cerdas" short="Belanja" />
-          <SideItem to="/new/business" icon="brief" text="Mulai bisnis" short="Bisnis" />
-          <SideItem to="/history" icon="clock" text="Riwayat" short="Riwayat" />
-          <SideItem to="/pricing" icon="tag" text="Harga" short="Harga" extra="hide-m" />
-          <SideItem to="/settings" icon="sliders" text="Pengaturan" short="Akun" />
-          {admin && <SideItem to="/admin" icon="grid" text="Panel admin" short="Admin" extra="hide-m" />}
+          <SideItem to="/dashboard" icon="home" text={t("Beranda", "Home")} short={t("Beranda", "Home")} />
+          <SideItem to="/new/smart" icon="shield" text={t("Beli dengan cerdas", "Smart Purchase")} short={t("Belanja", "Shop")} />
+          <SideItem to="/new/business" icon="brief" text={t("Mulai bisnis", "Start a business")} short={t("Bisnis", "Business")} />
+          <SideItem to="/history" icon="clock" text={t("Riwayat", "History")} short={t("Riwayat", "History")} />
+          <SideItem to="/pricing" icon="tag" text={t("Harga", "Pricing")} short={t("Harga", "Pricing")} extra="hide-m" />
+          <SideItem to="/settings" icon="sliders" text={t("Pengaturan", "Settings")} short={t("Akun", "Account")} />
+          {admin && <SideItem to="/admin" icon="grid" text={t("Panel admin", "Admin panel")} short="Admin" extra="hide-m" />}
         </nav>
         <SideFoot />
       </aside>
@@ -264,7 +279,7 @@ export function UserShell({ children }: { children?: ReactNode } = {}) {
                 <Icon name="grid" size={18} />
               </Link>
             )}
-            <Link className="iconbtn" to="/pricing" aria-label="Harga">
+            <Link className="iconbtn" to="/pricing" aria-label={t("Harga", "Pricing")}>
               <Icon name="tag" size={18} />
             </Link>
           </MobileButtons>
@@ -280,6 +295,7 @@ export function UserShell({ children }: { children?: ReactNode } = {}) {
 
 export function AdminShell({ nav }: { nav: [string, IconName, string, string, boolean][] }) {
   const { collapsed, toggle } = useCollapsed();
+  const t = useT();
   const brand = (
     <div className="admin-brand">
       <Brand to="/admin" />
@@ -299,9 +315,9 @@ export function AdminShell({ nav }: { nav: [string, IconName, string, string, bo
           ))}
         </nav>
         <SideFoot>
-          <Link className="nav-item tap" to="/dashboard" title="Kembali ke aplikasi">
+          <Link className="nav-item tap" to="/dashboard" title={t("Kembali ke aplikasi", "Back to the app")}>
             <Icon name="back" />
-            <span className="label">Kembali ke aplikasi</span>
+            <span className="label">{t("Kembali ke aplikasi", "Back to the app")}</span>
           </Link>
         </SideFoot>
       </aside>
@@ -309,7 +325,7 @@ export function AdminShell({ nav }: { nav: [string, IconName, string, string, bo
         <div className="mtop glass">
           {brand}
           <MobileButtons>
-            <Link className="iconbtn" to="/dashboard" aria-label="Kembali ke aplikasi">
+            <Link className="iconbtn" to="/dashboard" aria-label={t("Kembali ke aplikasi", "Back to the app")}>
               <Icon name="back" size={18} />
             </Link>
           </MobileButtons>
@@ -359,6 +375,7 @@ function SkipText() {
 }
 
 function PrintExtras() {
+  const t = useT();
   return (
     <>
       {/* pre-rotated geometry, no transforms or opacity layers: print engines flatten the whole page under a rotated fixed layer */}
@@ -377,8 +394,8 @@ function PrintExtras() {
         </g>
       </svg>
       <div className="print-guest" aria-hidden="true">
-        <strong>Ekspor PDF hanya untuk akun terdaftar.</strong>
-        <p>Daftar gratis di Ventra untuk menyimpan dan mencetak laporan.</p>
+        <strong>{t("Ekspor PDF hanya untuk akun terdaftar.", "PDF export is for registered accounts only.")}</strong>
+        <p>{t("Daftar gratis di Ventra untuk menyimpan dan mencetak laporan.", "Sign up free at Ventra to save and print reports.")}</p>
       </div>
     </>
   );

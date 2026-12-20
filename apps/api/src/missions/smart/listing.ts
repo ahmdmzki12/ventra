@@ -15,6 +15,7 @@ import {
   type ProductAttrs,
 } from "@ventra/core";
 import { untrusted, type Ctx } from "../../pipeline/ctx.js";
+import { tx } from "../../lib/i18n.js";
 import { FetchError, NeedInput, ProviderError, type InputField } from "../../pipeline/errors.js";
 import { structuredText } from "../../providers/html.js";
 import { classifyLink, urlHints, type LinkInfo, type UrlHints } from "../link-source.js";
@@ -370,8 +371,8 @@ export async function stepListing(ctx: Ctx): Promise<Listing> {
       uploadId: uid,
       sourceType: "user_screenshot",
       tier: "C_user_generated",
-      title: "Screenshot dari pengguna",
-      limitations: ["teks dibaca model; belum diverifikasi"],
+      title: tx("Screenshot dari pengguna", "Screenshot from the user"),
+      limitations: [tx("teks dibaca model; belum diverifikasi", "text read by the model; not verified")],
     });
     evIds.push(ev.evidence_id);
   }
@@ -382,9 +383,9 @@ export async function stepListing(ctx: Ctx): Promise<Listing> {
   if (url) {
     try {
       const page = await ctx.readPage(url, src.kind === "marketplace");
-      const note = ["halaman publik; belum diverifikasi"];
-      if (page.via === "reader") note.push("dibaca melalui layanan pembaca halaman karena situs tidak bisa dibaca langsung");
-      else if (page.via === "direct+reader") note.push("sebagian isi dibaca melalui layanan pembaca halaman");
+      const note = [tx("halaman publik; belum diverifikasi", "public page; not verified")];
+      if (page.via === "reader") note.push(tx("dibaca melalui layanan pembaca halaman karena situs tidak bisa dibaca langsung", "read through a page-reader service because the site could not be read directly"));
+      else if (page.via === "direct+reader") note.push(tx("sebagian isi dibaca melalui layanan pembaca halaman", "part of the content was read through a page-reader service"));
       const ev = await ctx.addEvidence({
         sourceUrl: url,
         sourceType: "user_url",
@@ -413,8 +414,12 @@ export async function stepListing(ctx: Ctx): Promise<Listing> {
           .map((i) => ctx.evidence.get(i)?.source_url)
           .filter((u): u is string => !!u && listingKey(u) === listingKey(url));
         lim.push(
-          `Halaman ${src.platform} tidak bisa dibaca langsung (${fetchReason(e)}), jadi data listing diambil dari hasil mesin pencari ` +
-            "tentang listing ini. Harga dan angka toko bisa sudah berubah; cek lagi di aplikasi sebelum membayar.",
+          tx(
+            `Halaman ${src.platform} tidak bisa dibaca langsung (${fetchReason(e)}), jadi data listing diambil dari hasil mesin pencari ` +
+              "tentang listing ini. Harga dan angka toko bisa sudah berubah; cek lagi di aplikasi sebelum membayar.",
+            `The ${src.platform} page could not be read directly (${fetchReason(e)}), so the listing data comes from search engine results ` +
+              "about this listing. Prices and store figures may have changed; check again in the app before paying.",
+          ),
         );
       } else if (canSearch && hints.product) {
         // nothing indexed about this listing: still check the product and other stores from the title in the link
@@ -426,37 +431,50 @@ export async function stepListing(ctx: Ctx): Promise<Listing> {
           sourceType: "user_url",
           tier: "D_unverified",
           title: productLabel({ name: hints.product }),
-          excerpt: `Judul di tautan: ${hints.product}`,
-          limitations: ["halaman tidak dapat dibaca; hanya judul di tautan yang dipakai"],
+          excerpt: tx(`Judul di tautan: ${hints.product}`, `Title in the link: ${hints.product}`),
+          limitations: [tx("halaman tidak dapat dibaca; hanya judul di tautan yang dipakai", "page could not be read; only the title in the link was used")],
         });
         evIds.push(ev.evidence_id);
         lim.push(
-          `Halaman ${src.platform} tidak bisa dibaca langsung (${fetchReason(e)}) dan listing ini belum ditemukan di mesin pencari, ` +
-            "jadi harga dan data tokonya belum diketahui. Produk dikenali dari judul di tautan.",
+          tx(
+            `Halaman ${src.platform} tidak bisa dibaca langsung (${fetchReason(e)}) dan listing ini belum ditemukan di mesin pencari, ` +
+              "jadi harga dan data tokonya belum diketahui. Produk dikenali dari judul di tautan.",
+            `The ${src.platform} page could not be read directly (${fetchReason(e)}) and this listing was not found in search engines, ` +
+              "so its price and store data are not known yet. The product was identified from the title in the link.",
+          ),
         );
       } else {
-        lim.push(`Tautan tidak dapat dibaca otomatis (${fetchReason(e)}).`);
+        lim.push(tx(`Tautan tidak dapat dibaca otomatis (${fetchReason(e)}).`, `The link could not be read automatically (${fetchReason(e)}).`));
       }
       if (!found && !fromSearch && !images.length && !manual) {
         const fields: InputField[] = [
-          { name: "product", label: "Nama produk (merek, model, varian)", value: hints.product },
-          { name: "price", label: "Harga (Rp)" },
-          { name: "seller", label: "Nama penjual/toko", value: hints.store },
+          { name: "product", label: tx("Nama produk (merek, model, varian)", "Product name (brand, model, variant)"), value: hints.product },
+          { name: "price", label: tx("Harga (Rp)", "Price (Rp)") },
+          { name: "seller", label: tx("Nama penjual/toko", "Seller/store name"), value: hints.store },
         ];
         let msg: string;
         if (src.kind === "marketplace") {
           fields.push(
-            { name: "store_rating", label: "Rating toko (mis. 4,9)" },
-            { name: "sold", label: "Jumlah terjual (mis. 1RB+)" },
-            { name: "store_label", label: "Label toko (mis. Mall, Official Store, Star+)" },
+            { name: "store_rating", label: tx("Rating toko (mis. 4,9)", "Store rating (e.g. 4.9)") },
+            { name: "sold", label: tx("Jumlah terjual (mis. 1RB+)", "Units sold (e.g. 1K+)") },
+            { name: "store_label", label: tx("Label toko (mis. Mall, Official Store, Star+)", "Store label (e.g. Mall, Official Store, Star+)") },
           );
-          msg =
+          msg = tx(
             `Halaman ${src.platform} tidak bisa dibaca otomatis. Unggah screenshot halaman produk yang memperlihatkan harga, ` +
-            "rating toko, jumlah terjual, dan label toko, atau isi data berikut secara manual.";
+              "rating toko, jumlah terjual, dan label toko, atau isi data berikut secara manual.",
+            `The ${src.platform} page could not be read automatically. Upload a screenshot of the product page showing the price, ` +
+              "store rating, units sold and store label, or fill in the details below manually.",
+          );
         } else if (src.kind === "social") {
-          msg = `Tautan ${src.platform} biasanya butuh login sehingga tidak bisa dibaca otomatis. Unggah screenshot iklan/percakapan, atau isi data produk secara manual.`;
+          msg = tx(
+            `Tautan ${src.platform} biasanya butuh login sehingga tidak bisa dibaca otomatis. Unggah screenshot iklan/percakapan, atau isi data produk secara manual.`,
+            `${src.platform} links usually need a login, so they cannot be read automatically. Upload a screenshot of the ad/chat, or fill in the product details manually.`,
+          );
         } else {
-          msg = "Tautan tidak bisa dibaca otomatis. Unggah screenshot iklan atau isi data produk secara manual.";
+          msg = tx(
+            "Tautan tidak bisa dibaca otomatis. Unggah screenshot iklan atau isi data produk secara manual.",
+            "The link could not be read automatically. Upload a screenshot of the ad or fill in the product details manually.",
+          );
         }
         throw new NeedInput(msg, fields);
       }
@@ -471,7 +489,7 @@ export async function stepListing(ctx: Ctx): Promise<Listing> {
         raw = await ctx.llmJson(...args);
       } catch (e) {
         if (!(e instanceof ProviderError)) throw e;
-        lim.push("Layanan AI sedang gangguan saat membaca listing; produk dikenali dari judul di tautan saja.");
+        lim.push(tx("Layanan AI sedang gangguan saat membaca listing; produk dikenali dari judul di tautan saja.", "The AI service had a problem reading the listing; the product was identified from the title in the link only."));
       }
     } else {
       raw = await ctx.llmJson(...args);
@@ -485,8 +503,12 @@ export async function stepListing(ctx: Ctx): Promise<Listing> {
   L.listing_urls = listingUrls;
   if (src.kind === "social") {
     lim.push(
-      `Sumber berasal dari ${src.platform}: rating toko, jumlah terjual, dan label toko tidak tersedia, ` +
-        "sehingga reputasi penjual tidak dapat diverifikasi dari platform.",
+      tx(
+        `Sumber berasal dari ${src.platform}: rating toko, jumlah terjual, dan label toko tidak tersedia, ` +
+          "sehingga reputasi penjual tidak dapat diverifikasi dari platform.",
+        `The source is ${src.platform}: store rating, units sold and store label are not available, ` +
+          "so the seller's reputation cannot be verified from the platform.",
+      ),
     );
   }
   let p = L.product;
@@ -526,14 +548,14 @@ export async function stepListing(ctx: Ctx): Promise<Listing> {
     priceUnknown = true;
     p.name = p.name ?? hints.product;
     L.readable = true;
-    lim.push("Harga listing ini tidak terbaca otomatis; cek harga final di aplikasi sebelum membayar.");
+    lim.push(tx("Harga listing ini tidak terbaca otomatis; cek harga final di aplikasi sebelum membayar.", "This listing's price could not be read automatically; check the final price in the app before paying."));
   }
   L.price_unknown = priceUnknown;
   if (!(p.brand || p.model || p.name) || (L.price === null && !priceUnknown) || (!L.readable && !manual)) {
-    throw new NeedInput("Informasi penting belum terbaca jelas. Lengkapi data berikut agar pencarian akurat.", [
-      { name: "product", label: "Nama produk (merek, model, varian)", value: p.name ?? hints.product },
-      { name: "price", label: "Harga (Rp)" },
-      { name: "seller", label: "Nama penjual/toko (jika ada)", value: L.seller },
+    throw new NeedInput(tx("Informasi penting belum terbaca jelas. Lengkapi data berikut agar pencarian akurat.", "Some key details could not be read clearly. Fill in the details below so the search is accurate."), [
+      { name: "product", label: tx("Nama produk (merek, model, varian)", "Product name (brand, model, variant)"), value: p.name ?? hints.product },
+      { name: "price", label: tx("Harga (Rp)", "Price (Rp)") },
+      { name: "seller", label: tx("Nama penjual/toko (jika ada)", "Seller/store name (if any)"), value: L.seller },
     ]);
   }
   L.evidence_ids = evIds;
@@ -573,7 +595,7 @@ export function stepReputation(L: Listing): { inds: Indicator[]; expl: Record<st
     if (f.polarity === "positive") {
       const basis = (POSITIVE_BASIS[f.code] ?? []).map((k) => field(L, k));
       if (!basis.length || basis.some((b) => b?.status !== "verified") || !L.url_evidence_id) {
-        notes.push(`${IND_LABEL[f.code]}: terlihat, tetapi belum dapat diverifikasi dari halaman sumber sehingga tidak dihitung.`);
+        notes.push(tx(`${IND_LABEL[f.code]}: terlihat, tetapi belum dapat diverifikasi dari halaman sumber sehingga tidak dihitung.`, `${IND_LABEL[f.code]}: seen, but could not be verified from the source page, so it is not counted.`));
         continue;
       }
       inds.push(indicator(f.code, "positive", "low", [L.url_evidence_id], 1));
@@ -583,7 +605,7 @@ export function stepReputation(L: Listing): { inds: Indicator[]; expl: Record<st
     expl[f.code] = f.detail;
   }
   if (L.source_link.kind !== "social" && !Object.values(L.store).some(Boolean) && !Object.values(L.product_stats).some(Boolean)) {
-    notes.push("Rating toko, jumlah ulasan, jumlah terjual, dan label toko tidak ditemukan di sumber yang dibaca.");
+    notes.push(tx("Rating toko, jumlah ulasan, jumlah terjual, dan label toko tidak ditemukan di sumber yang dibaca.", "Store rating, review count, units sold and store label were not found in the sources read."));
   }
   return { inds, expl, notes };
 }

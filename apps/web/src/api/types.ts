@@ -9,6 +9,8 @@ export interface User {
   name: string | null;
   email_verified: boolean;
   is_admin: boolean;
+  /** Language saved on the account (null: never chosen). */
+  lang?: "id" | "en" | null;
 }
 
 export type MissionStatus =

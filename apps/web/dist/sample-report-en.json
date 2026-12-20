@@ -1,0 +1,291 @@
+{
+ "type": "business_starter",
+ "sample": true,
+ "generated_at": "2026-12-18T09:30:00+07:00",
+ "title": "Selling phone cases online in Jakarta",
+ "summary": "With capital of Rp5.000.000, selling silicone phone cases online in Jakarta is worth testing on a small scale. Market prices of Rp45.000–Rp65.000 and a wholesale price of about Rp35.000 give a gross margin of about 35–44%. In the base scenario, estimated operating profit is Rp1.200.000 per period and break-even is reached after 20 units sold. This is an estimate, not a guarantee of profit.",
+ "disclaimer": "Sample report with illustrative data to show the format of Ventra's results. The figures and sources are not real research.",
+ "scenarios": [
+  {
+   "name": "Conservative",
+   "selling_price": "54000",
+   "units_sold": 51,
+   "revenue": "2754000",
+   "gross_margin_pct": "35.19",
+   "operating_profit": "469000",
+   "break_even_units": 27,
+   "break_even_note": null
+  },
+  {
+   "name": "Base",
+   "selling_price": "60000",
+   "units_sold": 68,
+   "revenue": "4080000",
+   "gross_margin_pct": "41.67",
+   "operating_profit": "1200000",
+   "break_even_units": 20,
+   "break_even_note": null
+  },
+  {
+   "name": "Optimistic",
+   "selling_price": "63000",
+   "units_sold": 85,
+   "revenue": "5355000",
+   "gross_margin_pct": "44.44",
+   "operating_profit": "1880000",
+   "break_even_units": 18,
+   "break_even_note": null
+  }
+ ],
+ "assumptions": [],
+ "sections": [
+  {
+   "n": 1,
+   "title": "Executive Summary",
+   "claims": [
+    {
+     "text": "With capital of Rp5.000.000, selling silicone phone cases online in Jakarta is worth testing on a small scale. Market prices of Rp45.000–Rp65.000 and a wholesale price of about Rp35.000 give a gross margin of about 35–44%. In the base scenario, estimated operating profit is Rp1.200.000 per period and break-even is reached after 20 units sold. This is an estimate, not a guarantee of profit.",
+     "kind": "estimate",
+     "evidence_ids": [
+      "E1",
+      "E2",
+      "E3"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Business Opportunities",
+   "claims": [
+    {
+     "text": "Premium silicone cases for popular phone models: steady demand and easy to resell.",
+     "kind": "fact",
+     "evidence_ids": [
+      "E1",
+      "E2"
+     ]
+    },
+    {
+     "text": "Bundles (case + screen protector) increase the value per transaction.",
+     "kind": "assumption",
+     "evidence_ids": []
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Market Research",
+   "claims": [
+    {
+     "text": "4 sources collected; market prices for silicone cases range from Rp45.000 to Rp65.000.",
+     "kind": "fact",
+     "evidence_ids": [
+      "E2"
+     ]
+    },
+    {
+     "text": "Buyers care about colour accuracy and delivery speed.",
+     "kind": "fact",
+     "evidence_ids": [
+      "E4"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "title": "Competitor Analysis",
+   "claims": [
+    {
+     "text": "Many marketplace sellers start at Rp25.000 for clear cases; price competition is tight in the budget segment.",
+     "kind": "fact",
+     "evidence_ids": [
+      "E2"
+     ]
+    },
+    {
+     "text": "Stand out with real product photos and a colour-exchange guarantee.",
+     "kind": "assumption",
+     "evidence_ids": []
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "title": "Product Recommendations",
+   "claims": [
+    {
+     "text": "Premium silicone case: selling price Rp60.000, cost Rp35.000 per unit.",
+     "kind": "fact",
+     "evidence_ids": [
+      "E2",
+      "E3"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "title": "Supplier Investigation",
+   "claims": [
+    {
+     "text": "Contoh Grosir Aksesoris (Jakarta): CAUTION. Prices and minimum order are documented, but there are few independent reviews — order samples first.",
+     "kind": "fact",
+     "evidence_ids": [
+      "E3",
+      "E4"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "title": "Starting Capital Estimate",
+   "claims": [
+    {
+     "text": "Capital Rp5.000.000: initial stock of 85 units worth Rp2.975.000; the remaining Rp2.025.000 is for reserve, product photos and ads.",
+     "kind": "estimate",
+     "evidence_ids": [
+      "E3"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "title": "Financial Scenarios",
+   "claims": [
+    {
+     "text": "Conservative: revenue Rp2.754.000. gross margin 35.19%. estimated operating profit Rp469.000, break-even 27 units.",
+     "kind": "assumption",
+     "evidence_ids": []
+    },
+    {
+     "text": "Base: revenue Rp4.080.000. gross margin 41.67%. estimated operating profit Rp1.200.000, break-even 20 units.",
+     "kind": "assumption",
+     "evidence_ids": []
+    },
+    {
+     "text": "Optimistic: revenue Rp5.355.000. gross margin 44.44%. estimated operating profit Rp1.880.000, break-even 18 units.",
+     "kind": "assumption",
+     "evidence_ids": []
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "title": "Risk Assessment",
+   "claims": [
+    {
+     "text": "Main risks: price wars, product colours not matching the photos (returns), and ad costs not yet calculated.",
+     "kind": "assumption",
+     "evidence_ids": []
+    },
+    {
+     "text": "The supplier does not have enough independent reviews yet.",
+     "kind": "fact",
+     "evidence_ids": [
+      "E4"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "title": "Next Steps",
+   "claims": [
+    {
+     "text": "1) Order 20 sample pieces from 2 suppliers. 2) Photograph the products yourself. 3) Test-sell for 2 weeks on one marketplace. 4) Recalculate with real ad costs before adding stock.",
+     "kind": "assumption",
+     "evidence_ids": []
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "title": "Assumptions and Limitations",
+   "claims": [
+    {
+     "text": "Selling price Rp60.000 and cost Rp35.000 per unit (from sources).",
+     "kind": "fact",
+     "evidence_ids": [
+      "E2",
+      "E3"
+     ]
+    },
+    {
+     "text": "60% of capital for initial stock; 40% operating reserve.",
+     "kind": "assumption",
+     "evidence_ids": []
+    },
+    {
+     "text": "Fixed costs per period: Rp500.000 (small space rent, mobile data, packaging).",
+     "kind": "assumption",
+     "evidence_ids": []
+    },
+    {
+     "text": "Sales: conservative 60%, base 80%, optimistic 100% of stock; price 90%, 100%, 105% of the base price.",
+     "kind": "assumption",
+     "evidence_ids": []
+    },
+    {
+     "text": "Ad costs and marketplace fees are not known yet.",
+     "kind": "unknown",
+     "evidence_ids": []
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "title": "Sources and Time of Check",
+   "claims": [
+    {
+     "text": "Last checked: 2026-12-18T09:30:00+07:00",
+     "kind": "fact",
+     "evidence_ids": [
+      "E1"
+     ]
+    }
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "evidence_id": "E1",
+   "source_url": null,
+   "source_type": "search_result",
+   "reliability_tier": "B_reputable",
+   "title": "Contoh: artikel tren aksesoris ponsel 2026",
+   "excerpt": "Penjualan casing dan pelindung layar ponsel terus naik, terutama untuk model ponsel baru dan seri kelas menengah.",
+   "retrieved_at": "2026-12-18T09:30:00+07:00"
+  },
+  {
+   "evidence_id": "E2",
+   "source_url": null,
+   "source_type": "search_result",
+   "reliability_tier": "C_user_generated",
+   "title": "Contoh: daftar harga casing HP di marketplace",
+   "excerpt": "Casing silikon premium dijual Rp45.000–Rp65.000; casing bening anti-kuning Rp25.000–Rp40.000.",
+   "retrieved_at": "2026-12-18T09:30:00+07:00"
+  },
+  {
+   "evidence_id": "E3",
+   "source_url": null,
+   "source_type": "search_result",
+   "reliability_tier": "B_reputable",
+   "title": "Contoh: katalog grosir aksesoris Jakarta",
+   "excerpt": "Harga grosir casing silikon Rp30.000–Rp35.000 per pcs untuk pembelian minimal 20 pcs.",
+   "retrieved_at": "2026-12-18T09:30:00+07:00"
+  },
+  {
+   "evidence_id": "E4",
+   "source_url": null,
+   "source_type": "search_result",
+   "reliability_tier": "D_unverified",
+   "title": "Contoh: ulasan pembeli toko grosir",
+   "excerpt": "Pembeli menyebut pengiriman cepat; beberapa ulasan mengeluhkan warna berbeda dari foto.",
+   "retrieved_at": "2026-12-18T09:30:00+07:00"
+  }
+ ]
+}

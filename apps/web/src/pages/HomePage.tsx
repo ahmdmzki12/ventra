@@ -5,14 +5,12 @@ import { Icon, type IconName } from "../components/Icon";
 import { useTitle } from "../components/ui";
 import { LS } from "../lib/format";
 import { useLang, useT } from "../lib/i18n";
-import { DISCLAIMER } from "../lib/labels";
+import { disclaimer } from "../lib/labels";
 import { CONTACT, mailLink, PENDING_LINK } from "../lib/site";
 
 /** Indonesian and English side by side: [id, en]. */
 type P = [string, string];
 
-const DISCLAIMER_EN =
-  "VENTRA reports what public evidence shows at the time of the check. VENTRA cannot guarantee that a particular seller or transaction is safe. Use a protected payment method.";
 
 /* ------------------------------------------------------------------ small parts */
 
@@ -748,7 +746,7 @@ export function HomePage() {
             </div>
           </section>
 
-          <p className="lp-disclaimer">{t(DISCLAIMER, DISCLAIMER_EN)}</p>
+          <p className="lp-disclaimer">{disclaimer()}</p>
         </div>
       </div>
     </div>

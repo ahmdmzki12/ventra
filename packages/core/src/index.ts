@@ -8,3 +8,4 @@ export * from "./reviews.js";
 export * from "./ranking.js";
 export * from "./compare.js";
 export * from "./text.js";
+export { setLangSource, type CoreLang } from "./i18n.js";

@@ -12,6 +12,7 @@ import {
   textPresent,
   type MatchResult,
 } from "@ventra/core";
+import { bi, tx } from "../../lib/i18n.js";
 import { untrusted, type Ctx, type Evidence } from "../../pipeline/ctx.js";
 import { BudgetExceeded, ProviderError } from "../../pipeline/errors.js";
 import type { FetchedPage } from "../../providers/fetcher.js";
@@ -37,6 +38,26 @@ import {
   str,
 } from "./common.js";
 import { attrs, normalizeListing, productLabel, searchTerms, seen, type Listing, type MarketRef } from "./listing.js";
+
+/** Why a search result was not used as an offer; counted and shown in the report. */
+const WHY = bi(
+  {
+    article: "sumbernya artikel/berita, bukan toko",
+    dead: "halaman produknya sudah tidak ada",
+    listingPage: "halaman daftar/pencarian marketplace, bukan halaman satu toko",
+    noRupiah: "harga tidak tertulis dalam rupiah di sumber",
+    different: "produknya berbeda",
+    farPrice: "harga terlalu jauh dari harga pasar (kemungkinan produk lain)",
+  },
+  {
+    article: "the source is an article/news, not a store",
+    dead: "the product page no longer exists",
+    listingPage: "a marketplace list/search page, not a single store's page",
+    noRupiah: "the price is not written in rupiah in the source",
+    different: "a different product",
+    farPrice: "price too far from the market price (probably another product)",
+  },
+);
 
 type J = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -204,7 +225,7 @@ export async function stepAlternatives(ctx: Ctx, L: Listing, query: string | nul
   const found = groups.slice(0, 3).flat();
   const broadEvs = groups[3] ?? [];
   if (budget) L.limitations.push("Batas pencarian misi tercapai sebelum semua sumber diperiksa.");
-  if (errors.length) L.limitations.push("Layanan pencarian sedang gangguan; sebagian pencarian alternatif tidak dijalankan.");
+  if (errors.length) L.limitations.push(tx("Layanan pencarian sedang gangguan; sebagian pencarian alternatif tidak dijalankan.", "The search service had a problem; some alternative searches were not run."));
   const seenIds = new Set<string>();
   let evs: Evidence[] = [];
   const origUrl = String(ctx.m.input.url ?? "");
@@ -258,8 +279,8 @@ export async function stepAlternatives(ctx: Ctx, L: Listing, query: string | nul
   let cands: Candidate[] = [];
   const rejected: Rejected = {};
   const reject = (why: string) => (rejected[why] = (rejected[why] ?? 0) + 1);
-  if (skippedArticles) rejected["sumbernya artikel/berita, bukan toko"] = skippedArticles;
-  if (dead.size) rejected["halaman produknya sudah tidak ada"] = dead.size;
+  if (skippedArticles) rejected[WHY.article] = skippedArticles;
+  if (dead.size) rejected[WHY.dead] = dead.size;
   if (evs.length) {
     let raw: J;
     try {
@@ -281,7 +302,7 @@ export async function stepAlternatives(ctx: Ctx, L: Listing, query: string | nul
     } catch (e) {
       if (!(e instanceof ProviderError)) throw e;
       raw = {};
-      L.limitations.push("Layanan AI sedang gangguan saat membaca penawaran alternatif; alternatif tidak dapat dibandingkan.");
+      L.limitations.push(tx("Layanan AI sedang gangguan saat membaca penawaran alternatif; alternatif tidak dapat dibandingkan.", "The AI service had a problem reading alternative offers; alternatives cannot be compared."));
     }
     const dedupe = new Set<string>();
     for (const o of (Array.isArray(raw.offers) ? raw.offers : []).slice(0, 8) as J[]) {
@@ -290,23 +311,23 @@ export async function stepAlternatives(ctx: Ctx, L: Listing, query: string | nul
       if (!ev || price === null || price.lte(0)) continue;
       const u = ev.source_url!;
       if (!isShopSource(u, ev.title || "")) {
-        reject("sumbernya artikel/berita, bukan toko");
+        reject(WHY.article);
         continue;
       }
       const esrc = classifyLink(u);
       if (esrc.kind === "marketplace" && !isProductPage(u)) {
-        reject("halaman daftar/pencarian marketplace, bukan halaman satu toko");
+        reject(WHY.listingPage);
         continue; // a search or category page lists many stores: its price does not belong to one seller
       }
       const win = idrPriceWindow(price, ctx.fulltext.get(ev.evidence_id) ?? "");
       if (!win) {
-        reject("harga tidak tertulis dalam rupiah di sumber");
+        reject(WHY.noRupiah);
         continue; // not literally present as rupiah in the evidence: dropped (anti-hallucination, no foreign currency)
       }
       let merchant = str(o.merchant) || domain(u);
       if (esrc.kind === "marketplace" && PLATFORM_NAMES.has(merchant.toLowerCase())) {
         // the platform is not the store: use the store handle in the link, else say plainly that the name is unknown
-        merchant = shopNameFromUrl(u) || `Penjual di ${esrc.platform} (nama toko tidak terbaca)`;
+        merchant = shopNameFromUrl(u) || tx(`Penjual di ${esrc.platform} (nama toko tidak terbaca)`, `Seller on ${esrc.platform} (store name not read)`);
       }
       const storeId = shopKey(u) || merchant.toLowerCase();
       const dk = `${storeId}|${price.toString()}`;
@@ -315,13 +336,13 @@ export async function stepAlternatives(ctx: Ctx, L: Listing, query: string | nul
       Object.assign(ev, {
         excerpt: win.slice(0, 600),
         confidence: "medium",
-        limitations: [...ev.limitations, "harga tertulis di sumber; keaslian penawaran belum diverifikasi"],
+        limitations: [...ev.limitations, tx("harga tertulis di sumber; keaslian penawaran belum diverifikasi", "price written in the source; the offer's authenticity is not verified")],
       });
       await ctx.repo.addEvidence(ctx.mid, ev.evidence_id, ev);
       const cp = normalizeListing({ product: o.product && typeof o.product === "object" ? o.product : {} }).product;
       const m = matchProduct(attrs(p), attrs(cp), p.category);
       if (m.matchClass === "rejected") {
-        reject("produknya berbeda");
+        reject(WHY.different);
         continue;
       }
       cands.push({
@@ -349,7 +370,7 @@ export async function stepAlternatives(ctx: Ctx, L: Listing, query: string | nul
   } else if (L.price) {
     keep = cands.filter((c) => c.price.gte(L.price!.times("0.1")) && c.price.lte(L.price!.times(10)));
   } else keep = cands;
-  for (let i = 0; i < cands.length - keep.length; i++) reject("harga terlalu jauh dari harga pasar (kemungkinan produk lain)");
+  for (let i = 0; i < cands.length - keep.length; i++) reject(WHY.farPrice);
   cands = sortCandidates(keep);
   return { cands, rejected };
 }

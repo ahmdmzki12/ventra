@@ -1,3 +1,4 @@
+import { asLang, withLang } from "../lib/i18n.js";
 import type { Config } from "../config/env.js";
 import type { Repo } from "../db/repo.js";
 import type { Mission } from "../db/schema.js";
@@ -188,7 +189,8 @@ export class MissionQueue {
 
   private launch(m: Mission) {
     const ctx = new Ctx(this.o.repo, this.o.config, this.o.providers, m);
-    const done = runMission(this.o.repo, this.o.config, this.o.providers, this.o.pipelines, m, ctx)
+    // the mission runs in the language it was created in (report text, agent reasons, task names)
+    const done = withLang(asLang(m.input.lang), () => runMission(this.o.repo, this.o.config, this.o.providers, this.o.pipelines, m, ctx))
       .catch(() => {})
       .finally(async () => {
         await this.o.repo.releaseLease(m.id, this.id).catch(() => {});

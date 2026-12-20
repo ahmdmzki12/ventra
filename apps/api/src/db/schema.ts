@@ -33,6 +33,7 @@ export const users = mysqlTable("users", {
   lastLoginAt: ts("last_login_at"),
   createdIp: varchar("created_ip", { length: 64 }),
   lastIp: varchar("last_ip", { length: 64 }),
+  lang: varchar("lang", { length: 2 }),
 });
 
 export const sessions = mysqlTable("sessions", {

@@ -1,3 +1,4 @@
+import { tx } from "../../lib/i18n.js";
 import { rm } from "node:fs/promises";
 import type { FastifyInstance } from "fastify";
 import { missionsRemaining, PLAN_MONTHLY_MISSIONS, planLimit } from "@ventra/shared";
@@ -36,11 +37,20 @@ export async function accountRoutes(app: FastifyInstance, { services: s }: { ser
     return { plan: u.plan, limit: planLimit(u.plan), used, remaining: missionsRemaining(u.plan, used), plans: PLAN_MONTHLY_MISSIONS };
   });
 
+  // interface language of the account (follows the user to other devices; reports and emails use it)
+  app.put("/api/v1/account/lang", async (req) => {
+    const u = await sessionUser(s, req);
+    const v = (req.body as { lang?: unknown } | null)?.lang;
+    if (v !== "id" && v !== "en") throw new ApiError("INVALID_INPUT", tx("Bahasa tidak dikenal.", "Unknown language."), 422);
+    await s.repo.setLang(u.id, v);
+    return { user: userView((await s.repo.getUser(u.id))!) };
+  });
+
   app.patch("/api/v1/account/profile", async (req) => {
     const u = await sessionUser(s, req);
     const name = squash(parseBody(ProfileBody, req.body).name);
     if (name.length < 2 || name.length > 80 || /[<>\x00-\x1f]/.test(name)) {
-      throw new ApiError("INVALID_INPUT", "Nama 2–80 karakter, tanpa simbol < atau >.", 422);
+      throw new ApiError("INVALID_INPUT", tx("Nama 2–80 karakter, tanpa simbol < atau >.", "Name must be 2–80 characters, without < or >."), 422);
     }
     await s.repo.setName(u.id, name);
     await s.audit("account.name_changed", req, u);

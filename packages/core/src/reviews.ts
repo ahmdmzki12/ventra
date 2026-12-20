@@ -1,6 +1,7 @@
 /** Marketplace reputation signals: rating corrected for review volume, store-label tiers and review-pattern checks.
  *  Thresholds are defaults to be calibrated on the team's evaluation set; they are not validated.
  *  A rating or a label alone never proves a seller is safe; these signals are only ever 'low' severity. */
+import { tx } from "./i18n.js";
 import type { Num } from "./decimal.js";
 
 export const PRIOR_RATING = 4.0; // what we assume about a rating backed by almost no reviews
@@ -87,12 +88,16 @@ export function analyzeReviews(o: {
   const r = num(o.rating), nRaw = num(o.reviewCount), n = nRaw === null ? null : Math.trunc(nRaw);
 
   if (r !== null && n !== null) {
-    if (r >= 4.8 && n < 10) add("few_reviews_high_rating", "negative", `Rating ${g(r)} hanya berasal dari ${n} ulasan, sehingga belum kuat sebagai bukti.`);
-    if (r < 4.0 && n >= 20) add("low_rating", "negative", `Rating ${g(r)} dari ${n} ulasan tergolong rendah untuk marketplace.`);
-    if (r >= 4.5 && n >= 100) add("strong_review_volume", "positive", `Rating ${g(r)} didukung oleh ${n} ulasan.`);
+    if (r >= 4.8 && n < 10) add("few_reviews_high_rating", "negative", tx(`Rating ${g(r)} hanya berasal dari ${n} ulasan, sehingga belum kuat sebagai bukti.`, `The ${g(r)} rating comes from only ${n} reviews, so it is not strong evidence yet.`));
+    if (r < 4.0 && n >= 20) add("low_rating", "negative", tx(`Rating ${g(r)} dari ${n} ulasan tergolong rendah untuk marketplace.`, `A ${g(r)} rating from ${n} reviews is low for a marketplace.`));
+    if (r >= 4.5 && n >= 100) add("strong_review_volume", "positive", tx(`Rating ${g(r)} didukung oleh ${n} ulasan.`, `The ${g(r)} rating is backed by ${n} reviews.`));
   }
   if (n !== null && o.sold && o.sold > 0 && n > o.sold * 1.2 + 5) {
-    add("reviews_exceed_sales", "negative", `Jumlah ulasan (${n}) lebih banyak daripada jumlah terjual yang tampil (${o.sold}); angka ini tidak konsisten.`);
+    add(
+      "reviews_exceed_sales",
+      "negative",
+      tx(`Jumlah ulasan (${n}) lebih banyak daripada jumlah terjual yang tampil (${o.sold}); angka ini tidak konsisten.`, `There are more reviews (${n}) than the units shown as sold (${o.sold}); these numbers are inconsistent.`),
+    );
   }
   const sample = (o.reviews ?? []).filter((x) => normText(x.text));
   if (sample.length >= 5) {
@@ -100,25 +105,35 @@ export function analyzeReviews(o: {
     const counts = new Map<string, number>();
     for (const t of texts) counts.set(t, (counts.get(t) ?? 0) + 1);
     const top = Math.max(...counts.values());
-    if (top / texts.length >= 0.4) add("duplicate_reviews", "negative", `${top} dari ${texts.length} ulasan yang terbaca isinya sama persis.`);
+    if (top / texts.length >= 0.4) add("duplicate_reviews", "negative", tx(`${top} dari ${texts.length} ulasan yang terbaca isinya sama persis.`, `${top} of the ${texts.length} reviews read are word-for-word identical.`));
     const short = texts.filter((t) => t.split(/\s+/).filter(Boolean).length <= 3);
     const fives = sample.filter((x) => String(x.stars ?? "").startsWith("5"));
     if (short.length / sample.length >= 0.7 && fives.length === sample.length) {
-      add("generic_short_reviews", "negative", "Sebagian besar ulasan yang terbaca sangat singkat dan seragam bintang 5.");
+      add("generic_short_reviews", "negative", tx("Sebagian besar ulasan yang terbaca sangat singkat dan seragam bintang 5.", "Most reviews read are very short and uniformly 5 stars."));
     }
   }
   const sr = num(o.storeRating), snRaw = num(o.storeRatingCount), sn = snRaw === null ? null : Math.trunc(snRaw);
   if (sr !== null && sr < 4.5 && (sn ?? 0) >= 30) {
-    add("store_rating_low", "negative", `Rating toko ${g(sr)} dari ${sn} penilaian lebih rendah dari umumnya toko marketplace (biasanya 4,7 ke atas).`);
+    add(
+      "store_rating_low",
+      "negative",
+      tx(`Rating toko ${g(sr)} dari ${sn} penilaian lebih rendah dari umumnya toko marketplace (biasanya 4,7 ke atas).`, `A store rating of ${g(sr)} from ${sn} reviews is lower than most marketplace stores (usually 4.7 or higher).`),
+    );
   }
-  if (sr !== null && sr >= 4.8 && sn !== null && sn >= 500) add("strong_store_rating", "positive", `Rating toko ${g(sr)} dari ${sn} penilaian.`);
+  if (sr !== null && sr >= 4.8 && sn !== null && sn >= 500) add("strong_store_rating", "positive", tx(`Rating toko ${g(sr)} dari ${sn} penilaian.`, `Store rating ${g(sr)} from ${sn} reviews.`));
   const volume = Math.max(o.sold ?? 0, o.storeSold ?? 0);
   if (o.storeAge !== null && o.storeAge !== undefined) {
     if (o.storeAge < 3 && volume >= 1000) {
-      add("new_store_high_volume", "negative", `Toko baru bergabung sekitar ${o.storeAge} bulan tetapi menampilkan ${volume} terjual; angka ini perlu diwaspadai.`);
-    } else if (o.storeAge < 3) add("new_store", "negative", "Toko baru bergabung kurang dari 3 bulan; riwayatnya belum banyak.");
-    else if (o.storeAge >= 24) add("long_store_history", "positive", `Toko sudah aktif di platform sekitar ${Math.floor(o.storeAge / 12)} tahun.`);
+      add(
+        "new_store_high_volume",
+        "negative",
+        tx(`Toko baru bergabung sekitar ${o.storeAge} bulan tetapi menampilkan ${volume} terjual; angka ini perlu diwaspadai.`, `The store joined only about ${o.storeAge} months ago but shows ${volume} sold; treat this number with care.`),
+      );
+    } else if (o.storeAge < 3) add("new_store", "negative", tx("Toko baru bergabung kurang dari 3 bulan; riwayatnya belum banyak.", "The store joined less than 3 months ago; it has little history yet."));
+    else if (o.storeAge >= 24) add("long_store_history", "positive", tx(`Toko sudah aktif di platform sekitar ${Math.floor(o.storeAge / 12)} tahun.`, `The store has been active on the platform for about ${Math.floor(o.storeAge / 12)} years.`));
   }
-  if (storeLabelTier(o.label)[1] === "official") add("official_store_label", "positive", `Toko berlabel "${o.label}" di platform (status resmi/terkurasi platform).`);
+  if (storeLabelTier(o.label)[1] === "official") {
+    add("official_store_label", "positive", tx(`Toko berlabel "${o.label}" di platform (status resmi/terkurasi platform).`, `The store is labelled "${o.label}" on the platform (official/curated status).`));
+  }
   return out;
 }

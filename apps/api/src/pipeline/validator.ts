@@ -1,4 +1,5 @@
 import { Decimal } from "@ventra/core";
+import { tx } from "../lib/i18n.js";
 
 /** Report Validator. Deterministic checks; a report that fails is never shown as completed. */
 
@@ -18,6 +19,10 @@ const BANNED = [
   /kualitas(nya)?\s+terjamin/i,
   /pasti\s+asli/i,
   /\bdijamin\b/i,
+  /\bguaranteed\s+(safe|genuine|authentic|legit|original)/i,
+  /\b(definitely|certainly)\s+(a\s+)?(scam|scammer|fraud|safe|genuine)/i,
+  /\bproven\s+(fraud|scam|scammer)/i,
+  /\bquality\s+(is\s+)?guaranteed\b/i,
 ];
 
 export const BS_DISCLAIMER =
@@ -26,6 +31,15 @@ export const BS_DISCLAIMER =
 export const DISCLAIMER =
   "VENTRA melaporkan apa yang ditunjukkan bukti publik pada saat pengecekan. VENTRA tidak dapat menjamin bahwa " +
   "penjual atau transaksi tertentu aman. Gunakan metode pembayaran yang terlindungi.";
+export const BS_DISCLAIMER_EN =
+  "These results are estimates based on public sources and the stated assumptions. Not financial or legal advice; " +
+  "verify independently before making a decision.";
+export const DISCLAIMER_EN =
+  "VENTRA reports what public evidence shows at the time of the check. VENTRA cannot guarantee that " +
+  "any seller or transaction is safe. Use a protected payment method.";
+export const disclaimer = () => tx(DISCLAIMER, DISCLAIMER_EN);
+export const bsDisclaimer = () => tx(BS_DISCLAIMER, BS_DISCLAIMER_EN);
+const DISCLAIMERS = new Set([DISCLAIMER, BS_DISCLAIMER, DISCLAIMER_EN, BS_DISCLAIMER_EN]);
 const KINDS = new Set(["fact", "estimate", "assumption", "unknown", "user_provided"]);
 const RISK = new Set(["lower_risk", "caution", "high_risk", "insufficient_information"]);
 
@@ -83,7 +97,7 @@ export function validateReport(report: J, knownEvidenceIds: Set<string>, expecte
       for (const e of ev) if (!knownEvidenceIds.has(e)) issues.push(`section ${s.n}: unknown evidence id ${e}`);
     }
   }
-  if (report.disclaimer !== DISCLAIMER && report.disclaimer !== BS_DISCLAIMER) issues.push("standing disclaimer missing");
+  if (!DISCLAIMERS.has(report.disclaimer)) issues.push("standing disclaimer missing");
   if (report.type === "smart_purchase") {
     const risk = report.risk ?? {};
     if (!RISK.has(risk.status)) issues.push("invalid risk status");

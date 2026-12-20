@@ -1,3 +1,4 @@
+import { curLang, tx } from "../../lib/i18n.js";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { missionsRemaining, PLAN_MONTHLY_MISSIONS } from "@ventra/shared";
 import { z } from "zod";
@@ -85,7 +86,8 @@ export async function missionRoutes(app: FastifyInstance, { services: s }: { ser
         errors: r.error.issues.slice(0, 5).map((i) => ({ loc: i.path.map(String), msg: i.message })),
       });
     }
-    const input = r.data as Record<string, unknown>;
+    // the report is written in the language the mission was started in
+    const input: Record<string, unknown> = { ...(r.data as Record<string, unknown>), lang: curLang() };
     if (body.type === "smart_purchase") {
       const ids = (input.upload_ids as string[]) ?? [];
       if (ids.length > s.config.MAX_UPLOADS_PER_MISSION) throw new ApiError("INVALID_INPUT", "Terlalu banyak screenshot.", 422);
@@ -207,7 +209,7 @@ export async function missionRoutes(app: FastifyInstance, { services: s }: { ser
           const rep = r.report as { simple?: { product?: { name?: string } } };
           const name = String(rep.simple?.product?.name || "produk Anda").slice(0, 80);
           try {
-            await mailOrLog(s, u, "action_email", `Ringkasan Ventra: ${name}`, emailText(r.report, link), ["Buka laporan lengkap", link]);
+            await mailOrLog(s, u, "action_email", tx(`Ringkasan Ventra: ${name}`, `Ventra summary: ${name}`), emailText(r.report, link), [tx("Buka laporan lengkap", "Open the full report"), link]);
             result = { sent_to: u.email };
           } catch (e) {
             if (!(e instanceof MailError)) throw e;

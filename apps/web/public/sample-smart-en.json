@@ -1,0 +1,1508 @@
+{
+ "report": {
+  "type": "smart_purchase",
+  "generated_at": "2026-12-18T10:00:00+07:00",
+  "summary": "The original offer is priced at Rp 18.140.000, and there is not yet enough independent evidence to assess it. An alternative from the store Gerai Resmi Contoh costs Rp 16.249.000 in total, which could save you Rp 1.891.000. Three alternatives were found for this product.",
+  "disclaimer": "Sample report with illustrative data to show the format of Ventra's results. Store names, links and sources are fictional.",
+  "risk": {
+   "status": "insufficient_information",
+   "label": "NOT ENOUGH INFORMATION",
+   "reasons": [
+    "not enough independent evidence to assess"
+   ],
+   "rule_trace": [
+    "rule1: identity unresolved or fewer than 2 independent sources"
+   ],
+   "evidence_ids": [
+    "E1",
+    "E31",
+    "E33",
+    "E35",
+    "E36",
+    "E37",
+    "E38",
+    "E39",
+    "E40"
+   ],
+   "indicators": [
+    {
+     "code": "few_reviews_high_rating",
+     "polarity": "negative",
+     "severity": "low",
+     "evidence_ids": [
+      "E1"
+     ],
+     "independent_sources": 1,
+     "label": "High rating but very few reviews",
+     "explanation": "The 5-star rating comes from only 2 reviews, so it is not strong evidence yet."
+    },
+    {
+     "code": "strong_store_rating",
+     "polarity": "positive",
+     "severity": "low",
+     "evidence_ids": [
+      "E1"
+     ],
+     "independent_sources": 1,
+     "label": "High store rating from many reviews",
+     "explanation": "Store rating 4.9 from 9000 reviews."
+    },
+    {
+     "code": "established_store_presence",
+     "polarity": "positive",
+     "severity": "low",
+     "evidence_ids": [
+      "E31",
+      "E37"
+     ],
+     "independent_sources": 1,
+     "label": "The store has a consistent public track record",
+     "explanation": "Toko Gawai Kita is registered and operating on Tokopedia with many product reviews."
+    },
+    {
+     "code": "marketplace_buyer_protection_documented",
+     "polarity": "positive",
+     "severity": "low",
+     "evidence_ids": [
+      "E31",
+      "E33"
+     ],
+     "independent_sources": 1,
+     "label": "Platform buyer protection is documented",
+     "explanation": "Transactions at this store use Tokopedia's official payment system."
+    }
+   ]
+  },
+  "seller_claims": [
+   "Garansi resmi Apple Indonesia"
+  ],
+  "offers": [
+   {
+    "offer_id": "orig",
+    "merchant": "Toko Gawai Kita",
+    "url": "https://contoh.example/sumber-42",
+    "is_original": true,
+    "match_class": "identical",
+    "matched": [],
+    "differing": [],
+    "unknown": [],
+    "price": "18132000",
+    "shipping": "8000",
+    "total_cost": "18140000",
+    "is_minimum_estimate": true,
+    "risk_status": "insufficient_information",
+    "risk_label": "NOT ENOUGH INFORMATION",
+    "eligible": true,
+    "ineligible_reasons": [],
+    "score": 0.686,
+    "unknowns": [
+     "after_sales"
+    ],
+    "components": {
+     "match": 1.0,
+     "price": 0.896,
+     "credibility": 0.25,
+     "safety": 0.9,
+     "after_sales": null,
+     "reputation": 0.714
+    },
+    "reputation": 0.714,
+    "store_signals": [],
+    "evidence_id": null,
+    "is_best": true
+   },
+   {
+    "offer_id": "alt1",
+    "merchant": "Gerai Resmi Contoh",
+    "url": "https://contoh.example/sumber-24",
+    "is_original": false,
+    "match_class": "identical",
+    "matched": [
+     "brand",
+     "model",
+     "storage",
+     "condition"
+    ],
+    "differing": [],
+    "unknown": [],
+    "price": "16249000",
+    "shipping": null,
+    "total_cost": "16249000",
+    "is_minimum_estimate": true,
+    "risk_status": "insufficient_information",
+    "risk_label": "NOT ENOUGH INFORMATION",
+    "eligible": true,
+    "ineligible_reasons": [],
+    "score": 0.53,
+    "unknowns": [
+     "after_sales",
+     "reputation"
+    ],
+    "components": {
+     "match": 1.0,
+     "price": 1.0,
+     "credibility": 0.25,
+     "safety": 0.4,
+     "after_sales": null,
+     "reputation": null
+    },
+    "reputation": null,
+    "store_signals": [],
+    "evidence_id": "E24",
+    "is_best": false
+   },
+   {
+    "offer_id": "alt2",
+    "merchant": "Social media account (example)",
+    "url": "https://contoh.example/sumber-43 media sosial (contoh)/reel/DHvj2KnyCY_?hl=en",
+    "is_original": false,
+    "match_class": "equivalent",
+    "matched": [
+     "brand",
+     "model"
+    ],
+    "differing": [
+     "storage"
+    ],
+    "unknown": [
+     "condition"
+    ],
+    "price": "16999000",
+    "shipping": null,
+    "total_cost": "16999000",
+    "is_minimum_estimate": true,
+    "risk_status": "insufficient_information",
+    "risk_label": "NOT ENOUGH INFORMATION",
+    "eligible": false,
+    "ineligible_reasons": [
+     "product not similar enough"
+    ],
+    "score": 0.0,
+    "unknowns": [],
+    "components": {},
+    "reputation": null,
+    "store_signals": [],
+    "evidence_id": "E11",
+    "is_best": false
+   },
+   {
+    "offer_id": "alt3",
+    "merchant": "Pusat Ponsel Nusantara",
+    "url": "https://contoh.example/sumber-7",
+    "is_original": false,
+    "match_class": "equivalent",
+    "matched": [
+     "brand",
+     "model",
+     "condition"
+    ],
+    "differing": [
+     "storage"
+    ],
+    "unknown": [],
+    "price": "18699000",
+    "shipping": "17000",
+    "total_cost": "18716000",
+    "is_minimum_estimate": true,
+    "risk_status": "insufficient_information",
+    "risk_label": "NOT ENOUGH INFORMATION",
+    "eligible": false,
+    "ineligible_reasons": [
+     "product not similar enough",
+     "known to be unavailable"
+    ],
+    "score": 0.0,
+    "unknowns": [],
+    "components": {},
+    "reputation": 0.757,
+    "store_signals": [
+     "4.9",
+     "18.1K",
+     "14"
+    ],
+    "evidence_id": "E7",
+    "is_best": false
+   }
+  ],
+  "sections": [
+   {
+    "n": 1,
+    "title": "Executive Summary",
+    "claims": [
+     {
+      "text": "The original offer is priced at Rp 18.140.000, and there is not yet enough independent evidence to assess it. An alternative from the store Gerai Resmi Contoh costs Rp 16.249.000 in total, which could save you Rp 1.891.000. Three alternatives were found for this product.",
+      "kind": "estimate",
+      "evidence_ids": [
+       "E1",
+       "E2",
+       "E3",
+       "E4",
+       "E5",
+       "E6"
+      ]
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "title": "Original Offer Details",
+    "claims": [
+     {
+      "text": "Listed price: Rp 18.132.000 (written: Rp18.132.000)",
+      "kind": "user_provided",
+      "evidence_ids": [
+       "E1"
+      ]
+     },
+     {
+      "text": "Seller: Toko Gawai Kita",
+      "kind": "user_provided",
+      "evidence_ids": [
+       "E1"
+      ]
+     },
+     {
+      "text": "The seller lists 1 claim about itself; none are verified (see the list of seller claims).",
+      "kind": "user_provided",
+      "evidence_ids": [
+       "E1"
+      ]
+     },
+     {
+      "text": "Store rating: 4.9 (read on the source page)",
+      "kind": "fact",
+      "evidence_ids": [
+       "E1"
+      ]
+     },
+     {
+      "text": "Store review count: 9K (read on the source page)",
+      "kind": "fact",
+      "evidence_ids": [
+       "E1"
+      ]
+     },
+     {
+      "text": "Store location: Jakarta (read on the source page)",
+      "kind": "fact",
+      "evidence_ids": [
+       "E1"
+      ]
+     },
+     {
+      "text": "Product rating: 5 (read on the source page)",
+      "kind": "fact",
+      "evidence_ids": [
+       "E1"
+      ]
+     },
+     {
+      "text": "Product review count: 2 ratings (read on the source page)",
+      "kind": "fact",
+      "evidence_ids": [
+       "E1"
+      ]
+     },
+     {
+      "text": "Product sales: 3 sold (read on the source page)",
+      "kind": "fact",
+      "evidence_ids": [
+       "E1"
+      ]
+     }
+    ]
+   },
+   {
+    "n": 3,
+    "title": "Product Identification",
+    "claims": [
+     {
+      "text": "Brand/model/variant: Apple, iPhone 16 Plus, Teal, 128GB; condition: new",
+      "kind": "user_provided",
+      "evidence_ids": [
+       "E1"
+      ]
+     }
+    ]
+   },
+   {
+    "n": 4,
+    "title": "Seller Investigation",
+    "claims": [
+     {
+      "text": "Watch out: The 5-star rating comes from only 2 reviews, so it is not strong evidence yet.",
+      "kind": "fact",
+      "evidence_ids": [
+       "E1"
+      ]
+     },
+     {
+      "text": "Positive signal: Store rating 4.9 from 9000 reviews.",
+      "kind": "fact",
+      "evidence_ids": [
+       "E1"
+      ]
+     },
+     {
+      "text": "Positive signal: Toko Gawai Kita is registered and operating on Tokopedia with many product reviews.",
+      "kind": "fact",
+      "evidence_ids": [
+       "E31",
+       "E37"
+      ]
+     },
+     {
+      "text": "Positive signal: Transactions at this store use Tokopedia's official payment system.",
+      "kind": "fact",
+      "evidence_ids": [
+       "E31",
+       "E33"
+      ]
+     }
+    ]
+   },
+   {
+    "n": 5,
+    "title": "Risk Classification",
+    "claims": [
+     {
+      "text": "Status: NOT ENOUGH INFORMATION. Basis: not enough independent evidence to assess",
+      "kind": "fact",
+      "evidence_ids": [
+       "E1",
+       "E31",
+       "E33",
+       "E35",
+       "E36",
+       "E37",
+       "E38",
+       "E39",
+       "E40"
+      ]
+     }
+    ]
+   },
+   {
+    "n": 6,
+    "title": "Evidence and Findings",
+    "claims": [
+     {
+      "text": "41 sources collected in this mission (see the list in section 16).",
+      "kind": "fact",
+      "evidence_ids": [
+       "E1"
+      ]
+     }
+    ]
+   },
+   {
+    "n": 7,
+    "title": "Alternative Products",
+    "claims": [
+     {
+      "text": "Gerai Resmi Contoh: Rp 16.249.000 (identical)",
+      "kind": "fact",
+      "evidence_ids": [
+       "E24"
+      ]
+     },
+     {
+      "text": "Social media account (example): Rp 16.999.000 (equivalent)",
+      "kind": "fact",
+      "evidence_ids": [
+       "E11"
+      ]
+     },
+     {
+      "text": "Pusat Ponsel Nusantara: Rp 18.699.000 (equivalent); store data: 4.9, 18.1K, 14",
+      "kind": "fact",
+      "evidence_ids": [
+       "E7"
+      ]
+     }
+    ]
+   },
+   {
+    "n": 8,
+    "title": "Product Match Comparison",
+    "claims": [
+     {
+      "text": "Gerai Resmi Contoh: identical; same: brand, model, storage, condition; different: -; unknown: -",
+      "kind": "fact",
+      "evidence_ids": [
+       "E24"
+      ]
+     },
+     {
+      "text": "Social media account (example): equivalent; same: brand, model; different: storage; unknown: condition",
+      "kind": "fact",
+      "evidence_ids": [
+       "E11"
+      ]
+     },
+     {
+      "text": "Pusat Ponsel Nusantara: equivalent; same: brand, model, condition; different: storage; unknown: -",
+      "kind": "fact",
+      "evidence_ids": [
+       "E7"
+      ]
+     }
+    ]
+   },
+   {
+    "n": 9,
+    "title": "Price Comparison",
+    "claims": [
+     {
+      "text": "Toko Gawai Kita: total Rp 18.140.000 (minimum estimate)",
+      "kind": "user_provided",
+      "evidence_ids": [
+       "E1"
+      ]
+     },
+     {
+      "text": "Gerai Resmi Contoh: total Rp 16.249.000 (minimum estimate)",
+      "kind": "fact",
+      "evidence_ids": [
+       "E24"
+      ]
+     },
+     {
+      "text": "Social media account (example): total Rp 16.999.000 (minimum estimate)",
+      "kind": "fact",
+      "evidence_ids": [
+       "E11"
+      ]
+     },
+     {
+      "text": "Pusat Ponsel Nusantara: total Rp 18.716.000 (minimum estimate)",
+      "kind": "fact",
+      "evidence_ids": [
+       "E7"
+      ]
+     }
+    ]
+   },
+   {
+    "n": 10,
+    "title": "Seller Credibility Comparison",
+    "claims": [
+     {
+      "text": "Toko Gawai Kita: NOT ENOUGH INFORMATION",
+      "kind": "fact",
+      "evidence_ids": [
+       "E1",
+       "E31",
+       "E33",
+       "E35",
+       "E36",
+       "E37",
+       "E38",
+       "E39",
+       "E40"
+      ]
+     },
+     {
+      "text": "Gerai Resmi Contoh: NOT ENOUGH INFORMATION",
+      "kind": "unknown",
+      "evidence_ids": []
+     },
+     {
+      "text": "Social media account (example): NOT ENOUGH INFORMATION",
+      "kind": "unknown",
+      "evidence_ids": []
+     },
+     {
+      "text": "Pusat Ponsel Nusantara: NOT ENOUGH INFORMATION",
+      "kind": "unknown",
+      "evidence_ids": []
+     }
+    ]
+   },
+   {
+    "n": 11,
+    "title": "Payment and Buyer Protection",
+    "claims": [
+     {
+      "text": "Payment method requested by the original seller: marketplace checkout",
+      "kind": "user_provided",
+      "evidence_ids": [
+       "E1"
+      ]
+     },
+     {
+      "text": "Platform buyer protection is documented.",
+      "kind": "fact",
+      "evidence_ids": [
+       "E1",
+       "E31",
+       "E33",
+       "E35",
+       "E36",
+       "E37",
+       "E38",
+       "E39",
+       "E40"
+      ]
+     }
+    ]
+   },
+   {
+    "n": 12,
+    "title": "Shipping, Warranty, and Returns",
+    "claims": [
+     {
+      "text": "Toko Gawai Kita: shipping Rp 8.000; warranty/returns: not known yet",
+      "kind": "user_provided",
+      "evidence_ids": [
+       "E1"
+      ]
+     },
+     {
+      "text": "Gerai Resmi Contoh: shipping not known yet; warranty/returns: not known yet",
+      "kind": "fact",
+      "evidence_ids": [
+       "E24"
+      ]
+     },
+     {
+      "text": "Social media account (example): shipping not known yet; warranty/returns: not known yet",
+      "kind": "fact",
+      "evidence_ids": [
+       "E11"
+      ]
+     },
+     {
+      "text": "Pusat Ponsel Nusantara: shipping Rp 17.000; warranty/returns: 1-year official distributor warranty",
+      "kind": "fact",
+      "evidence_ids": [
+       "E7"
+      ]
+     }
+    ]
+   },
+   {
+    "n": 13,
+    "title": "Best Offer Recommendation",
+    "claims": [
+     {
+      "text": "Best choice: Toko Gawai Kita at a total of Rp 18.140.000 (status NOT ENOUGH INFORMATION).",
+      "kind": "estimate",
+      "evidence_ids": [
+       "E1"
+      ]
+     }
+    ]
+   },
+   {
+    "n": 14,
+    "title": "Reasons for the Recommendation",
+    "claims": [
+     {
+      "text": "Highest combined score from: product match 100% (weight 25%), price 90% (weight 15%), evidence about the seller 25% (weight 20%), payment safety 90% (weight 20%), warranty/returns not known yet (weight 10%), store reputation on the marketplace 71% (weight 10%).",
+      "kind": "estimate",
+      "evidence_ids": [
+       "E1"
+      ]
+     },
+     {
+      "text": "Price difference versus the cheapest acceptable option: Rp 1.891.000.",
+      "kind": "estimate",
+      "evidence_ids": [
+       "E1"
+      ]
+     }
+    ]
+   },
+   {
+    "n": 15,
+    "title": "Limitations and Unknowns",
+    "claims": [
+     {
+      "text": "4 search results ignored: the source is an article/news, not a store.",
+      "kind": "unknown",
+      "evidence_ids": []
+     },
+     {
+      "text": "3 search results ignored: the product page no longer exists.",
+      "kind": "unknown",
+      "evidence_ids": []
+     },
+     {
+      "text": "5 search results ignored: a marketplace list/search page, not a single store's page.",
+      "kind": "unknown",
+      "evidence_ids": []
+     },
+     {
+      "text": "Shipping/other costs are not known for some offers; the total cost is a minimum estimate.",
+      "kind": "unknown",
+      "evidence_ids": []
+     }
+    ]
+   },
+   {
+    "n": 16,
+    "title": "Sources and Time of Check",
+    "claims": [
+     {
+      "text": "Last checked: 2026-12-18T09:04:27.686128+00:00",
+      "kind": "fact",
+      "evidence_ids": [
+       "E1"
+      ]
+     }
+    ]
+   }
+  ],
+  "layout_version": 2,
+  "comparison": {
+   "cheaper": [
+    {
+     "merchant": "Gerai Resmi Contoh",
+     "url": "https://contoh.example/sumber-24",
+     "total_cost": "16249000",
+     "diff_rp": "1891000",
+     "diff_pct": -10.4,
+     "match_class": "identical",
+     "evidence_ids": [
+      "E24"
+     ],
+     "notes": [
+      "reputation cannot be compared yet"
+     ],
+     "platform": "contoh.example",
+     "label_text": null,
+     "verified": false,
+     "advantages": [
+      "Save Rp 1.891.000"
+     ],
+     "drawbacks": [
+      "Shipping cost not known yet",
+      "The seller cannot be fully assessed from public sources yet"
+     ],
+     "reason": "Same product at a lower total price, and the seller is rated no worse.",
+     "diff_sign": "-"
+    }
+   ],
+   "premium": [],
+   "excluded": [
+    {
+     "merchant": "Social media account (example)",
+     "url": "https://contoh.example/sumber-43 media sosial (contoh)/reel/DHvj2KnyCY_?hl=en",
+     "reason": "not exactly the same product"
+    },
+    {
+     "merchant": "Pusat Ponsel Nusantara",
+     "url": "https://contoh.example/sumber-7",
+     "reason": "not exactly the same product"
+    }
+   ],
+   "notes": [
+    "No slightly pricier but clearly more convincing store found yet."
+   ],
+   "max_premium_pct": 30,
+   "others": []
+  },
+  "source_link": {
+   "kind": "marketplace",
+   "platform": "Tokopedia",
+   "normalized_url": "https://contoh.example/sumber-42",
+   "message": null
+  },
+  "simple": {
+   "status": "insufficient_information",
+   "label": "NOT ENOUGH INFORMATION",
+   "headline": "Not enough data to assess this seller yet",
+   "meaning": "We could not find enough information about this seller online yet. That does not mean the seller is bad, but you should be more careful and use a protected way to pay.",
+   "reasons": [
+    "not enough independent evidence to assess"
+   ],
+   "product": {
+    "name": "iPhone 16 Plus 128GB Garansi Resmi (example)",
+    "price": "18132000",
+    "seller": "Toko Gawai Kita",
+    "platform": "Tokopedia",
+    "source": "Tokopedia link"
+   },
+   "market": {
+    "query": "HP Apple iPhone 16 Plus",
+    "count": 4,
+    "examples": [
+     {
+      "name": "Apple iPhone 16 Plus",
+      "price": "17249000",
+      "url": "https://contoh.example/sumber-14",
+      "platform": "Shopee"
+     },
+     {
+      "name": "iPhone 16 Plus 128 GB I 256 GB I 512 GB Garansi Resmi",
+      "price": "18800000",
+      "url": "https://contoh.example/sumber-15",
+      "platform": "Tokopedia"
+     },
+     {
+      "name": "(DCG) iPhone 16 Plus 256 GB 512 GB Garansi Resmi",
+      "price": "20650000",
+      "url": "https://contoh.example/sumber-15",
+      "platform": "Tokopedia"
+     }
+    ],
+    "low": "17249000",
+    "high": "23999000",
+    "median": "19725000",
+    "evidence_ids": [
+     "E14",
+     "E15"
+    ]
+   },
+   "facts": [
+    {
+     "label": "Store name",
+     "value": "Toko Gawai Kita",
+     "status": "verified",
+     "status_text": "Read from the store page"
+    },
+    {
+     "label": "Store rating",
+     "value": "4.9",
+     "status": "verified",
+     "status_text": "Read from the store page"
+    },
+    {
+     "label": "Store review count",
+     "value": "9K",
+     "status": "verified",
+     "status_text": "Read from the store page"
+    },
+    {
+     "label": "Store label",
+     "value": "Not found",
+     "status": "not_found",
+     "status_text": "Not found"
+    },
+    {
+     "label": "Store sales",
+     "value": "Not found",
+     "status": "not_found",
+     "status_text": "Not found"
+    },
+    {
+     "label": "Joined",
+     "value": "Not found",
+     "status": "not_found",
+     "status_text": "Not found"
+    },
+    {
+     "label": "Location",
+     "value": "Jakarta",
+     "status": "verified",
+     "status_text": "Read from the store page"
+    },
+    {
+     "label": "Product rating",
+     "value": "5",
+     "status": "verified",
+     "status_text": "Read from the store page"
+    },
+    {
+     "label": "Product review count",
+     "value": "2 ratings",
+     "status": "verified",
+     "status_text": "Read from the store page"
+    },
+    {
+     "label": "Product sales",
+     "value": "3 sold",
+     "status": "verified",
+     "status_text": "Read from the store page"
+    }
+   ],
+   "good": [
+    "Store rating 4.9 from 9000 reviews.",
+    "Toko Gawai Kita is registered and operating on Tokopedia with many product reviews.",
+    "Transactions at this store use Tokopedia's official payment system.",
+    "Payment through the platform (the platform holds the money until the item arrives)."
+   ],
+   "watch": [
+    "The 5-star rating comes from only 2 reviews, so it is not strong evidence yet.",
+    "There is still little information about this seller online, so it cannot be assessed with confidence."
+   ],
+   "searched_for": "iPhone 16 Plus 128GB garansi resmi Gerai Resmi Contoh TAM",
+   "ignored_results": 12,
+   "ignored_reasons": [
+    "4 because the source is an article/news, not a store",
+    "3 because the product page no longer exists",
+    "5 because it is a marketplace list/search page, not a single store's page"
+   ],
+   "tips": [
+    "Pay only through Tokopedia's official buy/checkout button; never transfer straight to the seller's account.",
+    "Do not agree to move to WhatsApp or another chat to complete the deal.",
+    "Double-check the variant (size, colour, capacity) before checkout.",
+    "Read the return and warranty policy on the product page.",
+    "Record a video while unboxing, as evidence if something is wrong."
+   ]
+  },
+  "evidence": [
+   {
+    "evidence_id": "E1",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-1",
+    "upload_id": null,
+    "source_type": "user_url",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 1",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:02:51.317960+00:00",
+    "confidence": "low",
+    "limitations": [
+     "public page; not verified",
+     "part of the content was read through a page-reader service"
+    ]
+   },
+   {
+    "evidence_id": "E2",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-2",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 2",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:10.821541+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E3",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-3",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 3",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:10.823839+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E4",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-4",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 4",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:10.825213+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E5",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-5",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 5",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:10.826679+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E6",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-6",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 6",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:10.827969+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E7",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-7",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 7",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:10.829217+00:00",
+    "confidence": "medium",
+    "limitations": [
+     "only a search snippet was read",
+     "price written in the source; the offer's authenticity is not verified"
+    ]
+   },
+   {
+    "evidence_id": "E8",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-8",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 8",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:10.830359+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E9",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-9",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 9",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:10.831794+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E10",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-10",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 10",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:10.833080+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E11",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-11",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 11",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:10.834211+00:00",
+    "confidence": "medium",
+    "limitations": [
+     "only a search snippet was read",
+     "price written in the source; the offer's authenticity is not verified"
+    ]
+   },
+   {
+    "evidence_id": "E12",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-12",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 12",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:10.835371+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E13",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-13",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 13",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:10.837923+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E14",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-14",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 14",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:10.839465+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E15",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-15",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 15",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:10.840979+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E16",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-16",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 16",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:10.841969+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E17",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-17",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 17",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:10.843033+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E18",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-18",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 18",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:10.844568+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E19",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-19",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 19",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:10.845850+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E20",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-20",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 20",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:23.695905+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E21",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-21",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 21",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:23.698229+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E22",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-22",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 22",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:23.699698+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E23",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-23",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 23",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:23.701612+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E24",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-24",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 24",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:23.704038+00:00",
+    "confidence": "medium",
+    "limitations": [
+     "only a search snippet was read",
+     "price written in the source; the offer's authenticity is not verified"
+    ]
+   },
+   {
+    "evidence_id": "E25",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-25",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 25",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:23.707049+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E26",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-26",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 26",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:23.710399+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E27",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-27",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 27",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:23.712996+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E28",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-28",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 28",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:23.715340+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E29",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-29",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 29",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:03:23.719073+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E30",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-30",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 30",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:04:18.858606+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E31",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-31",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 31",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:04:18.861899+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E32",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-32",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 32",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:04:18.863776+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E33",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-33",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 33",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:04:18.866487+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E34",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-34",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 34",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:04:18.869318+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E35",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-35",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 35",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:04:18.872077+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E36",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-36",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 36",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:04:18.873917+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E37",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-37",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 37",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:04:18.876255+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E38",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-38",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 38",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:04:18.878517+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E39",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-39",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 39",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:04:18.881569+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E40",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-40",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 40",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:04:18.884655+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   },
+   {
+    "evidence_id": "E41",
+    "mission_id": "contoh",
+    "source_url": "https://contoh.example/sumber-41",
+    "upload_id": null,
+    "source_type": "search_result",
+    "reliability_tier": "D_unverified",
+    "title": "Sumber ilustrasi 41",
+    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "retrieved_at": "2026-12-18T09:04:18.887082+00:00",
+    "confidence": "low",
+    "limitations": [
+     "only a search snippet was read"
+    ]
+   }
+  ],
+  "sample": true
+ },
+ "events": [
+  {
+   "type": "agent_decision",
+   "payload": {
+    "n": 1,
+    "tool": "baca_iklan",
+    "reason": "Reading the product, price and store data from the ad link.",
+    "args": {}
+   }
+  },
+  {
+   "type": "agent_decision",
+   "payload": {
+    "n": 2,
+    "tool": "cari_toko_lain",
+    "reason": "Searching other stores for the iPhone 16 Plus 128GB to compare prices.",
+    "args": {}
+   }
+  },
+  {
+   "type": "agent_decision",
+   "payload": {
+    "n": 3,
+    "tool": "periksa_penjual",
+    "reason": "Gerai Resmi Contoh is cheaper and labelled official; its track record needs checking before recommending it.",
+    "args": {
+     "nama_toko": "Gerai Resmi Contoh"
+    }
+   }
+  },
+  {
+   "type": "agent_decision",
+   "payload": {
+    "n": 4,
+    "tool": "selesai",
+    "reason": "There are comparable alternatives now; the data is enough for a comparison.",
+    "args": {}
+   }
+  }
+ ]
+}

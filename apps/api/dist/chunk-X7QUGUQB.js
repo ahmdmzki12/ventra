@@ -265,6 +265,12 @@ ALTER TABLE missions
   ADD KEY missions_queue (status, lease_until);
 `;
 
+// src/db/migrations/0003_user_lang.ts
+var user_lang_default = `
+ALTER TABLE users
+  ADD COLUMN lang varchar(2) NULL;
+`;
+
 // src/db/schema.ts
 var schema_exports = {};
 __export(schema_exports, {
@@ -307,7 +313,8 @@ var users = mysqlTable("users", {
   onboardedAt: ts("onboarded_at"),
   lastLoginAt: ts("last_login_at"),
   createdIp: varchar("created_ip", { length: 64 }),
-  lastIp: varchar("last_ip", { length: 64 })
+  lastIp: varchar("last_ip", { length: 64 }),
+  lang: varchar("lang", { length: 2 })
 });
 var sessions = mysqlTable("sessions", {
   tokenHash: char("token_hash", { length: 64 }).primaryKey(),
@@ -389,7 +396,8 @@ var allTables = { users, sessions, missions, events, evidence, reports, auditLog
 // src/db/client.ts
 var MIGRATIONS = [
   { id: "0001_init", sql: init_default },
-  { id: "0002_mission_queue", sql: mission_queue_default }
+  { id: "0002_mission_queue", sql: mission_queue_default },
+  { id: "0003_user_lang", sql: user_lang_default }
 ];
 function createPool(url, size) {
   return mysql.createPool({
@@ -525,4 +533,4 @@ export {
   migrate,
   DbLifecycle
 };
-//# sourceMappingURL=chunk-NIH4PXZ3.js.map
+//# sourceMappingURL=chunk-X7QUGUQB.js.map

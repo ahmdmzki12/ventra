@@ -6,6 +6,7 @@ import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyInstance } from "fastify";
 import type { Config } from "./config/env.js";
 import { ApiError } from "./lib/errors.js";
+import { requestLang, tx, withLang } from "./lib/i18n.js";
 import { securityHeaders } from "./lib/security-headers.js";
 import { accountRoutes } from "./modules/account/routes.js";
 import { authRoutes } from "./modules/auth/routes.js";
@@ -53,17 +54,24 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
 
   securityHeaders(app, { analytics: !!config.CF_ANALYTICS_TOKEN });
 
+  // every request runs in its language (header, cookie, Accept-Language): error messages and emails follow it.
+  // Callback style: the rest of the request is called from inside withLang, so its awaits inherit the language.
+  app.addHook("onRequest", (req, _reply, done) => {
+    const m = /(?:^|;\s*)ventra_lang=(id|en)\b/.exec(String(req.headers.cookie ?? ""));
+    withLang(requestLang(req.headers, { ventra_lang: m?.[1] }), done);
+  });
+
   app.setErrorHandler((err, _req, reply) => {
     if (err instanceof ApiError) return reply.status(err.status).send(err.body());
     const e = err as { validation?: unknown; statusCode?: number; code?: string };
-    if (e.validation) return reply.status(422).send(new ApiError("INVALID_INPUT", "Data yang dikirim tidak valid.", 422).body());
+    if (e.validation) return reply.status(422).send(new ApiError("INVALID_INPUT", tx("Data yang dikirim tidak valid.", "The data sent is not valid."), 422).body());
     if (e.statusCode && e.statusCode >= 400 && e.statusCode < 500) {
       // body too large, broken JSON, unsupported content type, ...
-      return reply.status(e.statusCode).send(new ApiError("INVALID_INPUT", "Permintaan tidak valid.", e.statusCode, { reason: e.code }).body());
+      return reply.status(e.statusCode).send(new ApiError("INVALID_INPUT", tx("Permintaan tidak valid.", "Invalid request."), e.statusCode, { reason: e.code }).body());
     }
     app.log.error(err);
     services?.repo.logError("server", `${e.code ?? "error"}: ${(err as Error).message ?? ""}`).catch(() => {});
-    return reply.status(500).send(new ApiError("INTERNAL", "Terjadi kesalahan internal.", 500).body());
+    return reply.status(500).send(new ApiError("INTERNAL", tx("Terjadi kesalahan internal.", "An internal error occurred."), 500).body());
   });
 
   await app.register(healthRoutes, { config, dbState: services?.dbState ?? null });
@@ -99,7 +107,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     // React Router handles every other non-API path: answer with index.html
     app.setNotFoundHandler((req, reply) => {
       if (req.method === "GET" && !req.url.startsWith("/api/")) return reply.type("text/html").sendFile("index.html");
-      return reply.status(404).send(new ApiError("NOT_FOUND", "Tidak ditemukan.", 404).body());
+      return reply.status(404).send(new ApiError("NOT_FOUND", tx("Tidak ditemukan.", "Not found."), 404).body());
     });
   } else {
     app.setNotFoundHandler((req, reply) => {
@@ -107,7 +115,7 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
       if (config.NODE_ENV === "development" && req.method === "GET" && !req.url.startsWith("/api/")) {
         return reply.redirect(`http://localhost:5173${req.url}`, 302);
       }
-      return reply.status(404).send(new ApiError("NOT_FOUND", "Tidak ditemukan.", 404).body());
+      return reply.status(404).send(new ApiError("NOT_FOUND", tx("Tidak ditemukan.", "Not found."), 404).body());
     });
   }
 

@@ -1,23 +1,32 @@
 import { CAUTION, Decimal, HIGH_RISK, INSUFFICIENT, LOWER_RISK, type RiskStatus } from "@ventra/core";
 import { domain, READER_SKIP } from "../../pipeline/ctx.js";
 import { classifyLink } from "../link-source.js";
+import { bi, tx } from "../../lib/i18n.js";
 
-export const LABEL: Record<RiskStatus, string> = {
-  [LOWER_RISK]: "RISIKO LEBIH RENDAH",
-  [CAUTION]: "WASPADA",
-  [HIGH_RISK]: "RISIKO TINGGI",
-  [INSUFFICIENT]: "INFORMASI BELUM CUKUP",
-};
+export const LABEL: Record<RiskStatus, string> = bi(
+  { [LOWER_RISK]: "RISIKO LEBIH RENDAH", [CAUTION]: "WASPADA", [HIGH_RISK]: "RISIKO TINGGI", [INSUFFICIENT]: "INFORMASI BELUM CUKUP" } as Record<RiskStatus, string>,
+  { [LOWER_RISK]: "LOWER RISK", [CAUTION]: "CAUTION", [HIGH_RISK]: "HIGH RISK", [INSUFFICIENT]: "NOT ENOUGH INFORMATION" } as Record<RiskStatus, string>,
+);
 
-// the rule engine (core) speaks English codes/sentences; users read Indonesian
-const REASON_ID: Record<string, string> = {
-  "not enough independent evidence to assess": "bukti independen belum cukup untuk menilai",
-  "payment protection not documented": "perlindungan pembayaran tidak terdokumentasi",
-  "price plausibility not established": "kewajaran harga belum bisa dipastikan",
-  "no serious indicators found in the sources checked": "tidak ditemukan indikator serius di sumber yang diperiksa",
-  "high risk": "berisiko tinggi",
-  "known unavailable": "diketahui tidak tersedia",
-};
+// the rule engine (core) speaks English codes/sentences; users read them in their language
+const REASON_ID = bi(
+  {
+    "not enough independent evidence to assess": "bukti independen belum cukup untuk menilai",
+    "payment protection not documented": "perlindungan pembayaran tidak terdokumentasi",
+    "price plausibility not established": "kewajaran harga belum bisa dipastikan",
+    "no serious indicators found in the sources checked": "tidak ditemukan indikator serius di sumber yang diperiksa",
+    "high risk": "berisiko tinggi",
+    "known unavailable": "diketahui tidak tersedia",
+  } as Record<string, string>,
+  {
+    "not enough independent evidence to assess": "not enough independent evidence to assess",
+    "payment protection not documented": "payment protection not documented",
+    "price plausibility not established": "whether the price is reasonable could not be established",
+    "no serious indicators found in the sources checked": "no serious indicators found in the sources checked",
+    "high risk": "high risk",
+    "known unavailable": "known to be unavailable",
+  },
+);
 
 export const CATALOG: Record<string, ["negative" | "positive", "low" | "medium" | "high"]> = {
   independent_scam_reports: ["negative", "high"],
@@ -54,7 +63,8 @@ export const STORE_CATALOG: Record<string, "negative" | "positive"> = {
   official_store_label: "positive",
 };
 
-export const IND_LABEL: Record<string, string> = {
+export const IND_LABEL: Record<string, string> = bi(
+  {
   independent_scam_reports: "Ada laporan penipuan dari sumber independen",
   seller_identity_inconsistent: "Identitas penjual tidak konsisten antar sumber",
   no_verifiable_presence: "Tidak ditemukan jejak publik yang dapat diperiksa",
@@ -80,7 +90,35 @@ export const IND_LABEL: Record<string, string> = {
   strong_store_rating: "Rating toko tinggi dari banyak penilaian",
   long_store_history: "Toko sudah lama aktif di platform",
   official_store_label: "Berlabel toko resmi/terkurasi platform",
-};
+  } as Record<string, string>,
+  {
+    independent_scam_reports: "Fraud reports from independent sources",
+    seller_identity_inconsistent: "Seller identity is inconsistent across sources",
+    no_verifiable_presence: "No checkable public footprint found",
+    contact_info_inconsistent: "Contact information is inconsistent",
+    price_far_below_market: "Price far below comparable market prices",
+    off_platform_payment_requested: "Payment requested outside the platform's protection",
+    urgency_pressure_language: "Language pressuring the buyer to pay quickly",
+    no_warranty_or_return_info: "No warranty or return information",
+    established_store_presence: "The store has a consistent public footprint",
+    marketplace_buyer_protection_documented: "Platform buyer protection documented",
+    authorized_reseller_listed_by_brand: "Listed as an authorized reseller by the brand",
+    consistent_cross_source_identity: "Identity consistent across several sources",
+    price_far_above_market: "Price far above similar products on the market",
+    store_rating_low: "Store rating lower than usual",
+    low_rating: "Low product rating",
+    few_reviews_high_rating: "High rating but very few reviews",
+    reviews_exceed_sales: "Review count inconsistent with units sold",
+    duplicate_reviews: "Many word-for-word identical reviews",
+    generic_short_reviews: "Very short, uniform reviews",
+    new_store_high_volume: "New store with very high sales numbers",
+    new_store: "Recently joined store",
+    strong_review_volume: "Product rating backed by many reviews",
+    strong_store_rating: "High store rating from many reviews",
+    long_store_history: "Store active on the platform for a long time",
+    official_store_label: "Labelled as an official/curated store by the platform",
+  },
+);
 
 /** Which listing fields a positive finding rests on: it only counts when every one of them was verified on the page. */
 export const POSITIVE_BASIS: Record<string, string[]> = {
@@ -91,22 +129,48 @@ export const POSITIVE_BASIS: Record<string, string[]> = {
 };
 
 export const COND = new Set(["new", "used", "refurbished", "unknown"]);
-export const COND_ID: Record<string, string> = { new: "baru", used: "bekas", refurbished: "rekondisi", unknown: "belum diketahui" };
-export const PAY_ID: Record<string, string> = {
-  unknown: "belum diketahui",
-  marketplace_checkout: "checkout marketplace",
-  bank_transfer: "transfer bank langsung",
-  cod: "bayar di tempat (COD)",
-  ewallet: "dompet digital langsung",
-  other: "cara lain",
-};
-export const MATCH_ID: Record<string, string> = { identical: "identik", equivalent: "setara", possible: "mungkin cocok", rejected: "tidak cocok" };
-export const ATTR_ID: Record<string, string> = { brand: "merek", model: "model", storage: "penyimpanan", ram: "RAM", condition: "kondisi" };
-export const STATUS_ID: Record<string, string> = {
-  verified: "terbaca di halaman sumber",
-  unverified: "dari screenshot, belum dapat diverifikasi",
-  user_provided: "diisi pengguna, belum diverifikasi",
-};
+export const COND_ID: Record<string, string> = bi(
+  { new: "baru", used: "bekas", refurbished: "rekondisi", unknown: "belum diketahui" } as Record<string, string>,
+  { new: "new", used: "used", refurbished: "refurbished", unknown: "not known yet" },
+);
+export const PAY_ID: Record<string, string> = bi(
+  {
+    unknown: "belum diketahui",
+    marketplace_checkout: "checkout marketplace",
+    bank_transfer: "transfer bank langsung",
+    cod: "bayar di tempat (COD)",
+    ewallet: "dompet digital langsung",
+    other: "cara lain",
+  } as Record<string, string>,
+  {
+    unknown: "not known yet",
+    marketplace_checkout: "marketplace checkout",
+    bank_transfer: "direct bank transfer",
+    cod: "cash on delivery (COD)",
+    ewallet: "direct e-wallet",
+    other: "another method",
+  },
+);
+export const MATCH_ID: Record<string, string> = bi(
+  { identical: "identik", equivalent: "setara", possible: "mungkin cocok", rejected: "tidak cocok" } as Record<string, string>,
+  { identical: "identical", equivalent: "equivalent", possible: "possible match", rejected: "not a match" },
+);
+export const ATTR_ID: Record<string, string> = bi(
+  { brand: "merek", model: "model", storage: "penyimpanan", ram: "RAM", condition: "kondisi" } as Record<string, string>,
+  { brand: "brand", model: "model", storage: "storage", ram: "RAM", condition: "condition" },
+);
+export const STATUS_ID: Record<string, string> = bi(
+  {
+    verified: "terbaca di halaman sumber",
+    unverified: "dari screenshot, belum dapat diverifikasi",
+    user_provided: "diisi pengguna, belum diverifikasi",
+  } as Record<string, string>,
+  {
+    verified: "read on the source page",
+    unverified: "from a screenshot, not verifiable yet",
+    user_provided: "entered by the user, not verified",
+  },
+);
 export const CATS = new Set(["phone", "laptop", "generic"]);
 export const PAY = new Set(["unknown", "marketplace_checkout", "bank_transfer", "cod", "ewallet", "other"]);
 export const CLASS_ORDER: Record<string, number> = { identical: 0, equivalent: 1, possible: 2, rejected: 3 };
@@ -114,7 +178,7 @@ export const CLASS_ORDER: Record<string, number> = { identical: 0, equivalent: 1
 export function reasonId(r: unknown): string {
   const s = String(r);
   if (s in REASON_ID) return REASON_ID[s]!;
-  if (s.startsWith("match class")) return "produk tidak cukup mirip";
+  if (s.startsWith("match class")) return tx("produk tidak cukup mirip", "product not similar enough");
   return IND_LABEL[s] ?? s;
 }
 
@@ -135,7 +199,7 @@ export function fmt(d: Decimal | number | string | null | undefined): string | n
 
 /** "Rp 1.250.000" (whole rupiah, cut towards zero like Python's int()). */
 export function rp(d: Decimal | number | string | null | undefined): string {
-  if (d === null || d === undefined) return "belum diketahui";
+  if (d === null || d === undefined) return tx("belum diketahui", "not known yet");
   const n = new Decimal(String(d)).trunc().toFixed(0);
   return `Rp ${n.replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
 }
@@ -169,18 +233,20 @@ const safeUrl = (url: string | null | undefined): URL | null => {
 export const pathOf = (url: string | null | undefined) => safeUrl(url)?.pathname ?? "";
 export const hostOf = (url: string | null | undefined) => (safeUrl(url)?.hostname ?? "").toLowerCase();
 
-/** Why a page could not be read, in plain Indonesian. */
+/** Why a page could not be read, in plain words. */
 export function fetchReason(e: unknown): string {
   const t = String((e as Error)?.message ?? e);
   const m = /HTTP (\d{3})/.exec(t);
-  if (m?.[1] === "404") return "halaman tidak ditemukan (404); periksa kembali tautannya";
-  if (m && ["401", "403"].includes(m[1]!)) return "situs menolak dibaca otomatis atau halaman butuh login";
-  if (m?.[1] === "429") return "situs sedang membatasi akses; coba lagi nanti";
-  if (t.includes("not allowed")) return "alamat ini tidak diizinkan (bukan halaman publik)";
-  if (t.includes("too little readable text") || t.includes("could not be read")) return "halaman memakai JavaScript atau butuh login sehingga isinya tidak terbaca";
-  if (t.includes("content type")) return "tautan bukan halaman web";
-  if (/timed out|timeout/i.test(t)) return "situs terlalu lama merespons";
-  return "halaman tidak dapat dibuka";
+  if (m?.[1] === "404") return tx("halaman tidak ditemukan (404); periksa kembali tautannya", "page not found (404); check the link again");
+  if (m && ["401", "403"].includes(m[1]!)) return tx("situs menolak dibaca otomatis atau halaman butuh login", "the site refuses automated reading or the page needs a login");
+  if (m?.[1] === "429") return tx("situs sedang membatasi akses; coba lagi nanti", "the site is limiting access; try again later");
+  if (t.includes("not allowed")) return tx("alamat ini tidak diizinkan (bukan halaman publik)", "this address is not allowed (not a public page)");
+  if (t.includes("too little readable text") || t.includes("could not be read")) {
+    return tx("halaman memakai JavaScript atau butuh login sehingga isinya tidak terbaca", "the page uses JavaScript or needs a login, so its content could not be read");
+  }
+  if (t.includes("content type")) return tx("tautan bukan halaman web", "the link is not a web page");
+  if (/timed out|timeout/i.test(t)) return tx("situs terlalu lama merespons", "the site took too long to respond");
+  return tx("halaman tidak dapat dibuka", "the page could not be opened");
 }
 
 /** The marketplace's own id of a listing in its link (Shopee i.<shop>.<item>, Lazada -i<id>, Tokopedia /<store>/<slug>). */
@@ -276,6 +342,7 @@ export function shopPriority(url: string): number {
 }
 
 /** 'Blibli' or 'Shopee' is the platform, not a store: searching "<platform> penipu" says nothing about this seller. */
-export const skipSeller = (name: string | null | undefined) => !name || PLATFORM_NAMES.has(name.toLowerCase()) || name.startsWith("Penjual di ");
+export const skipSeller = (name: string | null | undefined) =>
+  !name || PLATFORM_NAMES.has(name.toLowerCase()) || name.startsWith("Penjual di ") || name.startsWith("Seller on ");
 
 export { domain };

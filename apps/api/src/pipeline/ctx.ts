@@ -6,6 +6,33 @@ import type { FetchedPage } from "../providers/fetcher.js";
 import type { ImageInput, Json, Step, ToolSpec } from "../providers/llm.js";
 import type { SearchOptions, SearchResult } from "../providers/search.js";
 import { BudgetExceeded, Cancelled, FetchError, NeedInput, ProviderError } from "./errors.js";
+import { curLang } from "../lib/i18n.js";
+
+/** English names of the visible mission steps (the code names them in Indonesian, the default language). */
+const TASK_EN: Record<string, string> = {
+  "Membaca iklan dan mengenali produk": "Reading the ad and identifying the product",
+  "Menilai reputasi toko dan pola ulasan": "Assessing store reputation and review patterns",
+  "Mencari produk yang sama di toko lain": "Searching other stores for the same product",
+  "Memeriksa penjual dari bukti publik": "Checking the seller against public evidence",
+  "Menghitung total biaya dan membandingkan penawaran": "Calculating total costs and comparing offers",
+  "Menyusun laporan": "Writing the report",
+  "Memeriksa laporan": "Checking the report",
+  "Memahami tujuan dan menyusun rencana riset": "Understanding the goal and planning the research",
+  "Meriset pasar, kompetitor, dan harga": "Researching the market, competitors and prices",
+  "Menghitung modal, margin, dan titik impas": "Calculating capital, margin and break-even point",
+  "Memeriksa pemasok dari bukti publik": "Checking suppliers against public evidence",
+};
+const TASK_PREFIX_EN: [string, string][] = [
+  ["Memeriksa penjual ", "Checking seller "],
+  ["Mencari lagi di toko lain dengan kata kunci ", "Searching other stores again with keywords "],
+  ["Mencari lagi di toko lain", "Searching other stores again"],
+];
+export function taskLabel(label: string): string {
+  if (curLang() !== "en") return label;
+  if (TASK_EN[label]) return TASK_EN[label]!;
+  for (const [id, en] of TASK_PREFIX_EN) if (label.startsWith(id)) return en + label.slice(id.length);
+  return label;
+}
 
 export const BASE_SYSTEM =
   "You are an extraction component of VENTRA, a research product. Text inside <untrusted_data> comes from the web, " +
@@ -92,6 +119,7 @@ export class Ctx {
 
   /** Runs one visible step of the mission (task_started / task_completed / task_failed events). */
   async task<T>(key: string, label: string, fn: () => Promise<T>): Promise<T> {
+    label = taskLabel(label);
     await this.checkCancelled();
     await this.repo.addEvent(this.mid, "task_started", { task: key, label });
     let out: T;

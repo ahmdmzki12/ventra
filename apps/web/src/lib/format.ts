@@ -16,7 +16,7 @@ export const safeHref = (v: string) => (v.startsWith("/") && !v.startsWith("//")
 export const rp = (v: unknown) => (v === null || v === undefined || v === "" ? "-" : "Rp " + Number(v).toLocaleString("id-ID"));
 
 export const when = (iso: string | null | undefined) =>
-  iso ? new Date(iso).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "-";
+  iso ? new Date(iso).toLocaleString(document.documentElement.lang === "en" ? "en-GB" : "id-ID", { dateStyle: "medium", timeStyle: "short" }) : "-";
 
 /** Report text can contain raw ISO timestamps ("Terakhir dicek: 2026-12-17T14:06:42.82+00:00"): show local time instead. */
 export const isoToLocal = (t: unknown) =>
@@ -48,7 +48,7 @@ export interface UserLike {
   is_guest?: boolean;
 }
 /** What we call the person: the name they chose; the part before @ only when no name was ever set. */
-export const displayName = (u: UserLike | null | undefined) => (u?.name || (u?.email ? u.email.split("@")[0] : "") || (u?.is_guest ? "Tamu" : "")) ?? "";
+export const displayName = (u: UserLike | null | undefined) => (u?.name || (u?.email ? u.email.split("@")[0] : "") || (u?.is_guest ? (document.documentElement.lang === "en" ? "Guest" : "Tamu") : "")) ?? "";
 
 /** localStorage that never throws (private mode, blocked storage). */
 export const LS = {

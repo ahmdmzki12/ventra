@@ -1,3 +1,4 @@
+import { tx } from "../lib/i18n.js";
 import { checkUrlSyntax } from "../lib/safe-url.js";
 
 /**
@@ -67,21 +68,31 @@ export function propose(report: J, input: J, user: { isGuest: boolean; email: st
     out.push({
       id: "a1",
       kind: "email_summary",
-      title: "Kirim ringkasan laporan ke email Anda",
-      detail: "Ventra akan mengirim ringkasan singkat dan tautan laporan lengkap ke alamat email akun Anda.",
-      why: "Agar hasil pemeriksaan mudah dibuka lagi saat Anda akan membayar.",
+      title: tx("Kirim ringkasan laporan ke email Anda", "Email me a summary of the report"),
+      detail: tx(
+        "Ventra akan mengirim ringkasan singkat dan tautan laporan lengkap ke alamat email akun Anda.",
+        "Ventra will send a short summary and a link to the full report to your account's email address.",
+      ),
+      why: tx("Agar hasil pemeriksaan mudah dibuka lagi saat Anda akan membayar.", "So the results are easy to open again when you are about to pay."),
     });
   }
   const url = safe(input.url);
   out.push({
     id: "a2",
     kind: "seller_message",
-    title: "Tanyakan dulu ke penjual sebelum membayar",
-    detail:
+    title: tx("Tanyakan dulu ke penjual sebelum membayar", "Ask the seller before you pay"),
+    detail: tx(
       "Draf pertanyaan di bawah ini disiapkan agen. Ventra tidak mengirimnya: setelah Anda setuju, pesan disalin dan " +
-      (url ? "halaman iklan dibuka" : "Anda kirim sendiri") +
-      " agar Anda yang mengirimkannya ke penjual.",
-    why: "Beberapa hal belum bisa dipastikan dari sumber publik (harga final, keaslian, cara bayar).",
+        (url ? "halaman iklan dibuka" : "Anda kirim sendiri") +
+        " agar Anda yang mengirimkannya ke penjual.",
+      "The agent drafted the questions below (in Indonesian, for an Indonesian seller). Ventra does not send them: once you approve, the message is copied" +
+        (url ? " and the ad page opens" : "") +
+        " so you can send it to the seller yourself.",
+    ),
+    why: tx(
+      "Beberapa hal belum bisa dipastikan dari sumber publik (harga final, keaslian, cara bayar).",
+      "Some things cannot be confirmed from public sources (final price, authenticity, payment method).",
+    ),
     preview: sellerMessage(report),
     url,
   });
@@ -91,11 +102,17 @@ export function propose(report: J, input: J, user: { isGuest: boolean; email: st
     out.push({
       id: "a3",
       kind: "open_cheaper",
-      title: `Lihat penawaran lebih murah di ${ch.merchant}`,
-      detail:
+      title: tx(`Lihat penawaran lebih murah di ${ch.merchant}`, `See the cheaper offer at ${ch.merchant}`),
+      detail: tx(
         `Total sekitar ${rp(ch.total_cost) ?? "tidak diketahui"} (hemat ${rp(ch.diff_rp) ?? "-"}). ` +
-        "Ventra hanya membuka halamannya; periksa lagi harga dan penjualnya sebelum membeli.",
-      why: "Ditemukan toko dengan produk yang sama dan penjual yang sebanding dengan harga lebih rendah.",
+          "Ventra hanya membuka halamannya; periksa lagi harga dan penjualnya sebelum membeli.",
+        `Total about ${rp(ch.total_cost) ?? "unknown"} (saves ${rp(ch.diff_rp) ?? "-"}). ` +
+          "Ventra only opens the page; check the price and seller again before buying.",
+      ),
+      why: tx(
+        "Ditemukan toko dengan produk yang sama dan penjual yang sebanding dengan harga lebih rendah.",
+        "A store with the same product and a comparable seller was found at a lower price.",
+      ),
       url: safe(ch.url),
     });
   }
@@ -126,17 +143,26 @@ export function emailText(report: J, link: string): string {
   const s = report.simple ?? {};
   const p = s.product ?? {};
   const lines = [
-    `Ringkasan pemeriksaan Ventra untuk: ${p.name || "produk Anda"}`,
-    `Harga di iklan: ${rp(p.price) ?? "belum diketahui"} · Penjual: ${p.seller || "tidak terbaca"}`,
+    tx(`Ringkasan pemeriksaan Ventra untuk: ${p.name || "produk Anda"}`, `Ventra check summary for: ${p.name || "your product"}`),
+    tx(
+      `Harga di iklan: ${rp(p.price) ?? "belum diketahui"} · Penjual: ${p.seller || "tidak terbaca"}`,
+      `Price in the ad: ${rp(p.price) ?? "not known yet"} · Seller: ${p.seller || "not read"}`,
+    ),
     "",
-    `Hasil: ${s.label || "-"} — ${s.headline || ""}`,
+    `${tx("Hasil", "Result")}: ${s.label || "-"} — ${s.headline || ""}`,
     "",
     s.meaning || "",
   ];
   const ch = (Array.isArray(report.comparison?.cheaper) ? report.comparison.cheaper : [])[0];
-  if (ch) lines.push("", `Pilihan lebih hemat: ${ch.merchant} (total sekitar ${rp(ch.total_cost)}).`);
+  if (ch) lines.push("", tx(`Pilihan lebih hemat: ${ch.merchant} (total sekitar ${rp(ch.total_cost)}).`, `Cheaper option: ${ch.merchant} (total about ${rp(ch.total_cost)}).`));
   const tips: unknown[] = Array.isArray(s.tips) ? s.tips : [];
-  if (tips.length) lines.push("", "Sebelum membayar:", ...tips.slice(0, 4).map((t) => `- ${t}`));
-  lines.push("", "Laporan lengkap beserta sumbernya:", link, "", "Ventra tidak pernah membeli atau menghubungi penjual atas nama Anda.");
+  if (tips.length) lines.push("", tx("Sebelum membayar:", "Before you pay:"), ...tips.slice(0, 4).map((t) => `- ${t}`));
+  lines.push(
+    "",
+    tx("Laporan lengkap beserta sumbernya:", "Full report with its sources:"),
+    link,
+    "",
+    tx("Ventra tidak pernah membeli atau menghubungi penjual atas nama Anda.", "Ventra never buys from or contacts sellers on your behalf."),
+  );
   return lines.join("\n");
 }

@@ -37,7 +37,7 @@ export function ErrBox({ e }: { e: ApiFailure | null | undefined }) {
   return (
     <div className="err" role="alert">
       {localizeError(e.message) || t("Terjadi kesalahan.", "Something went wrong.")}
-      {e.code === "PROVIDER_NOT_CONFIGURED" && <div className="sub">Server belum dikonfigurasi: {((e.details?.missing as string[]) ?? []).join("; ")}</div>}
+      {e.code === "PROVIDER_NOT_CONFIGURED" && <div className="sub">{t("Server belum dikonfigurasi: ", "The server is not configured: ")}{((e.details?.missing as string[]) ?? []).join("; ")}</div>}
       {e.code === "QUOTA_EXCEEDED" && (
         <>
           {" "}
@@ -86,6 +86,7 @@ export function Header({ eyebrow, title, sub }: { eyebrow?: string | null; title
 }
 
 export function Tile({ to, icon, label, title, desc, green }: { to: string; icon: IconName; label: string; title: string; desc: string; green?: boolean }) {
+  const t = useT();
   return (
     <Link className={cx("glass tile press", green && "green")} to={to}>
       <span className="ic">
@@ -97,7 +98,7 @@ export function Tile({ to, icon, label, title, desc, green }: { to: string; icon
       <h2>{title}</h2>
       <p className="sub">{desc}</p>
       <span className="go">
-        Mulai
+        {t("Mulai", "Start")}
         <Icon name="arrow" size={18} />
       </span>
     </Link>
@@ -107,10 +108,11 @@ export function Tile({ to, icon, label, title, desc, green }: { to: string; icon
 /** Page container with the old app's short entrance animation. */
 export const Page = ({ children, bare }: { children: ReactNode; bare?: boolean }) => <div className={cx("page enter", !bare && "stack")}>{children}</div>;
 
-export function Loading({ text = "Memuat…" }: { text?: string }) {
+export function Loading({ text }: { text?: string }) {
+  const t = useT();
   return (
     <div className="page stack">
-      <p className="sub">{text}</p>
+      <p className="sub">{text ?? t("Memuat…", "Loading…")}</p>
     </div>
   );
 }

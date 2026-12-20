@@ -1,3 +1,4 @@
+import { curLang, type Lang } from "../lib/i18n.js";
 import { and, asc, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, ne, or, sql } from "drizzle-orm";
 import type { Pool } from "mysql2/promise";
 import { newId } from "../lib/crypto.js";
@@ -53,6 +54,7 @@ export class Repo {
       createdAt: now(),
       createdIp: o.ip ?? null,
       lastIp: o.ip ?? null,
+      lang: curLang(),
     });
     return id;
   }
@@ -97,6 +99,10 @@ export class Repo {
 
   async touchLogin(id: string, ip: string | null) {
     await this.db.update(users).set({ lastLoginAt: now(), lastIp: ip }).where(eq(users.id, id));
+  }
+
+  async setLang(id: string, lang: Lang) {
+    await this.db.update(users).set({ lang }).where(eq(users.id, id));
   }
 
   async setName(id: string, name: string) {

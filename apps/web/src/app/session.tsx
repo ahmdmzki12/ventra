@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api, onUnauthenticated } from "../api/client";
 import type { User } from "../api/types";
+import { useLang, type Lang } from "../lib/i18n";
 
 /**
  * Session rules:
@@ -168,6 +169,34 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.body.classList.toggle("guest", !!user?.is_guest);
   }, [user]);
+
+  // Language follows the account: on sign-in a language saved on the account wins over this device's; an account without
+  // one gets this device's. Changing the language while signed in saves it on the account (emails and reports use it).
+  const { lang, setLang } = useLang();
+  const langFor = useRef<string | null>(null);
+  const saveLang = useCallback(
+    (l: Lang) => {
+      api<{ user: User }>("/account/lang", { method: "PUT", json: { lang: l } }).then(
+        (r) => userRef.current?.id === r.user.id && setUser(r.user),
+        () => {}, // not saved: the device keeps its choice
+      );
+    },
+    [setUser],
+  );
+  useEffect(() => {
+    if (!user || user.is_guest) {
+      langFor.current = null;
+      return;
+    }
+    if (langFor.current === user.id) return;
+    langFor.current = user.id;
+    if (user.lang && user.lang !== lang) setLang(user.lang);
+    else if (!user.lang) saveLang(lang);
+  }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const u = userRef.current;
+    if (u && !u.is_guest && langFor.current === u.id && u.lang !== lang) saveLang(lang);
+  }, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const value = useMemo(
     () => ({ user, booted, expired, dismissExpired, setUser, refresh, logout }),

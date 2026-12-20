@@ -24,6 +24,8 @@ function detect(): Lang {
 }
 
 let current: Lang = detect();
+// set right away (format.ts reads it for dates) and again on every change, before the re-render
+document.documentElement.lang = current;
 
 /** The language right now, for code outside React components (toasts, dialogs, fixed tables). */
 export const lang = () => current;
@@ -37,9 +39,12 @@ export function LangProvider({ children }: { children: ReactNode }) {
   const [l, setL] = useState<Lang>(current);
   useEffect(() => {
     document.documentElement.lang = l;
+    // the server reads this for requests without the header (sign-in redirects, email links)
+    document.cookie = `ventra_lang=${l}; path=/; max-age=31536000; samesite=lax` + (location.protocol === "https:" ? "; secure" : "");
   }, [l]);
   const setLang = (n: Lang) => {
     current = n;
+    document.documentElement.lang = n;
     LS.set(KEY, n);
     setL(n);
   };
@@ -52,6 +57,11 @@ export const useLang = () => useContext(LangCtx);
 export function useT() {
   const { lang: l } = useContext(LangCtx);
   return <T,>(id: T, en: T): T => (l === "en" ? en : id);
+}
+
+/** A lookup table in both languages: reads come from the current language's table (same keys in both). */
+export function bi<T extends Record<string, unknown>>(id: T, en: { [K in keyof T]: T[K] }): T {
+  return new Proxy(id, { get: (target, k) => (current === "en" ? (en as Record<string | symbol, unknown>) : (target as Record<string | symbol, unknown>))[k] }) as T;
 }
 
 /** Number formatting for the current language (Rupiah amounts keep the Indonesian style either way). */

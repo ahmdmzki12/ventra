@@ -1,3 +1,4 @@
+import { tx } from "../lib/i18n.js";
 import { isIP } from "node:net";
 
 /**
@@ -93,14 +94,14 @@ export function classifyLink(url: string | null | undefined): LinkInfo {
   try {
     p = new URL(raw);
   } catch {
-    return { ...out, message: /^https?:/i.test(raw) || !raw ? "Format tautan tidak dikenali." : "Tautan harus diawali http:// atau https://." };
+    return { ...out, message: /^https?:/i.test(raw) || !raw ? tx("Format tautan tidak dikenali.", "Link format not recognized.") : tx("Tautan harus diawali http:// atau https://.", "The link must start with http:// or https://.") };
   }
-  if (p.protocol !== "http:" && p.protocol !== "https:") return { ...out, message: "Tautan harus diawali http:// atau https://." };
+  if (p.protocol !== "http:" && p.protocol !== "https:") return { ...out, message: tx("Tautan harus diawali http:// atau https://.", "The link must start with http:// or https://.") };
   let host = p.hostname.toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
-  if (!host) return { ...out, message: "Tautan tidak memiliki alamat situs." };
-  if (isIP(host)) return { ...out, message: "Tautan berupa alamat IP tidak didukung; gunakan tautan halaman toko atau produk." };
+  if (!host) return { ...out, message: tx("Tautan tidak memiliki alamat situs.", "The link has no site address.") };
+  if (isIP(host)) return { ...out, message: tx("Tautan berupa alamat IP tidak didukung; gunakan tautan halaman toko atau produk.", "IP-address links are not supported; use a store or product page link.") };
   if (host === "localhost" || !host.includes(".") || /\.(local|internal|localhost)$/.test(host)) {
-    return { ...out, message: "Tautan ini bukan halaman publik." };
+    return { ...out, message: tx("Tautan ini bukan halaman publik.", "This link is not a public page.") };
   }
   if (host.startsWith("www.")) host = host.slice(4);
   const normalized = stripTracking(p);

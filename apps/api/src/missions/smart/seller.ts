@@ -2,6 +2,7 @@ import { classify, Decimal, indicator, INSUFFICIENT, medianDec, priceVsMarket, r
 import { untrusted, type Ctx, type Evidence } from "../../pipeline/ctx.js";
 import { ProviderError } from "../../pipeline/errors.js";
 import { hasBanned } from "../../pipeline/validator.js";
+import { tx } from "../../lib/i18n.js";
 import { classifyLink } from "../link-source.js";
 import type { Candidate } from "./alternatives.js";
 import { CATALOG, IND_LABEL, domain, reasonId, sortIds } from "./common.js";
@@ -55,8 +56,8 @@ export const uncheckedInvestigation = (): Investigation => ({
   payment_protection_documented: null,
   indicators: [],
   evidence_ids: [],
-  limitations: ["Penjual ini belum diperiksa."],
-  reasons: ["belum diperiksa"],
+  limitations: [tx("Penjual ini belum diperiksa.", "This seller has not been checked.")],
+  reasons: [tx("belum diperiksa", "not checked")],
   rule_trace: [],
   identity_resolved: false,
   independent_sources: 0,
@@ -78,7 +79,7 @@ export async function investigate(ctx: Ctx, name: string | null, o: InvestigateO
   const inds: Indicator[] = [...(o.extra ?? [])];
   const expl: Record<string, string> = { ...(o.extraExpl ?? {}) };
   // no name to search: still classify the signals read from the listing itself (they can only lower the status)
-  if (!name) out.limitations.push("Nama penjual tidak tersedia, penyelidikan dari sumber publik tidak dapat dilakukan.");
+  if (!name) out.limitations.push(tx("Nama penjual tidak tersedia, penyelidikan dari sumber publik tidak dapat dilakukan.", "The seller's name is not available, so public sources cannot be checked."));
   let evs: Evidence[] = [];
   if (name) {
     await ctx.checkCancelled();
@@ -86,8 +87,8 @@ export async function investigate(ctx: Ctx, name: string | null, o: InvestigateO
     const qs = [`"${name}"${plat} penipu`, `"${name}"${plat} review ulasan`, `"${name}" toko${plat}`].slice(0, o.nQueries);
     const r = await ctx.searchMany(qs.map((q) => [q, { country: "indonesia" }] as [string, J]));
     evs = r.flat;
-    if (r.budget) out.limitations.push("Batas pencarian misi tercapai; penyelidikan penjual tidak lengkap.");
-    if (r.errors.length) out.limitations.push("Layanan pencarian sedang gangguan; penyelidikan penjual tidak lengkap.");
+    if (r.budget) out.limitations.push(tx("Batas pencarian misi tercapai; penyelidikan penjual tidak lengkap.", "The mission's search limit was reached; the seller check is incomplete."));
+    if (r.errors.length) out.limitations.push(tx("Layanan pencarian sedang gangguan; penyelidikan penjual tidak lengkap.", "The search service had a problem; the seller check is incomplete."));
   }
   const uniq = new Map(evs.map((e) => [e.evidence_id, e]));
   let raw: J = {};
@@ -99,12 +100,12 @@ export async function investigate(ctx: Ctx, name: string | null, o: InvestigateO
           'Return {"seller_identity":{"resolved":boolean,"same_entity_evidence_ids":[id]},"indicators":[{"code":string,"evidence_ids":[id],"explanation":string}],' +
           '"payment_protection_documented":boolean|null,"payment_protection_evidence_ids":[id]}. ' +
           `Allowed indicator codes: ${Object.keys(CATALOG).join(", ")}. ${TRUST_STANDARD} ` +
-          "Explanations: one short neutral sentence in Indonesian that says what the source shows, without calling anyone a scammer.",
+          "Explanations: one short neutral sentence in " + tx("Indonesian", "simple English") + " that says what the source shows, without calling anyone a scammer.",
         untrusted(`Seller name: ${name}\nEvidence items:\n${ctx.evidenceBrief([...uniq.values()])}`),
       );
     } catch (e) {
       if (!(e instanceof ProviderError)) throw e;
-      out.limitations.push("Layanan AI sedang gangguan saat menilai bukti penjual; penilaian memakai data yang tersedia saja.");
+      out.limitations.push(tx("Layanan AI sedang gangguan saat menilai bukti penjual; penilaian memakai data yang tersedia saja.", "The AI service had a problem assessing the seller evidence; the assessment uses only the data available."));
     }
   }
   const ident: J = raw.seller_identity && typeof raw.seller_identity === "object" ? raw.seller_identity : {};
@@ -139,7 +140,7 @@ export async function investigate(ctx: Ctx, name: string | null, o: InvestigateO
     independent_sources: indep,
     payment_protection_documented: pp,
     evidence_ids: ids,
-    limitations: [...out.limitations, ...(resolved ? [] : ["Identitas penjual belum dapat dipastikan dari sumber publik."])],
+    limitations: [...out.limitations, ...(resolved ? [] : [tx("Identitas penjual belum dapat dipastikan dari sumber publik.", "The seller's identity could not be confirmed from public sources.")])],
     indicators: inds.map((i) => ({
       code: i.code,
       polarity: i.polarity,

@@ -3,6 +3,7 @@ import type { Ctx } from "../../pipeline/ctx.js";
 import type { PipelineResult } from "../../pipeline/runner.js";
 import { runAgent } from "./agent.js";
 import { stepAlternatives, type Candidate, type Rejected } from "./alternatives.js";
+import { tx } from "../../lib/i18n.js";
 import { domain, rp as rpOf, skipSeller, sortIds } from "./common.js";
 import { phaseListing, type Listing, type Rep } from "./listing.js";
 import { buildComparison, buildReport, makeSummary, type Cost, type Meta } from "./report.js";
@@ -76,8 +77,12 @@ export async function finishSmartPurchase(
     }
     if (above) {
       repExpl.price_far_above_market =
-        `Harga ${rpOf(L.price)} jauh di atas harga produk sejenis di toko lain (harga tengah ${rpOf(above)}). ` +
-        "Bisa jadi harga pancingan atau salah ketik; tanyakan harga final sebelum membayar.";
+        tx(
+          `Harga ${rpOf(L.price)} jauh di atas harga produk sejenis di toko lain (harga tengah ${rpOf(above)}). ` +
+            "Bisa jadi harga pancingan atau salah ketik; tanyakan harga final sebelum membayar.",
+          `The price ${rpOf(L.price)} is far above similar products at other stores (median ${rpOf(above)}). ` +
+            "It may be a bait price or a typo; ask for the final price before paying.",
+        );
     }
     if (["bank_transfer", "ewallet", "other"].includes(L.payment_requested)) {
       extra.push(indicator("off_platform_payment_requested", "negative", "medium", [...L.evidence_ids], 1));

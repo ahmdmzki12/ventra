@@ -23,6 +23,7 @@ export function userView(u: User) {
     name: u.name,
     email_verified: u.emailVerified,
     is_admin: u.role === "admin",
+    lang: u.lang === "en" || u.lang === "id" ? u.lang : null,
   };
 }
 export type UserView = ReturnType<typeof userView>;

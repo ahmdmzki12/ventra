@@ -844,3 +844,6 @@ body.scrolled .topnav{max-width:800px}
 /* language switch in the top bar */
 .lang-btn{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;letter-spacing:.04em}
 .lang-btn svg{opacity:.85}
+.iconbtn.lang-mini{width:auto;min-width:38px;padding:0 9px;border-radius:999px;display:inline-flex;gap:4px;font-size:12px}
+.iconbtn.lang-mini svg{width:15px;height:15px}
+body.scrolled .mtop .iconbtn.lang-mini{width:auto;min-width:32px}
