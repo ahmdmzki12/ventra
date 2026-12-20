@@ -483,6 +483,21 @@ describe("store assessment", () => {
     expect(m.question.message).toContain("Facebook");
   });
 
+  it("uses an exact public search result for a social link before asking for manual details", async () => {
+    const url = "https://www.facebook.com/marketplace/item/123";
+    const search = new FakeSearch([
+      [url, [[url, "Apple iPhone 13 128GB - Toko Murah123", "Apple iPhone 13 128GB baru Rp 6.000.000; Toko Murah123"]]],
+      ...SP_SEARCH,
+    ]);
+    const { t, h } = await smartApp(spLlm(), search, { fetcher: new FakeFetcher() });
+    const { mid, m } = await runMission(t, h, "smart_purchase", { url });
+    expect(m.status, json(m)).toBe("completed");
+    const s = (await report(t, h, mid)).simple;
+    expect(s.product.name).toContain("iPhone 13");
+    expect(s.product.price).toBe("6000000");
+    expect(s.product.source).toContain("hasil pencarian");
+  });
+
   it("a search outage still produces an honest report", async () => {
     const llm = spLlm();
     llm.handlers.listing = listingWithStore("TokoZ", { payment_requested: "unknown" });
@@ -492,6 +507,8 @@ describe("store assessment", () => {
     const r = await report(t, h, mid);
     expect(json(r)).toContain("Layanan pencarian sedang gangguan");
     expect(r.risk.status).toBe("insufficient_information");
+    expect(r.simple.meaning).toContain("identitas toko belum bisa dicocokkan");
+    expect(r.simple.meaning).toContain("0 sumber independen");
     expect(r.offers).toHaveLength(1);
   });
 });

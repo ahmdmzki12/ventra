@@ -7,7 +7,7 @@ import { useStore } from "../lib/store";
 import { toastStore } from "../lib/toast";
 import { useT } from "../lib/i18n";
 import { localizeError } from "../lib/errors-en";
-import { Icon, type IconName } from "./Icon";
+import { Icon, Mark, type IconName } from "./Icon";
 
 export const Chip = ({ children, cls }: { children: ReactNode; cls?: string }) => <span className={cx("chip", cls)}>{children}</span>;
 
@@ -114,6 +114,19 @@ export function Loading({ text }: { text?: string }) {
     <div className="page stack">
       <p className="sub">{text ?? t("Memuat…", "Loading…")}</p>
     </div>
+  );
+}
+
+export function SplashScreen() {
+  const t = useT();
+  return (
+    <main className="splash" role="status" aria-label={t("Memuat Ventra", "Loading Ventra")}>
+      <div className="splash-content">
+        <Mark className="splash-mark" />
+        <span className="splash-word">Ventra</span>
+        <span className="splash-progress" aria-hidden="true" />
+      </div>
+    </main>
   );
 }
 

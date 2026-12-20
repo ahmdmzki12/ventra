@@ -2,7 +2,7 @@ import { useT } from "../lib/i18n";
 import { useEffect } from "react";
 import { createBrowserRouter, Link, Navigate, Outlet, useLocation, useNavigate, useParams, useRouteError } from "react-router";
 import { Icon } from "../components/Icon";
-import { Loading, Toaster } from "../components/ui";
+import { SplashScreen, Toaster } from "../components/ui";
 import { installEffects } from "../lib/effects";
 import { ForgotPage, ResetPage, VerifyPage, VerifyPendingPage } from "../pages/AccountFlows";
 import { adminRoutes } from "../pages/admin/routes";
@@ -34,7 +34,7 @@ function Root() {
   return (
     <>
       <BodyExtras />
-      {booted ? <Outlet /> : <Loading />}
+      {booted ? <Outlet /> : <SplashScreen />}
       {booted && <SessionExpired />}
       <Toaster />
     </>

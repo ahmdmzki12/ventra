@@ -7,8 +7,9 @@ import { useSession } from "../app/session";
 import { PasswordInput, PwMeter, type PasswordHandle } from "../components/forms";
 import { Icon } from "../components/Icon";
 import { Chip, ErrBox, GuestSignup, Header, Loading, Page, Tile, useTitle } from "../components/ui";
-import { MissionList, useBusinessForm, useSmartForm, useStartMission } from "../features/missions";
-import { cx, displayName } from "../lib/format";
+import { MissionList, missionTitle, useBusinessForm, useSmartForm, useStartMission } from "../features/missions";
+import { filterMissionHistory, HISTORY_PAGE_SIZE, pageMissionHistory } from "../features/history";
+import { cx, displayName, when } from "../lib/format";
 import { disclaimer, PLAN_NAME, STATUS } from "../lib/labels";
 import { mailLink } from "../lib/site";
 import { setTheme, THEME_LABEL, useTheme, type Theme } from "../lib/theme";
@@ -192,15 +193,33 @@ export function HistoryPage() {
   const [ms, setMs] = useState<Mission[] | null>(null);
   const [err, setErr] = useState<ApiFailure | null>(null);
   const [f, setF] = useState("");
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
   useEffect(() => {
     api<{ missions: Mission[] }>("/missions").then((r) => setMs(r.missions), (e) => setErr(asFailure(e)));
   }, []);
+  useEffect(() => setPage(1), [f, query]);
   if (err) return <Page><ErrBox e={err} /></Page>;
   if (!ms) return <Loading />;
+  const filtered = filterMissionHistory(ms, query, f, (m) => {
+    const [statusLabel] = STATUS[m.status] ?? [m.status, ""];
+    return [missionTitle(m), m.id, m.type === "smart_purchase" ? t("Beli dengan cerdas", "Smart Purchase") : "Business Starter", statusLabel].join(" ");
+  });
+  const current = pageMissionHistory(filtered, page);
+  const first = filtered.length ? (current.page - 1) * HISTORY_PAGE_SIZE + 1 : 0;
+  const last = Math.min(current.page * HISTORY_PAGE_SIZE, filtered.length);
   return (
     <Page>
       <Header title={t("Riwayat misi", "Mission history")} sub={t("Semua misi Anda, lengkap dengan statusnya.", "All your missions, with their status.")} />
-      <div className="field">
+      <div className="row history-controls">
+        <input
+          className="asearch history-search"
+          type="text"
+          aria-label={t("Cari riwayat misi", "Search mission history")}
+          placeholder={t("Cari nama produk, jenis misi, atau status…", "Search product, mission type, or status…")}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
         <select className="sel" id="f" aria-label={t("Filter status", "Filter by status")} value={f} onChange={(e) => setF(e.target.value)}>
           <option value="">{t("Semua status", "All statuses")}</option>
           {Object.entries(STATUS).map(([k, v]) => (
@@ -211,7 +230,69 @@ export function HistoryPage() {
         </select>
       </div>
       <div className="glass card sm">
-        <MissionList list={ms.filter((m) => !f || m.status === f)} filtered={!!f && ms.length > 0} />
+        {filtered.length ? (
+          <>
+            <div className="overflow">
+              <table className="t stackable history-table">
+                <caption className="sr">{t("Riwayat misi Ventra", "Ventra mission history")}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">{t("Misi", "Mission")}</th>
+                    <th scope="col">{t("Jenis", "Type")}</th>
+                    <th scope="col">{t("Tanggal", "Date")}</th>
+                    <th scope="col">{t("Status", "Status")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {current.missions.map((m) => {
+                    const [label, cls] = STATUS[m.status] ?? [m.status, ""];
+                    return (
+                      <tr key={m.id}>
+                        <td data-label={t("Misi", "Mission")}>
+                          <Link to={"/missions/" + m.id}>{missionTitle(m)}</Link>
+                          <span className="sub">{m.id}</span>
+                        </td>
+                        <td data-label={t("Jenis", "Type")}>{m.type === "smart_purchase" ? t("Beli dengan cerdas", "Smart Purchase") : "Business Starter"}</td>
+                        <td data-label={t("Tanggal", "Date")}>{when(m.created_at)}</td>
+                        <td data-label={t("Status", "Status")}><Chip cls={cls}>{label}</Chip></td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <div className="history-pager">
+              <p className="sub" aria-live="polite">
+                {t(`Menampilkan ${first}–${last} dari ${filtered.length} misi`, `Showing ${first}–${last} of ${filtered.length} missions`)}
+              </p>
+              <div className="history-pager-actions" aria-label={t("Navigasi halaman", "Page navigation")}>
+                <button
+                  type="button"
+                  className="iconbtn history-prev"
+                  aria-label={t("Halaman sebelumnya", "Previous page")}
+                  disabled={current.page <= 1}
+                  onClick={() => setPage(current.page - 1)}
+                >
+                  <Icon name="chevron" size={18} />
+                </button>
+                <span className="history-page-label">
+                  {t(`Halaman ${current.page} dari ${current.pages}`, `Page ${current.page} of ${current.pages}`)}
+                </span>
+                <button
+                  type="button"
+                  className="iconbtn"
+                  aria-label={t("Halaman berikutnya", "Next page")}
+                  disabled={current.page >= current.pages}
+                  onClick={() => setPage(current.page + 1)}
+                >
+                  <Icon name="chevron" size={18} />
+                </button>
+              </div>
+            </div>
+          </>
+        ) : (
+          <MissionList list={[]} filtered={!!query || !!f} />
+        )}
       </div>
     </Page>
   );

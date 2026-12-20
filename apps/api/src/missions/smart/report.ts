@@ -174,6 +174,27 @@ const HEADLINE_EN: Record<RiskStatus, [string, string]> = {
       "but you should be more careful and use a protected way to pay.",
   ],
 };
+
+function insufficientMeaning(inv: Investigation): string {
+  const causes: string[] = [];
+  if (!inv.identity_resolved) {
+    causes.push(tx("identitas toko belum bisa dicocokkan dengan bukti publik", "the store identity could not be matched to public evidence"));
+  }
+  if (inv.independent_sources < 2) {
+    causes.push(
+      tx(
+        `baru ada ${inv.independent_sources} sumber independen yang bisa dikaitkan dengan toko ini`,
+        `only ${inv.independent_sources} independent source${inv.independent_sources === 1 ? "" : "s"} could be linked to this store`,
+      ),
+    );
+  }
+  const because = causes.join(tx(" dan ", " and "));
+  return tx(
+    `Penilaian ini belum cukup karena ${because}. Untuk menilai penjual, identitasnya perlu jelas dan didukung minimal 2 sumber independen. Ini bukan bukti bahwa penjualnya buruk.`,
+    `There is not enough information to assess this seller because ${because}. An assessment needs a clear identity supported by at least 2 independent sources. This does not mean the seller is bad.`,
+  );
+}
+
 const FACT_ROWS: [string, string, string | null][] = [
   ["Nama toko", "Store name", null],
   ["Rating toko", "Store rating", "s.rating"],
@@ -305,7 +326,8 @@ export function safetyTips(L: Listing, status: RiskStatus): string[] {
 /** Plain-language summary for non-experts, built from structured data in code. */
 export function buildSimple(L: Listing, origInv: Investigation, rejected: Rejected, ev0: string[]): J {
   const status = origInv.status;
-  const [head, meaning] = tx(HEADLINE_ID, HEADLINE_EN)[status];
+  const [head, baseMeaning] = tx(HEADLINE_ID, HEADLINE_EN)[status];
+  const meaning = status === INSUFFICIENT ? insufficientMeaning(origInv) : baseMeaning;
   const notFound = tx("Tidak ditemukan", "Not found");
   const facts = FACT_ROWS.map(([labelId, labelEn, key]) => {
     const label = tx(labelId, labelEn);

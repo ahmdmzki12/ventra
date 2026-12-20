@@ -311,6 +311,36 @@ export async function listingFromSearch(ctx: Ctx, url: string, hints: UrlHints, 
   return { text, ids: keep.slice(0, 6).map(([e]) => e.evidence_id), same };
 }
 
+function publicLinkKey(raw: string): string | null {
+  const normalized = classifyLink(raw).normalized_url;
+  try {
+    const u = new URL(normalized ?? raw);
+    const host = u.hostname.toLowerCase().replace(/^www\./, "");
+    const path = u.pathname.replace(/\/+$/, "");
+    const query = new URLSearchParams([...u.searchParams].sort(([a], [b]) => a.localeCompare(b))).toString();
+    return `${host}${path}${query ? `?${query}` : ""}`;
+  } catch {
+    return null;
+  }
+}
+
+/** Search exact public links when a social or short link has no product title to search by. */
+export async function listingFromExactLinkSearch(ctx: Ctx, url: string): Promise<{ text: string; ids: string[]; same: string | null } | null> {
+  const key = publicLinkKey(url);
+  if (!key) return null;
+  const { flat } = await ctx.searchMany([[`"${classifyLink(url).normalized_url ?? url}"`, { country: "indonesia" }]], 5);
+  const matches = flat.filter((e) => publicLinkKey(e.source_url ?? "") === key);
+  if (!matches.length) return null;
+  return {
+    text: matches
+      .slice(0, 5)
+      .map((e) => `[Hasil pencarian yang cocok dengan tautan] ${ctx.fulltext.get(e.evidence_id) ?? `${e.title}. ${e.excerpt}`}`)
+      .join("\n"),
+    ids: matches.slice(0, 5).map((e) => e.evidence_id),
+    same: matches[0]!.evidence_id,
+  };
+}
+
 const STAT = '{"text_as_seen":string|null}';
 const LISTING_PROMPT =
   "Task: read a shopping listing (screenshot images and/or page text). Return JSON: " +
@@ -403,11 +433,15 @@ export async function stepListing(ctx: Ctx): Promise<Listing> {
       bodyTexts.push(stPrefix && page.text.startsWith(stPrefix) ? page.text.slice(stPrefix.length) : page.text);
     } catch (e) {
       if (!(e instanceof FetchError)) throw e;
-      const canSearch = src.kind === "marketplace" && !images.length && !manual;
-      const found = canSearch ? await listingFromSearch(ctx, url, hints, src) : null;
+      const canSearch = src.kind !== "unsupported" && !images.length && !manual;
+      const found = canSearch
+        ? src.kind === "marketplace" && hints.product
+          ? await listingFromSearch(ctx, url, hints, src)
+          : await listingFromExactLinkSearch(ctx, url)
+        : null;
       if (found) {
         fromSearch = true;
-        texts.push(`Judul listing dari tautan: ${hints.product}\n${found.text}`);
+        texts.push([hints.product ? `Judul listing dari tautan: ${hints.product}` : "", found.text].filter(Boolean).join("\n"));
         evIds.push(...found.ids);
         urlEv = found.same;
         listingUrls = found.ids
@@ -467,8 +501,10 @@ export async function stepListing(ctx: Ctx): Promise<Listing> {
           );
         } else if (src.kind === "social") {
           msg = tx(
-            `Tautan ${src.platform} biasanya butuh login sehingga tidak bisa dibaca otomatis. Unggah screenshot iklan/percakapan, atau isi data produk secara manual.`,
-            `${src.platform} links usually need a login, so they cannot be read automatically. Upload a screenshot of the ad/chat, or fill in the product details manually.`,
+            `Tautan ${src.platform} tidak menampilkan detail produk yang bisa dibaca dan hasil pencarian publik yang cocok tidak ditemukan. ` +
+              "Agar tidak menebak nama produk atau harga, unggah screenshot iklan/percakapan atau isi data produk secara manual.",
+            `This ${src.platform} link does not expose readable product details, and no matching public search result was found. ` +
+              "To avoid guessing the product name or price, upload a screenshot of the ad/chat or enter the product details manually.",
           );
         } else {
           msg = tx(
