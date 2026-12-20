@@ -929,7 +929,7 @@ async function authRoutes(app, { services: s }) {
 }
 
 // src/modules/health/routes.ts
-var VERSION = "0.2.1" + (true ? "+202612200350" : "");
+var VERSION = "0.2.1" + (true ? "+202612200452" : "");
 async function healthRoutes(app, opts) {
   app.get("/api/v1/site", async (_req, reply) => {
     reply.header("Cache-Control", "public, max-age=300");

@@ -1,13 +1,10 @@
 /** Public contact details shown on the site (footer, landing page, pricing, privacy). */
 export const CONTACT = {
-  email: "mrafifariq@gmail.com",
-  phone: "0858-9404-5387",
-  wa: "6285894045387",
+  email: "offcialventra@gmail.com",
 };
 
-/** WhatsApp chat link with a prefilled message. */
-export const waLink = (text = "Halo Ventra, saya ingin bertanya.") => `https://wa.me/${CONTACT.wa}?text=${encodeURIComponent(text)}`;
-export const mailLink = (subject = "Pertanyaan tentang Ventra") => `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}`;
+export const mailLink = (subject = "Pertanyaan tentang Ventra", body = "") =>
+  `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}` + (body ? `&body=${encodeURIComponent(body)}` : "");
 
 /** Link pasted in the landing page hero, picked up by the Smart Purchase form after sign-in. */
 export const PENDING_LINK = "ventra_pending_link";

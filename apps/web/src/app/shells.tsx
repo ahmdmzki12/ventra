@@ -10,7 +10,7 @@ import { cx, LS } from "../lib/format";
 import { cycleTheme, THEME_LABEL, useTheme } from "../lib/theme";
 import { useSession } from "./session";
 import { ConfirmHost, confirmDialog } from "../lib/confirm";
-import { CONTACT, mailLink, waLink } from "../lib/site";
+import { CONTACT, mailLink } from "../lib/site";
 
 function ThemeLabel() {
   const t = useTheme();
@@ -76,9 +76,7 @@ export function SiteFooter({ compact }: { compact?: boolean }) {
           <div className="sf-col">
             <b>Kontak</b>
             <a href={mailLink()}>{CONTACT.email}</a>
-            <a href={waLink()} target="_blank" rel="noopener noreferrer">
-              WhatsApp {CONTACT.phone}
-            </a>
+            <Link to="/#kontak">Hubungi kami</Link>
           </div>
         </nav>
       )}

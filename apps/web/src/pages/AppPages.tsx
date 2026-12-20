@@ -10,7 +10,7 @@ import { Chip, ErrBox, GuestSignup, Header, Loading, Page, Tile, useTitle } from
 import { MissionList, useBusinessForm, useSmartForm, useStartMission } from "../features/missions";
 import { cx, displayName } from "../lib/format";
 import { DISCLAIMER, PLAN_NAME, STATUS } from "../lib/labels";
-import { waLink } from "../lib/site";
+import { mailLink } from "../lib/site";
 import { setTheme, THEME_LABEL, useTheme, type Theme } from "../lib/theme";
 import { toast } from "../lib/toast";
 
@@ -234,13 +234,14 @@ export function PricingPage() {
       <>
         <a
           className={"btn block press " + cls}
-          href={waLink("Halo Ventra, saya ingin mengaktifkan paket " + (plan === "pro" ? "Pro" : "Tim") + (user?.email ? " untuk akun " + user.email : "") + ".")}
-          target="_blank"
-          rel="noopener noreferrer"
+          href={mailLink(
+            "Aktivasi paket " + (plan === "pro" ? "Pro" : "Tim"),
+            "Halo Ventra, saya ingin mengaktifkan paket " + (plan === "pro" ? "Pro" : "Tim") + (user?.email ? " untuk akun " + user.email : "") + ".",
+          )}
         >
           {label}
         </a>
-        <small className="sub center-t">Pembayaran online segera hadir. Untuk sekarang, paket diaktifkan manual lewat WhatsApp.</small>
+        <small className="sub center-t">Pembayaran online segera hadir. Untuk sekarang, kirim email dan paket diaktifkan manual.</small>
       </>
     );
   return (
@@ -271,7 +272,7 @@ export function PricingPage() {
             Rp50.000<span className="per"> /bulan</span>
           </div>
           <p className="sub">Untuk pelaku usaha dan pembeli aktif.</p>
-          {cta("pro", "Aktifkan Pro via WhatsApp")}
+          {cta("pro", "Aktifkan Pro via email")}
           <Feats
             list={[
               "50 misi per bulan (10× Free)",
@@ -292,7 +293,7 @@ export function PricingPage() {
             Rp100.000<span className="per"> /bulan</span>
           </div>
           <p className="sub">Untuk UMKM, komunitas & tim kecil — hingga 5 anggota.</p>
-          {cta("team", "Aktifkan Tim via WhatsApp", "ghost")}
+          {cta("team", "Aktifkan Tim via email", "ghost")}
           <Feats
             list={[
               "200 misi per bulan untuk tim (4× Pro)",

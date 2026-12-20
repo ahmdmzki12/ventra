@@ -352,7 +352,7 @@ export const PrivacyPage = () => (
           "Menghapus akun beserta seluruh datanya (Pengaturan → Hapus akun).",
         ],
       ],
-      ["Kontak", `Pertanyaan tentang privasi atau permintaan penghapusan data dapat dikirim ke ${CONTACT.email} atau WhatsApp ${CONTACT.phone}.`],
+      ["Kontak", `Pertanyaan tentang privasi atau permintaan penghapusan data dapat dikirim ke ${CONTACT.email}.`],
     ]}
   />
 );
