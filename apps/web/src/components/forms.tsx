@@ -1,3 +1,4 @@
+import { tr } from "../lib/i18n";
 import { forwardRef, useImperativeHandle, useRef, useState, type ComponentProps, type InputHTMLAttributes } from "react";
 import { cx } from "../lib/format";
 import { Icon } from "./Icon";
@@ -16,7 +17,7 @@ export const PasswordInput = forwardRef<PasswordHandle, InputHTMLAttributes<HTML
   const input = useRef<HTMLInputElement>(null);
   const last = useRef(0);
   useImperativeHandle(ref, () => ({ hide: () => setShown(false), focus: () => input.current?.focus() }), []);
-  const label = shown ? "Sembunyikan kata sandi" : "Tampilkan kata sandi";
+  const label = shown ? tr("Sembunyikan kata sandi", "Hide password") : tr("Tampilkan kata sandi", "Show password");
   return (
     <>
       <input {...props} ref={input} type={shown ? "text" : "password"} />
@@ -57,23 +58,23 @@ export const PasswordInput = forwardRef<PasswordHandle, InputHTMLAttributes<HTML
 });
 
 /** Password strength: guidance only; the server requires just 8+ characters. */
-const PW_RULES: [string, (v: string) => boolean][] = [
-  ["Minimal 8 karakter", (v) => v.length >= 8],
-  ["Minimal satu huruf besar (A–Z)", (v) => /[A-Z]/.test(v)],
-  ["Minimal satu simbol (!@#$%)", (v) => /[^A-Za-z0-9\s]/.test(v)],
+const PW_RULES: [string, string, (v: string) => boolean][] = [
+  ["Minimal 8 karakter", "At least 8 characters", (v) => v.length >= 8],
+  ["Minimal satu huruf besar (A–Z)", "At least one capital letter (A–Z)", (v) => /[A-Z]/.test(v)],
+  ["Minimal satu simbol (!@#$%)", "At least one symbol (!@#$%)", (v) => /[^A-Za-z0-9\s]/.test(v)],
 ];
 
 export function PwMeter({ value, hidden }: { value: string; hidden?: boolean }) {
-  const ok = PW_RULES.map(([, f]) => f(value));
+  const ok = PW_RULES.map(([, , f]) => f(value));
   const n = ok.filter(Boolean).length;
-  const [lv, cls] = n >= 3 ? ["Kuat", "ok"] : n === 2 ? ["Sedang", "warn"] : ["Lemah", "bad"];
+  const [lv, cls] = n >= 3 ? [tr("Kuat", "Strong"), "ok"] : n === 2 ? [tr("Sedang", "Fair"), "warn"] : [tr("Lemah", "Weak"), "bad"];
   return (
     <div className={cx("pwm", value ? cls : "empty")} aria-live="polite" hidden={hidden}>
       <div className="pwm-head">
         <span className="pwm-ic">
           <Icon name={value && n >= 3 ? "check" : "alert"} size={16} />
         </span>
-        <span>{value ? "Kekuatan: " + lv : "Syarat kata sandi yang disarankan"}</span>
+        <span>{value ? tr("Kekuatan: ", "Strength: ") + lv : tr("Syarat kata sandi yang disarankan", "Recommended password rules")}</span>
       </div>
       <div className="pwm-bars">
         {[0, 1, 2].map((i) => (
@@ -81,12 +82,12 @@ export function PwMeter({ value, hidden }: { value: string; hidden?: boolean }) 
         ))}
       </div>
       <ul>
-        {PW_RULES.map(([t], i) => (
-          <li key={t} className={cx(ok[i] && "met")}>
+        {PW_RULES.map(([idText, enText], i) => (
+          <li key={idText} className={cx(ok[i] && "met")}>
             <span className="ck">
               <Icon name={ok[i] ? "check" : "x"} size={14} />
             </span>
-            <span>{t}</span>
+            <span>{tr(idText, enText)}</span>
           </li>
         ))}
       </ul>

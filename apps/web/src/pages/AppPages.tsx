@@ -13,6 +13,7 @@ import { DISCLAIMER, PLAN_NAME, STATUS } from "../lib/labels";
 import { mailLink } from "../lib/site";
 import { setTheme, THEME_LABEL, useTheme, type Theme } from "../lib/theme";
 import { toast } from "../lib/toast";
+import { useT } from "../lib/i18n";
 
 const planChip = (plan: string) => PLAN_NAME[plan] ?? plan.toUpperCase();
 
@@ -193,6 +194,7 @@ export function HistoryPage() {
 }
 
 function Feats({ list }: { list: string[] }) {
+  const tt = useT();
   return (
     <ul className="feat">
       {list.map((t) => {
@@ -205,7 +207,7 @@ function Feats({ list }: { list: string[] }) {
             {soon ? (
               <>
                 {t.slice(0, -1)}
-                <span className="soon-tag">segera</span>
+                <span className="soon-tag">{tt("segera", "soon")}</span>
               </>
             ) : (
               t
@@ -218,13 +220,14 @@ function Feats({ list }: { list: string[] }) {
 }
 
 export function PricingPage() {
-  useTitle("Harga");
+  const t = useT();
+  useTitle(t("Harga", "Pricing"));
   const { user } = useSession();
   const cur = user && !user.is_guest ? user.plan : null;
   const cta = (plan: string, label: string, cls = "") =>
     cur === plan ? (
       <button className={"btn block " + cls} disabled>
-        Paket Anda saat ini
+        {t("Paket Anda saat ini", "Your current plan")}
       </button>
     ) : plan === "free" ? (
       <Link className={"btn block press " + cls} to={user ? "/dashboard" : "/register"}>
@@ -235,81 +238,116 @@ export function PricingPage() {
         <a
           className={"btn block press " + cls}
           href={mailLink(
-            "Aktivasi paket " + (plan === "pro" ? "Pro" : "Tim"),
-            "Halo Ventra, saya ingin mengaktifkan paket " + (plan === "pro" ? "Pro" : "Tim") + (user?.email ? " untuk akun " + user.email : "") + ".",
+            t("Aktivasi paket ", "Plan activation: ") + (plan === "pro" ? "Pro" : t("Tim", "Team")),
+            t(
+              "Halo Ventra, saya ingin mengaktifkan paket " + (plan === "pro" ? "Pro" : "Tim") + (user?.email ? " untuk akun " + user.email : "") + ".",
+              "Hello Ventra, I would like to activate the " + (plan === "pro" ? "Pro" : "Team") + " plan" + (user?.email ? " for the account " + user.email : "") + ".",
+            ),
           )}
         >
           {label}
         </a>
-        <small className="sub center-t">Pembayaran online segera hadir. Untuk sekarang, kirim email dan paket diaktifkan manual.</small>
+        <small className="sub center-t">
+          {t("Pembayaran online segera hadir. Untuk sekarang, kirim email dan paket diaktifkan manual.", "Online payment is coming soon. For now, send an email and the plan is activated manually.")}
+        </small>
       </>
     );
   return (
     <Page>
       <div className="stack sm center-h">
         <div>
-          <span className="eyebrow">Harga</span>
+          <span className="eyebrow">{t("Harga", "Pricing")}</span>
         </div>
-        <h1>Pilih paket Anda</h1>
-        <p className="sub">Mulai gratis, upgrade kapan saja. Harga dalam Rupiah per bulan, sudah termasuk pajak.</p>
+        <h1>{t("Pilih paket Anda", "Choose your plan")}</h1>
+        <p className="sub">{t("Mulai gratis, upgrade kapan saja. Harga dalam Rupiah per bulan, sudah termasuk pajak.", "Start free, upgrade any time. Prices in Indonesian Rupiah per month, tax included.")}</p>
       </div>
       <div className="plans">
         <div className="glass plan">
           <h3>Free</h3>
           <div className="price">
-            Rp0<span className="per"> /bulan</span>
+            Rp0<span className="per"> {t("/bulan", "/month")}</span>
           </div>
-          <p className="sub">Untuk mencoba Ventra.</p>
-          {cta("free", "Mulai gratis", "ghost")}
-          <Feats list={["5 misi per bulan", "Business Starter & Smart Purchase", "Laporan lengkap dengan sumber", "Hitungan modal, margin & titik impas", "Ekspor PDF ber-watermark"]} />
+          <p className="sub">{t("Untuk mencoba Ventra.", "For trying Ventra.")}</p>
+          {cta("free", t("Mulai gratis", "Start free"), "ghost")}
+          <Feats
+            list={t(
+              ["5 misi per bulan", "Business Starter & Smart Purchase", "Laporan lengkap dengan sumber", "Hitungan modal, margin & titik impas", "Ekspor PDF ber-watermark"],
+              ["5 missions a month", "Business Starter & Smart Purchase", "Full reports with sources", "Capital, margin & break-even figures", "Watermarked PDF export"],
+            )}
+          />
         </div>
         <div className="glass plan pop">
           <div className="row sb">
             <h3>Pro</h3>
-            <Chip cls="info">Paling populer</Chip>
+            <Chip cls="info">{t("Paling populer", "Most popular")}</Chip>
           </div>
           <div className="price">
-            Rp50.000<span className="per"> /bulan</span>
+            Rp50.000<span className="per"> {t("/bulan", "/month")}</span>
           </div>
-          <p className="sub">Untuk pelaku usaha dan pembeli aktif.</p>
-          {cta("pro", "Aktifkan Pro via email")}
+          <p className="sub">{t("Untuk pelaku usaha dan pembeli aktif.", "For business owners and active buyers.")}</p>
+          {cta("pro", t("Aktifkan Pro via email", "Activate Pro by email"))}
           <Feats
-            list={[
-              "50 misi per bulan (10× Free)",
-              "Semua fitur Free",
-              "Riset lebih dalam & lebih banyak sumber*",
-              "Prioritas antrean saat layanan AI sibuk*",
-              "Riwayat laporan tanpa batas",
-              "Dukungan lewat email",
-            ]}
+            list={t(
+              [
+                "50 misi per bulan (10× Free)",
+                "Semua fitur Free",
+                "Riset lebih dalam & lebih banyak sumber*",
+                "Prioritas antrean saat layanan AI sibuk*",
+                "Riwayat laporan tanpa batas",
+                "Dukungan lewat email",
+              ],
+              [
+                "50 missions a month (10× Free)",
+                "Everything in Free",
+                "Deeper research & more sources*",
+                "Queue priority when the AI service is busy*",
+                "Unlimited report history",
+                "Email support",
+              ],
+            )}
           />
         </div>
         <div className="glass plan team">
           <div className="row sb">
-            <h3>Tim</h3>
-            <Chip cls="ok">Hemat</Chip>
+            <h3>{t("Tim", "Team")}</h3>
+            <Chip cls="ok">{t("Hemat", "Best value")}</Chip>
           </div>
           <div className="price">
-            Rp100.000<span className="per"> /bulan</span>
+            Rp100.000<span className="per"> {t("/bulan", "/month")}</span>
           </div>
-          <p className="sub">Untuk UMKM, komunitas & tim kecil — hingga 5 anggota.</p>
-          {cta("team", "Aktifkan Tim via email", "ghost")}
+          <p className="sub">{t("Untuk UMKM, komunitas & tim kecil — hingga 5 anggota.", "For small businesses, communities & small teams — up to 5 members.")}</p>
+          {cta("team", t("Aktifkan Tim via email", "Activate Team by email"), "ghost")}
           <Feats
-            list={[
-              "200 misi per bulan untuk tim (4× Pro)",
-              "Hingga 5 anggota, cukup Rp20.000/orang",
-              "Semua fitur Pro",
-              "Ruang kerja & laporan bersama*",
-              "Peran anggota: pemilik, editor, pembaca*",
-              "Laporan PDF dengan logo tim*",
-              "Ekspor data CSV",
-              "Dukungan prioritas (balasan < 24 jam)",
-            ]}
+            list={t(
+              [
+                "200 misi per bulan untuk tim (4× Pro)",
+                "Hingga 5 anggota, cukup Rp20.000/orang",
+                "Semua fitur Pro",
+                "Ruang kerja & laporan bersama*",
+                "Peran anggota: pemilik, editor, pembaca*",
+                "Laporan PDF dengan logo tim*",
+                "Ekspor data CSV",
+                "Dukungan prioritas (balasan < 24 jam)",
+              ],
+              [
+                "200 missions a month for the team (4× Pro)",
+                "Up to 5 members, just Rp20.000/person",
+                "Everything in Pro",
+                "Shared workspace & reports*",
+                "Member roles: owner, editor, viewer*",
+                "PDF reports with your team logo*",
+                "CSV data export",
+                "Priority support (reply < 24 hours)",
+              ],
+            )}
           />
         </div>
       </div>
       <p className="disclaimer">
-        Fitur bertanda "segera" sedang dikembangkan dan akan otomatis aktif untuk paket terkait. Batas misi dihitung oleh server. Pembayaran online belum diaktifkan.
+        {t(
+          'Fitur bertanda "segera" sedang dikembangkan dan akan otomatis aktif untuk paket terkait. Batas misi dihitung oleh server. Pembayaran online belum diaktifkan.',
+          'Features marked "soon" are in development and will switch on automatically for the plans that include them. Mission limits are counted by the server. Online payment is not enabled yet.',
+        )}
       </p>
     </Page>
   );

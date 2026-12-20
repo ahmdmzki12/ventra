@@ -5,13 +5,16 @@ import { useSession } from "../app/session";
 import { cx } from "../lib/format";
 import { useStore } from "../lib/store";
 import { toastStore } from "../lib/toast";
+import { useT } from "../lib/i18n";
+import { localizeError } from "../lib/errors-en";
 import { Icon, type IconName } from "./Icon";
 
 export const Chip = ({ children, cls }: { children: ReactNode; cls?: string }) => <span className={cx("chip", cls)}>{children}</span>;
 
 /** A guest who wants more: sign the guest out and open the free sign-up form. */
-export function GuestSignup({ text = "Daftar gratis" }: { text?: string }) {
+export function GuestSignup({ text }: { text?: string }) {
   const { logout } = useSession();
+  const t = useT();
   const nav = useNavigate();
   return (
     <button
@@ -22,22 +25,23 @@ export function GuestSignup({ text = "Daftar gratis" }: { text?: string }) {
         nav("/register");
       }}
     >
-      {text}
+      {text ?? t("Daftar gratis", "Sign up free")}
     </button>
   );
 }
 
 export function ErrBox({ e }: { e: ApiFailure | null | undefined }) {
   const { user } = useSession();
+  const t = useT();
   if (!e) return null;
   return (
     <div className="err" role="alert">
-      {e.message || "Terjadi kesalahan."}
+      {localizeError(e.message) || t("Terjadi kesalahan.", "Something went wrong.")}
       {e.code === "PROVIDER_NOT_CONFIGURED" && <div className="sub">Server belum dikonfigurasi: {((e.details?.missing as string[]) ?? []).join("; ")}</div>}
       {e.code === "QUOTA_EXCEEDED" && (
         <>
           {" "}
-          <Link to="/pricing">Lihat paket</Link>
+          <Link to="/pricing">{t("Lihat paket", "See plans")}</Link>
         </>
       )}
       {e.code === "GUEST_LIMIT" && user?.is_guest && (

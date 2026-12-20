@@ -11,6 +11,7 @@ import { cycleTheme, THEME_LABEL, useTheme } from "../lib/theme";
 import { useSession } from "./session";
 import { ConfirmHost, confirmDialog } from "../lib/confirm";
 import { CONTACT, mailLink } from "../lib/site";
+import { useLang, useT } from "../lib/i18n";
 
 function ThemeLabel() {
   const t = useTheme();
@@ -20,14 +21,18 @@ function ThemeLabel() {
 function useLogout() {
   const { logout, user } = useSession();
   const nav = useNavigate();
+  const t = useT();
   return async () => {
     const ok = await confirmDialog({
-      title: "Keluar dari Ventra?",
+      title: t("Keluar dari Ventra?", "Sign out of Ventra?"),
       message: user?.is_guest
-        ? "Anda masuk sebagai tamu. Setelah keluar, misi dan laporan tamu ini tidak bisa dibuka lagi."
-        : "Anda perlu masuk kembali untuk melihat misi dan laporan Anda.",
-      confirm: "Ya, keluar",
-      cancel: "Batal",
+        ? t(
+            "Anda masuk sebagai tamu. Setelah keluar, misi dan laporan tamu ini tidak bisa dibuka lagi.",
+            "You are signed in as a guest. After signing out, this guest's missions and reports can no longer be opened.",
+          )
+        : t("Anda perlu masuk kembali untuk melihat misi dan laporan Anda.", "You will need to sign in again to see your missions and reports."),
+      confirm: t("Ya, keluar", "Yes, sign out"),
+      cancel: t("Batal", "Cancel"),
       icon: "logout",
       danger: !!user?.is_guest,
     });
@@ -37,46 +42,65 @@ function useLogout() {
   };
 }
 
+/** ID / EN switch; the first visit follows the browser language. */
+export function LangButton({ className = "tl tap lang-btn" }: { className?: string }) {
+  const { lang, setLang } = useLang();
+  const next = lang === "id" ? "en" : "id";
+  return (
+    <button
+      type="button"
+      className={className}
+      onClick={() => setLang(next)}
+      aria-label={lang === "id" ? "Ganti bahasa ke English" : "Switch language to Bahasa Indonesia"}
+      title={lang === "id" ? "Bahasa: Indonesia" : "Language: English"}
+    >
+      <Icon name="globe" size={17} />
+      <span>{lang.toUpperCase()}</span>
+    </button>
+  );
+}
+
 export function SiteFooter({ compact }: { compact?: boolean }) {
+  const t = useT();
   return (
     <footer className={cx("sitefoot", compact && "compact")}>
       {!compact && (
         <div className="sf-brand">
           <Brand to="/" />
-          <p className="sub">Riset bisnis dan cek penjual online dengan sumber yang bisa ditelusuri.</p>
+          <p className="sub">{t("Riset bisnis dan cek penjual online dengan sumber yang bisa ditelusuri.", "Business research and online seller checks, with sources you can trace.")}</p>
         </div>
       )}
       {compact ? (
-        <nav className="sf-links" aria-label="Tautan situs">
-          <Link to="/contoh">Contoh laporan</Link>
-          <Link to="/pricing">Harga</Link>
-          <Link to="/privasi">Kebijakan privasi</Link>
-          <Link to="/syarat">Syarat penggunaan</Link>
+        <nav className="sf-links" aria-label={t("Tautan situs", "Site links")}>
+          <Link to="/contoh">{t("Contoh laporan", "Sample report")}</Link>
+          <Link to="/pricing">{t("Harga", "Pricing")}</Link>
+          <Link to="/privasi">{t("Kebijakan privasi", "Privacy policy")}</Link>
+          <Link to="/syarat">{t("Syarat penggunaan", "Terms of use")}</Link>
         </nav>
       ) : (
-        <nav className="sf-cols" aria-label="Tautan situs">
+        <nav className="sf-cols" aria-label={t("Tautan situs", "Site links")}>
           <div className="sf-col">
-            <b>Produk</b>
-            <Link to="/new/smart">Beli dengan cerdas</Link>
+            <b>{t("Produk", "Product")}</b>
+            <Link to="/new/smart">{t("Beli dengan cerdas", "Smart Purchase")}</Link>
             <Link to="/new/business">Business Starter</Link>
-            <Link to="/contoh">Contoh laporan</Link>
-            <Link to="/pricing">Harga</Link>
+            <Link to="/contoh">{t("Contoh laporan", "Sample report")}</Link>
+            <Link to="/pricing">{t("Harga", "Pricing")}</Link>
           </div>
           <div className="sf-col">
-            <b>Akun</b>
-            <Link to="/login">Masuk</Link>
-            <Link to="/register">Daftar gratis</Link>
-            <Link to="/forgot">Lupa kata sandi</Link>
+            <b>{t("Akun", "Account")}</b>
+            <Link to="/login">{t("Masuk", "Sign in")}</Link>
+            <Link to="/register">{t("Daftar gratis", "Sign up free")}</Link>
+            <Link to="/forgot">{t("Lupa kata sandi", "Forgot password")}</Link>
           </div>
           <div className="sf-col">
             <b>Legal</b>
-            <Link to="/privasi">Kebijakan privasi</Link>
-            <Link to="/syarat">Syarat penggunaan</Link>
+            <Link to="/privasi">{t("Kebijakan privasi", "Privacy policy")}</Link>
+            <Link to="/syarat">{t("Syarat penggunaan", "Terms of use")}</Link>
           </div>
           <div className="sf-col">
-            <b>Kontak</b>
+            <b>{t("Kontak", "Contact")}</b>
             <a href={mailLink()}>{CONTACT.email}</a>
-            <Link to="/#kontak">Hubungi kami</Link>
+            <Link to="/#kontak">{t("Hubungi kami", "Contact us")}</Link>
           </div>
         </nav>
       )}
@@ -86,10 +110,10 @@ export function SiteFooter({ compact }: { compact?: boolean }) {
 }
 
 /** Landing page sections reachable from the top bar. */
-const SECTIONS: [string, string][] = [
-  ["fitur", "Fitur"],
-  ["cara-kerja", "Cara kerja"],
-  ["faq", "FAQ"],
+const SECTIONS: [string, string, string][] = [
+  ["fitur", "Fitur", "Features"],
+  ["cara-kerja", "Cara kerja", "How it works"],
+  ["faq", "FAQ", "FAQ"],
 ];
 
 const navCls = (extra?: string) => ({ isActive }: { isActive: boolean }) => cx("tap", extra, isActive && "on");
@@ -98,29 +122,37 @@ export function GuestShell() {
   const theme = useTheme();
   const { pathname } = useLocation();
   const onAuth = ["/login", "/register"].includes(pathname) || pathname.startsWith("/oauth-error");
+  const t = useT();
   return (
     <div className="guestshell">
-      <nav className="topnav glass" aria-label="Navigasi utama">
+      <nav className="topnav glass" aria-label={t("Navigasi utama", "Main navigation")}>
         <Brand to="/" />
         <div className="tlinks">
-          {SECTIONS.map(([id, text]) => (
+          {SECTIONS.map(([id, idText, enText]) => (
             <Link key={id} className="tl tap sec-link" to={"/#" + id}>
-              {text}
+              {t(idText, enText)}
             </Link>
           ))}
           <NavLink className={navCls("tl sec-link")} to="/pricing">
-            Harga
+            {t("Harga", "Pricing")}
           </NavLink>
-          <button className="tl theme tap" onClick={cycleTheme} data-theme-btn="1" aria-label={"Ganti tema (sekarang: " + THEME_LABEL[theme] + ")"} title={"Tema: " + THEME_LABEL[theme]}>
+          <LangButton />
+          <button
+            className="tl theme tap"
+            onClick={cycleTheme}
+            data-theme-btn="1"
+            aria-label={t("Ganti tema (sekarang: ", "Change theme (now: ") + THEME_LABEL[theme] + ")"}
+            title={t("Tema: ", "Theme: ") + THEME_LABEL[theme]}
+          >
             <Icon name="moon" size={18} />
           </button>
           {!onAuth && (
             <>
               <Link className="tl tap hide-xs" to="/login">
-                Masuk
+                {t("Masuk", "Sign in")}
               </Link>
               <Link className="btn sm press" to="/register">
-                Daftar gratis
+                {t("Daftar gratis", "Sign up free")}
               </Link>
             </>
           )}
@@ -313,12 +345,17 @@ export function BodyExtras() {
           }
         }}
       >
-        Lewati ke konten utama
+        <SkipText />
       </button>
       {createPortal(<PrintExtras />, document.body)}
       {createPortal(<ConfirmHost />, document.body)}
     </>
   );
+}
+
+function SkipText() {
+  const t = useT();
+  return <>{t("Lewati ke konten utama", "Skip to main content")}</>;
 }
 
 function PrintExtras() {

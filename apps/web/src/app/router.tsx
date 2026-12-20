@@ -1,3 +1,4 @@
+import { useT } from "../lib/i18n";
 import { useEffect } from "react";
 import { createBrowserRouter, Navigate, Outlet, useLocation, useNavigate, useParams } from "react-router";
 import { Icon } from "../components/Icon";
@@ -46,6 +47,7 @@ function SessionExpired() {
   const nav = useNavigate();
   const { pathname } = useLocation();
   const onAuth = pathname === "/login" || pathname === "/register";
+  const t = useT();
   if (!expired || user || onAuth) return null;
   return (
     <div className="cfm-back no-print" onMouseDown={(e) => e.target === e.currentTarget && dismissExpired()}>
@@ -53,11 +55,16 @@ function SessionExpired() {
         <span className="cfm-ic">
           <Icon name="clock" size={22} />
         </span>
-        <h2 id="sx-t">Sesi Anda Telah Berakhir</h2>
-        <p id="sx-m">Demi keamanan akun, Anda telah dikeluarkan otomatis. Silakan masuk kembali untuk melanjutkan.</p>
+        <h2 id="sx-t">{t("Sesi Anda Telah Berakhir", "Your Session Has Ended")}</h2>
+        <p id="sx-m">
+          {t(
+            "Demi keamanan akun, Anda telah dikeluarkan otomatis. Silakan masuk kembali untuk melanjutkan.",
+            "To keep your account secure, you were signed out automatically. Please sign in again to continue.",
+          )}
+        </p>
         <div className="cfm-row">
           <button type="button" className="btn ghost press" onClick={dismissExpired}>
-            Tutup
+            {t("Tutup", "Close")}
           </button>
           <button
             type="button"
@@ -68,7 +75,7 @@ function SessionExpired() {
               nav("/login");
             }}
           >
-            Masuk Kembali
+            {t("Masuk Kembali", "Sign In Again")}
           </button>
         </div>
       </div>

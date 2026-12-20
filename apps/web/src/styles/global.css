@@ -840,3 +840,7 @@ body.scrolled .topnav{max-width:800px}
   .lp *,.lp *::before,.lp *::after{animation:none!important;transition:none!important}}
 @media print{.reveal{opacity:1!important;transform:none!important}.lp *,.lp *::before{animation:none!important}}
 .center-t{text-align:center;font-size:13px;line-height:1.45}
+
+/* language switch in the top bar */
+.lang-btn{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;letter-spacing:.04em}
+.lang-btn svg{opacity:.85}

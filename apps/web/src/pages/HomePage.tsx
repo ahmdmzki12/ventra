@@ -4,8 +4,15 @@ import { useSession } from "../app/session";
 import { Icon, type IconName } from "../components/Icon";
 import { useTitle } from "../components/ui";
 import { LS } from "../lib/format";
+import { useLang, useT } from "../lib/i18n";
 import { DISCLAIMER } from "../lib/labels";
 import { CONTACT, mailLink, PENDING_LINK } from "../lib/site";
+
+/** Indonesian and English side by side: [id, en]. */
+type P = [string, string];
+
+const DISCLAIMER_EN =
+  "VENTRA reports what public evidence shows at the time of the check. VENTRA cannot guarantee that a particular seller or transaction is safe. Use a protected payment method.";
 
 /* ------------------------------------------------------------------ small parts */
 
@@ -30,6 +37,7 @@ const Ck = ({ children }: { children: ReactNode }) => (
 function HeroCheck() {
   const { user } = useSession();
   const nav = useNavigate();
+  const t = useT();
   const [link, setLink] = useState("");
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -41,11 +49,19 @@ function HeroCheck() {
     <form className="glass lp-try" onSubmit={submit}>
       <Icon name="external" size={18} />
       <label className="sr" htmlFor="lp-link">
-        Tautan iklan
+        {t("Tautan iklan", "Ad link")}
       </label>
-      <input id="lp-link" type="text" inputMode="url" autoComplete="off" placeholder="Tempel tautan iklan di sini…" value={link} onChange={(e) => setLink(e.target.value)} />
+      <input
+        id="lp-link"
+        type="text"
+        inputMode="url"
+        autoComplete="off"
+        placeholder={t("Tempel tautan iklan di sini…", "Paste an ad link here…")}
+        value={link}
+        onChange={(e) => setLink(e.target.value)}
+      />
       <button className="btn press" type="submit">
-        Cek gratis
+        {t("Cek gratis", "Check free")}
         <Icon name="arrow" size={18} />
       </button>
     </form>
@@ -85,8 +101,11 @@ function CountUp({ to, delay = 0, ms = 1100, fmt = (n: number) => n.toLocaleStri
   return <span ref={ref}>{fmt(n)}</span>;
 }
 
+const rupiah = (n: number) => "Rp" + n.toLocaleString("id-ID");
+
 /** A static picture of a finished report, so a visitor sees what they get before signing up. */
 function ReportPreview() {
+  const t = useT();
   return (
     <div className="lp-preview reveal" aria-hidden="true">
       <div className="glass lp-shot">
@@ -94,20 +113,20 @@ function ReportPreview() {
           <i />
           <i />
           <i />
-          <span>Laporan · Beli dengan cerdas</span>
+          <span>{t("Laporan · Beli dengan cerdas", "Report · Smart Purchase")}</span>
         </div>
         <div className="lp-shot-body">
-          <span className="chip warn">Perlu berhati-hati</span>
-          <div className="lp-prod">iPhone 16 Plus 128GB Garansi Resmi</div>
+          <span className="chip warn">{t("Perlu berhati-hati", "Use caution")}</span>
+          <div className="lp-prod">{t("iPhone 16 Plus 128GB Garansi Resmi", "iPhone 16 Plus 128GB Official Warranty")}</div>
           <div className="lp-meta">Toko Gawai Kita · Tokopedia · rating 4.9</div>
           <div className="lp-price">
             <div>
-              <small>Harga iklan</small>
+              <small>{t("Harga iklan", "Listed price")}</small>
               <b>Rp18.132.000</b>
             </div>
             <div>
-              <small>Harga pasar</small>
-              <b>Rp17,2–19,7 jt</b>
+              <small>{t("Harga pasar", "Market price")}</small>
+              <b>{t("Rp17,2–19,7 jt", "Rp17.2–19.7M")}</b>
             </div>
           </div>
           <div className="lp-range">
@@ -115,18 +134,18 @@ function ReportPreview() {
             <span className="lp-range-dot" />
           </div>
           <ul className="lp-checks">
-            <li className="ok">Pembayaran lewat sistem resmi platform</li>
-            <li className="ok">Toko terdaftar dengan banyak penilaian</li>
-            <li className="warn">Rating produk hanya dari 2 ulasan</li>
+            <li className="ok">{t("Pembayaran lewat sistem resmi platform", "Payment through the platform's official system")}</li>
+            <li className="ok">{t("Toko terdaftar dengan banyak penilaian", "Registered store with many reviews")}</li>
+            <li className="warn">{t("Rating produk hanya dari 2 ulasan", "Product rating from only 2 reviews")}</li>
           </ul>
           <div className="lp-offer best">
             <div>
-              <span>Gerai Resmi Contoh</span>
+              <span>{t("Gerai Resmi Contoh", "Sample Official Store")}</span>
               <b>
-                <CountUp to={16249000} delay={1350} ms={900} fmt={(n) => "Rp" + n.toLocaleString("id-ID")} />
+                <CountUp to={16249000} delay={1350} ms={900} fmt={rupiah} />
               </b>
             </div>
-            <em>Hemat Rp1,89 jt</em>
+            <em>{t("Hemat Rp1,89 jt", "Save Rp1.89M")}</em>
           </div>
         </div>
       </div>
@@ -136,9 +155,9 @@ function ReportPreview() {
         </span>
         <div>
           <b>
-            <CountUp to={41} delay={1600} /> sumber diperiksa
+            <CountUp to={41} delay={1600} /> {t("sumber diperiksa", "sources checked")}
           </b>
-          <small>semua bisa diklik</small>
+          <small>{t("semua bisa diklik", "all clickable")}</small>
         </div>
       </div>
       <div className="glass lp-float f2">
@@ -146,8 +165,8 @@ function ReportPreview() {
           <Icon name="check" size={16} />
         </span>
         <div>
-          <b>Menunggu persetujuan</b>
-          <small>AI tidak bertindak sendiri</small>
+          <b>{t("Menunggu persetujuan", "Awaiting approval")}</b>
+          <small>{t("AI tidak bertindak sendiri", "The AI never acts on its own")}</small>
         </div>
       </div>
     </div>
@@ -157,19 +176,20 @@ function ReportPreview() {
 /* Feature cards: each carries a tiny picture of that part of the product. */
 
 function MiniRead() {
-  const rows: [string, string][] = [
-    ["Produk", "iPhone 16 Plus 128GB"],
-    ["Harga", "Rp18.132.000"],
-    ["Toko", "Toko Gawai Kita"],
-    ["Rating", "4.9 · 9 rb penilaian"],
+  const t = useT();
+  const rows: [P, string][] = [
+    [["Produk", "Product"], "iPhone 16 Plus 128GB"],
+    [["Harga", "Price"], "Rp18.132.000"],
+    [["Toko", "Store"], "Toko Gawai Kita"],
+    [["Rating", "Rating"], t("4.9 · 9 rb penilaian", "4.9 · 9K reviews")],
   ];
   return (
     <div className="lp-mini" aria-hidden="true">
       {rows.map(([k, v], i) => (
-        <div className="lp-mini-row" key={k} style={{ ["--i" as string]: i }}>
-          <small>{k}</small>
+        <div className="lp-mini-row" key={k[0]} style={{ ["--i" as string]: i }}>
+          <small>{t(...k)}</small>
           <b>{v}</b>
-          <span className="lp-tag">terbaca</span>
+          <span className="lp-tag">{t("terbaca", "read")}</span>
         </div>
       ))}
     </div>
@@ -177,18 +197,19 @@ function MiniRead() {
 }
 
 function MiniCompare() {
-  const rows: [string, string, number, boolean][] = [
-    ["Gerai Resmi Contoh", "Rp16,25 jt", 72, true],
-    ["Toko Gawai Kita", "Rp18,13 jt", 86, false],
-    ["Pusat Ponsel", "Rp18,72 jt", 92, false],
+  const t = useT();
+  const rows: [P, P, number, boolean][] = [
+    [["Gerai Resmi Contoh", "Sample Official Store"], ["Rp16,25 jt", "Rp16.25M"], 72, true],
+    [["Toko Gawai Kita", "Toko Gawai Kita"], ["Rp18,13 jt", "Rp18.13M"], 86, false],
+    [["Pusat Ponsel", "Pusat Ponsel"], ["Rp18,72 jt", "Rp18.72M"], 92, false],
   ];
   return (
     <div className="lp-mini" aria-hidden="true">
       {rows.map(([n, p, w, best], i) => (
-        <div className={"lp-mini-bar" + (best ? " best" : "")} key={n} style={{ ["--i" as string]: i }}>
+        <div className={"lp-mini-bar" + (best ? " best" : "")} key={n[0]} style={{ ["--i" as string]: i }}>
           <div>
-            <small>{n}</small>
-            <b>{p}</b>
+            <small>{t(...n)}</small>
+            <b>{t(...p)}</b>
           </div>
           <span className="lp-track">
             <span style={{ width: w + "%" }} />
@@ -200,77 +221,95 @@ function MiniCompare() {
 }
 
 function MiniSeller() {
+  const t = useT();
   return (
     <div className="lp-mini" aria-hidden="true">
       <div className="lp-mini-head">
         <b>Toko Gawai Kita</b>
-        <span className="chip warn">Perlu dicek</span>
+        <span className="chip warn">{t("Perlu dicek", "Check needed")}</span>
       </div>
       <ul className="lp-checks">
-        <li className="ok">Terdaftar di Tokopedia</li>
-        <li className="ok">Pembayaran lewat platform</li>
-        <li className="warn">Jejak publik masih sedikit</li>
+        <li className="ok">{t("Terdaftar di Tokopedia", "Registered on Tokopedia")}</li>
+        <li className="ok">{t("Pembayaran lewat platform", "Payment through the platform")}</li>
+        <li className="warn">{t("Jejak publik masih sedikit", "Little public footprint so far")}</li>
       </ul>
     </div>
   );
 }
 
-const FEATURES: [string, string, string, () => ReactNode][] = [
-  ["violet", "Baca iklan otomatis", "Dari tautan atau screenshot: produk, harga, toko, dan rating diambil langsung.", MiniRead],
-  ["mint", "Bandingkan harga", "Produk yang sama di toko lain dibandingkan, lengkap dengan selisih harganya.", MiniCompare],
-  ["amber", "Periksa jejak penjual", "Sumber publik ditelusuri untuk melihat apakah penjual konsisten dan dapat dipercaya.", MiniSeller],
+const FEATURES: [string, P, P, () => ReactNode][] = [
+  [
+    "violet",
+    ["Baca iklan otomatis", "Reads the ad for you"],
+    ["Dari tautan atau screenshot: produk, harga, toko, dan rating diambil langsung.", "From a link or a screenshot: product, price, store, and rating are picked up directly."],
+    MiniRead,
+  ],
+  [
+    "mint",
+    ["Bandingkan harga", "Compares prices"],
+    ["Produk yang sama di toko lain dibandingkan, lengkap dengan selisih harganya.", "The same product at other stores is compared, with the price difference spelled out."],
+    MiniCompare,
+  ],
+  [
+    "amber",
+    ["Periksa jejak penjual", "Checks the seller's track record"],
+    ["Sumber publik ditelusuri untuk melihat apakah penjual konsisten dan dapat dipercaya.", "Public sources are traced to see whether the seller is consistent and trustworthy."],
+    MiniSeller,
+  ],
 ];
 
-const EXTRAS: [IconName, string, string][] = [
-  ["list", "Laporan bersumber", "Setiap temuan disertai tautan sumbernya."],
-  ["check", "Anda yang menyetujui", "Tidak ada tindakan tanpa persetujuan Anda."],
-  ["download", "Ekspor PDF", "Simpan dan bagikan laporan kapan saja."],
+const EXTRAS: [IconName, P, P][] = [
+  ["list", ["Laporan bersumber", "Sourced reports"], ["Setiap temuan disertai tautan sumbernya.", "Every finding comes with a link to its source."]],
+  ["check", ["Anda yang menyetujui", "You approve"], ["Tidak ada tindakan tanpa persetujuan Anda.", "Nothing happens without your approval."]],
+  ["download", ["Ekspor PDF", "PDF export"], ["Simpan dan bagikan laporan kapan saja.", "Save and share reports any time."]],
 ];
 
-const DEMO: [string, string][] = [
-  ["Membaca iklan", "Produk, harga, toko, dan rating terbaca"],
-  ["Mencari toko lain", "12 hasil diperiksa, 3 penawaran sama ditemukan"],
-  ["Memeriksa penjual", "Jejak publik dan ulasan dibandingkan"],
-  ["Menyusun laporan", "Status risiko, harga pasar, dan saran"],
+const DEMO: [P, P][] = [
+  [["Membaca iklan", "Reading the ad"], ["Produk, harga, toko, dan rating terbaca", "Product, price, store, and rating read"]],
+  [["Mencari toko lain", "Searching other stores"], ["12 hasil diperiksa, 3 penawaran sama ditemukan", "12 results checked, 3 matching offers found"]],
+  [["Memeriksa penjual", "Checking the seller"], ["Jejak publik dan ulasan dibandingkan", "Public footprint and reviews compared"]],
+  [["Menyusun laporan", "Writing the report"], ["Status risiko, harga pasar, dan saran", "Risk status, market price, and advice"]],
 ];
 
 /** A looping picture of the agent at work: each step turns from "working" to done, then the report is ready. */
 function AgentDemo() {
+  const t = useT();
   const [step, setStep] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setStep(DEMO.length);
-    let t: ReturnType<typeof setInterval> | undefined;
+    let tm: ReturnType<typeof setInterval> | undefined;
     const io = new IntersectionObserver(([e]) => {
-      clearInterval(t);
-      if (e?.isIntersecting) t = setInterval(() => setStep((n) => (n >= DEMO.length + 2 ? 0 : n + 1)), 1300);
+      clearInterval(tm);
+      if (e?.isIntersecting) tm = setInterval(() => setStep((n) => (n >= DEMO.length + 2 ? 0 : n + 1)), 1300);
     });
     if (ref.current) io.observe(ref.current);
     return () => {
-      clearInterval(t);
+      clearInterval(tm);
       io.disconnect();
     };
   }, []);
+  const done = step >= DEMO.length;
   return (
-    <div className="lp-card lp-demo" ref={ref} aria-label="Contoh langkah agen AI">
+    <div className="lp-card lp-demo" ref={ref} aria-label={t("Contoh langkah agen AI", "Example of the AI agent's steps")}>
       <div className="lp-demo-head">
         <span className="lp-pulse" />
-        Agen AI VENTRA {step >= DEMO.length ? "selesai" : "sedang bekerja…"}
+        {done ? t("Agen AI VENTRA selesai", "VENTRA's AI agent is done") : t("Agen AI VENTRA sedang bekerja…", "VENTRA's AI agent is working…")}
       </div>
       <ol className="lp-demo-steps">
-        {DEMO.map(([t, d], i) => (
-          <li key={t} className={i < step ? "done" : i === step ? "now" : ""}>
+        {DEMO.map(([title, d], i) => (
+          <li key={title[0]} className={i < step ? "done" : i === step ? "now" : ""}>
             <span className="lp-dot">{i < step ? <Icon name="check" size={13} /> : i + 1}</span>
             <div>
-              <b>{t}</b>
-              <small>{d}</small>
+              <b>{t(...title)}</b>
+              <small>{t(...d)}</small>
             </div>
           </li>
         ))}
       </ol>
-      <div className={"lp-demo-done" + (step >= DEMO.length ? " on" : "")}>
-        <span className="chip warn">Perlu berhati-hati</span>
-        <span>Laporan siap · ada penawaran lebih murah</span>
+      <div className={"lp-demo-done" + (done ? " on" : "")}>
+        <span className="chip warn">{t("Perlu berhati-hati", "Use caution")}</span>
+        <span>{t("Laporan siap · ada penawaran lebih murah", "Report ready · a cheaper offer exists")}</span>
       </div>
     </div>
   );
@@ -278,67 +317,101 @@ function AgentDemo() {
 
 /** Business Starter numbers at a glance (illustration). */
 function BizCard() {
+  const t = useT();
   const bars = [18, 34, 52, 71, 88, 100];
   return (
     <div className="lp-card lp-biz-card" aria-hidden="true">
-      <small className="lp-side-t">Contoh: kedai kopi susu rumahan</small>
+      <small className="lp-side-t">{t("Contoh: kedai kopi susu rumahan", "Example: a home-based milk coffee stall")}</small>
       <div className="lp-kpis">
         <div>
-          <small>Modal awal</small>
-          <b>Rp6,5 jt</b>
+          <small>{t("Modal awal", "Starting capital")}</small>
+          <b>{t("Rp6,5 jt", "Rp6.5M")}</b>
         </div>
         <div>
-          <small>Margin kotor</small>
+          <small>{t("Margin kotor", "Gross margin")}</small>
           <b>42%</b>
         </div>
         <div>
-          <small>Titik impas</small>
-          <b>±5 bulan</b>
+          <small>{t("Titik impas", "Break-even")}</small>
+          <b>{t("±5 bulan", "±5 months")}</b>
         </div>
       </div>
       <div className="lp-bars">
         {bars.map((h, i) => (
           <span key={i} style={{ height: h + "%", ["--i" as string]: i }}>
-            <em>B{i + 1}</em>
+            <em>{t("B", "M") + (i + 1)}</em>
           </span>
         ))}
       </div>
-      <small className="lp-note">Ilustrasi. Angka sebenarnya dihitung dari riset untuk ide Anda.</small>
+      <small className="lp-note">{t("Ilustrasi. Angka sebenarnya dihitung dari riset untuk ide Anda.", "Illustration. Real figures are calculated from research on your idea.")}</small>
     </div>
   );
 }
 
-const COMPARE: [string, string, string][] = [
-  ["Waktu", "30–60 menit membuka banyak tab", "Beberapa menit, otomatis"],
-  ["Perbandingan harga", "Cari manual satu per satu", "Toko lain dibandingkan otomatis"],
-  ["Jejak penjual", "Mudah terlewat", "Diperiksa dari berbagai sumber publik"],
-  ["Bukti", "Tersebar, tidak tercatat", "Satu laporan, setiap klaim bersumber"],
-  ["Bila data kurang", "Menebak", "Dinyatakan dengan jujur di laporan"],
+const COMPARE: [P, P, P][] = [
+  [["Waktu", "Time"], ["30–60 menit membuka banyak tab", "30–60 minutes across many tabs"], ["Beberapa menit, otomatis", "A few minutes, automatic"]],
+  [["Perbandingan harga", "Price comparison"], ["Cari manual satu per satu", "Search one store at a time"], ["Toko lain dibandingkan otomatis", "Other stores compared automatically"]],
+  [["Jejak penjual", "Seller track record"], ["Mudah terlewat", "Easy to miss"], ["Diperiksa dari berbagai sumber publik", "Checked across many public sources"]],
+  [["Bukti", "Evidence"], ["Tersebar, tidak tercatat", "Scattered, not recorded"], ["Satu laporan, setiap klaim bersumber", "One report, every claim sourced"]],
+  [["Bila data kurang", "When data is thin"], ["Menebak", "Guesswork"], ["Dinyatakan dengan jujur di laporan", "Stated honestly in the report"]],
 ];
 
-const PLANS: [string, string, string, boolean][] = [
-  ["Free", "Rp0", "5 misi per bulan untuk mencoba VENTRA.", false],
-  ["Pro", "Rp50.000", "50 misi per bulan untuk pembeli aktif dan pelaku usaha.", true],
-  ["Tim", "Rp100.000", "200 misi per bulan, hingga 5 anggota.", false],
+const PLANS: [string, string, P, boolean][] = [
+  ["Free", "Rp0", ["5 misi per bulan untuk mencoba VENTRA.", "5 missions a month to try VENTRA."], false],
+  ["Pro", "Rp50.000", ["50 misi per bulan untuk pembeli aktif dan pelaku usaha.", "50 missions a month for active buyers and business owners."], true],
+  ["Tim", "Rp100.000", ["200 misi per bulan, hingga 5 anggota.", "200 missions a month, up to 5 members."], false],
 ];
 
-const FAQ: [string, string][] = [
+const FAQ: [P, P][] = [
   [
-    "Apa itu VENTRA?",
-    "VENTRA adalah asisten riset berbasis agen AI. Anda mengirim tautan atau screenshot iklan, lalu VENTRA membaca iklannya, mencari penawaran yang sama di toko lain, memeriksa jejak publik penjual, dan menyusun laporan lengkap dengan sumbernya.",
+    ["Apa itu VENTRA?", "What is VENTRA?"],
+    [
+      "VENTRA adalah asisten riset berbasis agen AI. Anda mengirim tautan atau screenshot iklan, lalu VENTRA membaca iklannya, mencari penawaran yang sama di toko lain, memeriksa jejak publik penjual, dan menyusun laporan lengkap dengan sumbernya.",
+      "VENTRA is a research assistant powered by an AI agent. You send an ad link or screenshot; VENTRA reads the ad, looks for the same offer at other stores, checks the seller's public footprint, and writes a report with its sources.",
+    ],
   ],
   [
-    "Apakah VENTRA bisa menjamin penjual aman?",
-    "Tidak. VENTRA melaporkan apa yang ditunjukkan bukti publik pada saat pengecekan, lengkap dengan tingkat keyakinannya. Keputusan tetap di tangan Anda, dan kami selalu menyarankan memakai metode pembayaran yang terlindungi.",
+    ["Apakah VENTRA bisa menjamin penjual aman?", "Can VENTRA guarantee a seller is safe?"],
+    [
+      "Tidak. VENTRA melaporkan apa yang ditunjukkan bukti publik pada saat pengecekan, lengkap dengan tingkat keyakinannya. Keputusan tetap di tangan Anda, dan kami selalu menyarankan memakai metode pembayaran yang terlindungi.",
+      "No. VENTRA reports what public evidence shows at the time of the check, with how confident it is. The decision stays yours, and we always recommend a protected payment method.",
+    ],
   ],
   [
-    "Iklan dari mana saja yang bisa dicek?",
-    "Tautan produk dari Tokopedia, Shopee, Lazada, Blibli, dan toko online lain. Untuk iklan di media sosial atau chat, cukup kirim screenshot-nya.",
+    ["Iklan dari mana saja yang bisa dicek?", "Which ads can be checked?"],
+    [
+      "Tautan produk dari Tokopedia, Shopee, Lazada, Blibli, dan toko online lain. Untuk iklan di media sosial atau chat, cukup kirim screenshot-nya.",
+      "Product links from Tokopedia, Shopee, Lazada, Blibli, and other online stores. For ads on social media or in chats, just send a screenshot.",
+    ],
   ],
-  ["Apakah AI akan bertransaksi atas nama saya?", "Tidak pernah. VENTRA hanya meneliti dan memberi usulan. Setiap tindakan penting baru dijalankan setelah Anda menekan tombol Setujui."],
-  ["Berapa lama satu pengecekan?", "Umumnya beberapa menit, tergantung banyaknya sumber yang perlu diperiksa. Anda bisa melihat langkah agen AI secara langsung selama proses berjalan."],
-  ["Apakah gratis?", "Ya. Paket Free memberi 5 misi per bulan tanpa kartu kredit. Paket Pro dan Tim tersedia untuk kebutuhan yang lebih banyak."],
-  ["Bagaimana cara berlangganan Pro atau Tim?", `Pembayaran online segera hadir. Untuk saat ini, kirim email ke ${CONTACT.email} dan paket Anda akan diaktifkan secara manual.`],
+  [
+    ["Apakah AI akan bertransaksi atas nama saya?", "Will the AI make transactions on my behalf?"],
+    [
+      "Tidak pernah. VENTRA hanya meneliti dan memberi usulan. Setiap tindakan penting baru dijalankan setelah Anda menekan tombol Setujui.",
+      "Never. VENTRA only researches and suggests. Any important action runs only after you press Approve.",
+    ],
+  ],
+  [
+    ["Berapa lama satu pengecekan?", "How long does a check take?"],
+    [
+      "Umumnya beberapa menit, tergantung banyaknya sumber yang perlu diperiksa. Anda bisa melihat langkah agen AI secara langsung selama proses berjalan.",
+      "Usually a few minutes, depending on how many sources need checking. You can watch the AI agent's steps live while it works.",
+    ],
+  ],
+  [
+    ["Apakah gratis?", "Is it free?"],
+    [
+      "Ya. Paket Free memberi 5 misi per bulan tanpa kartu kredit. Paket Pro dan Tim tersedia untuk kebutuhan yang lebih banyak.",
+      "Yes. The Free plan gives 5 missions a month with no credit card. Pro and Team plans are there when you need more.",
+    ],
+  ],
+  [
+    ["Bagaimana cara berlangganan Pro atau Tim?", "How do I subscribe to Pro or Team?"],
+    [
+      `Pembayaran online segera hadir. Untuk saat ini, kirim email ke ${CONTACT.email} dan paket Anda akan diaktifkan secara manual.`,
+      `Online payment is coming soon. For now, email ${CONTACT.email} and your plan will be activated manually.`,
+    ],
+  ],
 ];
 
 /* ------------------------------------------------------------------ page behaviour */
@@ -376,23 +449,26 @@ function useHashScroll() {
   }, [hash]);
 }
 
-/** FAQ as schema.org data, so search engines can show the answers; body class for landing-only styling. */
+/** FAQ as schema.org data (in the interface language), so search engines can show the answers; body class for landing-only styling. */
 function usePageSetup() {
+  const { lang } = useLang();
   useEffect(() => {
+    document.body.classList.add("home");
+    return () => document.body.classList.remove("home");
+  }, []);
+  useEffect(() => {
+    const k = lang === "en" ? 1 : 0;
     const s = document.createElement("script");
     s.type = "application/ld+json";
     s.textContent = JSON.stringify({
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+      inLanguage: lang,
+      mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q[k], acceptedAnswer: { "@type": "Answer", text: a[k] } })),
     });
     document.head.appendChild(s);
-    document.body.classList.add("home");
-    return () => {
-      s.remove();
-      document.body.classList.remove("home");
-    };
-  }, []);
+    return () => s.remove();
+  }, [lang]);
 }
 
 /* ------------------------------------------------------------------ page */
@@ -401,6 +477,7 @@ function usePageSetup() {
 export function HomePage() {
   useTitle(null);
   const { user } = useSession();
+  const t = useT();
   useReveal();
   useHashScroll();
   usePageSetup();
@@ -410,25 +487,31 @@ export function HomePage() {
       <section className="lp-hero">
         <div className="orb" aria-hidden="true" />
         <div className="lp-hero-text">
-          <span className="eyebrow">Agen AI untuk belanja online yang lebih aman</span>
+          <span className="eyebrow">{t("Agen AI untuk belanja online yang lebih aman", "An AI agent for safer online shopping")}</span>
           <h1>
-            Cek penjualnya <br className="lp-br" />
-            sebelum <span className="grad-text">membayar.</span>
+            {t("Cek penjualnya", "Check the seller")} <br className="lp-br" />
+            {t("sebelum", "before you")} <span className="grad-text">{t("membayar.", "pay.")}</span>
           </h1>
-          <p className="lead">Kirim tautan atau screenshot iklan. VENTRA membaca iklan, membandingkan harga di toko lain, dan memeriksa jejak penjual, lalu memberi laporan bersumber dalam hitungan menit.</p>
+          <p className="lead">
+            {t(
+              "Kirim tautan atau screenshot iklan. VENTRA membaca iklan, membandingkan harga di toko lain, dan memeriksa jejak penjual, lalu memberi laporan bersumber dalam hitungan menit.",
+              "Send an ad link or screenshot. VENTRA reads the ad, compares prices at other stores, and checks the seller's track record, then gives you a sourced report in minutes.",
+            )}
+          </p>
           <HeroCheck />
           <p className="lp-or">
-            Punya screenshot? <Link to="/new/smart">Unggah di sini</Link> · <Link to="/contoh">Lihat contoh laporan</Link>
+            {t("Punya screenshot?", "Have a screenshot?")} <Link to="/new/smart">{t("Unggah di sini", "Upload it here")}</Link> ·{" "}
+            <Link to="/contoh">{t("Lihat contoh laporan", "See a sample report")}</Link>
           </p>
           <ul className="lp-trust">
             <li>
-              <Icon name="check" size={16} /> Gratis 5 misi/bulan
+              <Icon name="check" size={16} /> {t("Gratis 5 misi/bulan", "5 free missions/month")}
             </li>
             <li>
-              <Icon name="check" size={16} /> Tanpa kartu kredit
+              <Icon name="check" size={16} /> {t("Tanpa kartu kredit", "No credit card")}
             </li>
             <li>
-              <Icon name="check" size={16} /> Setiap klaim bersumber
+              <Icon name="check" size={16} /> {t("Setiap klaim bersumber", "Every claim sourced")}
             </li>
           </ul>
         </div>
@@ -436,9 +519,9 @@ export function HomePage() {
       </section>
 
       <section className="lp-platforms">
-        <p>Bisa membaca iklan dari</p>
+        <p>{t("Bisa membaca iklan dari", "Reads ads from")}</p>
         <div className="lp-logos">
-          {["Tokopedia", "Shopee", "Lazada", "Blibli", "Toko online lain", "Screenshot media sosial"].map((p) => (
+          {(["Tokopedia", "Shopee", "Lazada", "Blibli"] as string[]).concat(t(["Toko online lain", "Screenshot media sosial"], ["Other online stores", "Social media screenshots"])).map((p) => (
             <span key={p}>{p}</span>
           ))}
         </div>
@@ -448,25 +531,29 @@ export function HomePage() {
       <div className="lp-panel">
         <div className="lp-inner">
           <section className="lp-sec reveal" id="fitur">
-            <Head eyebrow="Fitur" title="Semua yang perlu dicek, dalam satu laporan." sub="Tiga pemeriksaan utama yang biasanya memakan waktu lama, dikerjakan otomatis oleh agen AI." />
+            <Head
+              eyebrow={t("Fitur", "Features")}
+              title={t("Semua yang perlu dicek, dalam satu laporan.", "Everything worth checking, in one report.")}
+              sub={t("Tiga pemeriksaan utama yang biasanya memakan waktu lama, dikerjakan otomatis oleh agen AI.", "Three key checks that usually take ages, done automatically by an AI agent.")}
+            />
             <div className="lp-feats">
-              {FEATURES.map(([tone, t, d, Mini]) => (
-                <div className={"lp-feat " + tone} key={t}>
-                  <h3>{t}</h3>
-                  <p>{d}</p>
+              {FEATURES.map(([tone, title, d, Mini]) => (
+                <div className={"lp-feat " + tone} key={tone}>
+                  <h3>{t(...title)}</h3>
+                  <p>{t(...d)}</p>
                   <Mini />
                 </div>
               ))}
             </div>
             <div className="lp-extras">
-              {EXTRAS.map(([ic, t, d]) => (
-                <div key={t}>
+              {EXTRAS.map(([ic, title, d]) => (
+                <div key={ic}>
                   <span className="lp-ic">
                     <Icon name={ic} size={20} />
                   </span>
                   <div>
-                    <b>{t}</b>
-                    <small>{d}</small>
+                    <b>{t(...title)}</b>
+                    <small>{t(...d)}</small>
                   </div>
                 </div>
               ))}
@@ -476,32 +563,42 @@ export function HomePage() {
           <section className="lp-sec lp-row reveal" id="cara-kerja">
             <AgentDemo />
             <div className="lp-row-text">
-              <Head left eyebrow="Cara kerja" title="Agen AI yang menunjukkan setiap langkahnya." />
+              <Head left eyebrow={t("Cara kerja", "How it works")} title={t("Agen AI yang menunjukkan setiap langkahnya.", "An AI agent that shows every step.")} />
               <ol className="lp-steps">
                 <li>
                   <span>1</span>
                   <div>
-                    <b>Kirim iklannya</b>
-                    <small>Tautan marketplace, toko online, atau screenshot dari media sosial.</small>
+                    <b>{t("Kirim iklannya", "Send the ad")}</b>
+                    <small>{t("Tautan marketplace, toko online, atau screenshot dari media sosial.", "A marketplace or online store link, or a screenshot from social media.")}</small>
                   </div>
                 </li>
                 <li>
                   <span>2</span>
                   <div>
-                    <b>Agen AI bekerja</b>
-                    <small>Membaca iklan, mencari toko lain, memeriksa penjual. Setiap keputusan dan alasannya terlihat.</small>
+                    <b>{t("Agen AI bekerja", "The AI agent gets to work")}</b>
+                    <small>
+                      {t(
+                        "Membaca iklan, mencari toko lain, memeriksa penjual. Setiap keputusan dan alasannya terlihat.",
+                        "It reads the ad, searches other stores, and checks the seller. Every decision and its reason is visible.",
+                      )}
+                    </small>
                   </div>
                 </li>
                 <li>
                   <span>3</span>
                   <div>
-                    <b>Anda yang memutuskan</b>
-                    <small>Laporan bersumber dengan perbandingan harga. Usulan tindakan baru dijalankan setelah Anda setujui.</small>
+                    <b>{t("Anda yang memutuskan", "You decide")}</b>
+                    <small>
+                      {t(
+                        "Laporan bersumber dengan perbandingan harga. Usulan tindakan baru dijalankan setelah Anda setujui.",
+                        "A sourced report with price comparisons. Suggested actions run only after you approve them.",
+                      )}
+                    </small>
                   </div>
                 </li>
               </ol>
               <Link className="btn ghost press" to="/contoh">
-                Lihat contoh laporan
+                {t("Lihat contoh laporan", "See a sample report")}
                 <Icon name="arrow" size={18} />
               </Link>
             </div>
@@ -509,20 +606,25 @@ export function HomePage() {
 
           <section className="lp-sec lp-row rev reveal" id="bisnis">
             <div className="lp-row-text">
-              <Head left eyebrow="Business Starter" title="Mau mulai jualan? Hitung dulu angkanya." />
-              <p className="sub">Ceritakan ide usaha Anda. Agen AI meriset peluang dan pemasok, lalu menghitung modal, margin, dan kapan modal kembali, lengkap dengan asumsi yang dipakai.</p>
+              <Head left eyebrow="Business Starter" title={t("Mau mulai jualan? Hitung dulu angkanya.", "Starting a business? Run the numbers first.")} />
+              <p className="sub">
+                {t(
+                  "Ceritakan ide usaha Anda. Agen AI meriset peluang dan pemasok, lalu menghitung modal, margin, dan kapan modal kembali, lengkap dengan asumsi yang dipakai.",
+                  "Describe your business idea. The AI agent researches the opportunity and suppliers, then works out capital, margin, and payback time, with every assumption shown.",
+                )}
+              </p>
               <ul className="lp-list">
-                <Ck>Riset peluang dan pesaing</Ck>
-                <Ck>Daftar pemasok yang bisa ditelusuri</Ck>
-                <Ck>Hitungan modal, margin, dan titik impas</Ck>
+                <Ck>{t("Riset peluang dan pesaing", "Opportunity and competitor research")}</Ck>
+                <Ck>{t("Daftar pemasok yang bisa ditelusuri", "A traceable list of suppliers")}</Ck>
+                <Ck>{t("Hitungan modal, margin, dan titik impas", "Capital, margin, and break-even figures")}</Ck>
               </ul>
               <div className="row">
                 <Link className="btn press" to="/new/business">
-                  Coba Business Starter
+                  {t("Coba Business Starter", "Try Business Starter")}
                   <Icon name="arrow" size={18} />
                 </Link>
                 <Link className="btn ghost press" to="/contoh/bisnis">
-                  Lihat contoh
+                  {t("Lihat contoh", "See an example")}
                 </Link>
               </div>
             </div>
@@ -530,25 +632,25 @@ export function HomePage() {
           </section>
 
           <section className="lp-sec reveal">
-            <Head eyebrow="Kenapa VENTRA" title="Lebih cepat, lebih lengkap, lebih jujur." />
+            <Head eyebrow={t("Kenapa VENTRA", "Why VENTRA")} title={t("Lebih cepat, lebih lengkap, lebih jujur.", "Faster, more thorough, more honest.")} />
             <div className="lp-card lp-compare">
               <div className="lp-crow lp-crow-h">
                 <span />
-                <span>Cek sendiri</span>
+                <span>{t("Cek sendiri", "Checking yourself")}</span>
                 <span>
-                  <Icon name="spark" size={16} /> Dengan VENTRA
+                  <Icon name="spark" size={16} /> {t("Dengan VENTRA", "With VENTRA")}
                 </span>
               </div>
               {COMPARE.map(([k, a, b]) => (
-                <div className="lp-crow" key={k}>
-                  <span className="lp-k">{k}</span>
+                <div className="lp-crow" key={k[0]}>
+                  <span className="lp-k">{t(...k)}</span>
                   <span className="lp-a">
                     <Icon name="x" size={15} />
-                    {a}
+                    {t(...a)}
                   </span>
                   <span className="lp-b">
                     <Icon name="check" size={15} />
-                    {b}
+                    {t(...b)}
                   </span>
                 </div>
               ))}
@@ -556,27 +658,33 @@ export function HomePage() {
           </section>
 
           <section className="lp-sec reveal" id="harga">
-            <Head eyebrow="Harga" title="Mulai gratis, upgrade kapan saja." sub="Harga dalam Rupiah per bulan, sudah termasuk pajak." />
+            <Head
+              eyebrow={t("Harga", "Pricing")}
+              title={t("Mulai gratis, upgrade kapan saja.", "Start free, upgrade any time.")}
+              sub={t("Harga dalam Rupiah per bulan, sudah termasuk pajak.", "Prices in Indonesian Rupiah per month, tax included.")}
+            />
             <div className="lp-plans">
               {PLANS.map(([n, p, d, pop]) => (
                 <div className={"lp-card lp-plan" + (pop ? " pop" : "")} key={n}>
                   <h3>
-                    {n} {pop && <span className="chip info">Paling populer</span>}
+                    {n === "Tim" ? t("Tim", "Team") : n} {pop && <span className="chip info">{t("Paling populer", "Most popular")}</span>}
                   </h3>
                   <div className="lp-pr">
                     {p}
-                    <small>/bulan</small>
+                    <small>{t("/bulan", "/month")}</small>
                   </div>
-                  <p className="sub">{d}</p>
+                  <p className="sub">{t(...d)}</p>
                 </div>
               ))}
             </div>
             <p className="lp-paynote">
-              Pembayaran online segera hadir. Untuk Pro dan Tim, <a href={mailLink("Aktivasi paket Pro/Tim")}>kirim email</a> dan paket diaktifkan manual.
+              {t("Pembayaran online segera hadir. Untuk Pro dan Tim, ", "Online payment is coming soon. For Pro and Team, ")}
+              <a href={mailLink(t("Aktivasi paket Pro/Tim", "Pro/Team plan activation"))}>{t("kirim email", "send an email")}</a>
+              {t(" dan paket diaktifkan manual.", " and the plan is activated manually.")}
             </p>
             <div className="row c">
               <Link className="btn ghost press" to="/pricing">
-                Bandingkan semua paket
+                {t("Bandingkan semua paket", "Compare all plans")}
                 <Icon name="arrow" size={18} />
               </Link>
             </div>
@@ -584,16 +692,16 @@ export function HomePage() {
 
           <section className="lp-sec lp-faq reveal" id="faq">
             <div className="lp-faq-side">
-              <Head left eyebrow="FAQ" title="Pertanyaan yang sering diajukan" />
+              <Head left eyebrow="FAQ" title={t("Pertanyaan yang sering diajukan", "Frequently asked questions")} />
               <p className="sub">
-                Tidak menemukan jawabannya? <a href={mailLink()}>Kirim email ke kami</a>.
+                {t("Tidak menemukan jawabannya?", "Can't find your answer?")} <a href={mailLink(t("Pertanyaan tentang Ventra", "A question about Ventra"))}>{t("Kirim email ke kami", "Email us")}</a>.
               </p>
             </div>
             <div className="lp-faq-list">
               {FAQ.map(([q, a]) => (
-                <details className="more" key={q}>
-                  <summary>{q}</summary>
-                  <p className="sub">{a}</p>
+                <details className="more" key={q[0]}>
+                  <summary>{t(...q)}</summary>
+                  <p className="sub">{t(...a)}</p>
                 </details>
               ))}
             </div>
@@ -601,41 +709,46 @@ export function HomePage() {
 
           <section className="lp-band reveal">
             <div className="lp-band-text">
-              <h2>Jangan bayar sebelum yakin.</h2>
-              <p>Cek iklan pertama Anda sekarang. Gratis, tanpa kartu kredit.</p>
+              <h2>{t("Jangan bayar sebelum yakin.", "Don't pay until you're sure.")}</h2>
+              <p>{t("Cek iklan pertama Anda sekarang. Gratis, tanpa kartu kredit.", "Check your first ad now. Free, no credit card.")}</p>
               <Link className="btn press lp-band-btn" to={user ? "/new/smart" : "/register"}>
-                {user ? "Mulai pengecekan" : "Daftar gratis"}
+                {user ? t("Mulai pengecekan", "Start a check") : t("Daftar gratis", "Sign up free")}
                 <Icon name="arrow" size={18} />
               </Link>
             </div>
             <div className="lp-band-art" aria-hidden="true">
               <div className="lp-band-card a">
-                <span className="chip ok">Lebih murah ditemukan</span>
+                <span className="chip ok">{t("Lebih murah ditemukan", "Cheaper offer found")}</span>
                 <b>Rp16.249.000</b>
-                <small>Hemat Rp1,89 jt</small>
+                <small>{t("Hemat Rp1,89 jt", "Save Rp1.89M")}</small>
               </div>
               <div className="lp-band-card b">
                 <span className="lp-pulse" />
-                <b>Laporan siap</b>
-                <small>41 sumber diperiksa</small>
+                <b>{t("Laporan siap", "Report ready")}</b>
+                <small>{t("41 sumber diperiksa", "41 sources checked")}</small>
               </div>
             </div>
           </section>
 
           <section className="lp-connect reveal" id="kontak">
             <h2>
-              Mari <span className="grad-text">terhubung.</span>
+              {t("Mari", "Let's")} <span className="grad-text">{t("terhubung.", "connect.")}</span>
             </h2>
             <div className="lp-connect-side">
-              <p className="sub">Pertanyaan tentang laporan, paket, kerja sama, atau privasi data? Kami membalas pada jam kerja.</p>
-              <a className="btn press" href={mailLink()}>
+              <p className="sub">
+                {t(
+                  "Pertanyaan tentang laporan, paket, kerja sama, atau privasi data? Kami membalas pada jam kerja.",
+                  "Questions about reports, plans, partnerships, or data privacy? We reply during business hours.",
+                )}
+              </p>
+              <a className="btn press" href={mailLink(t("Pertanyaan tentang Ventra", "A question about Ventra"))}>
                 <Icon name="mail" size={18} />
                 {CONTACT.email}
               </a>
             </div>
           </section>
 
-          <p className="lp-disclaimer">{DISCLAIMER}</p>
+          <p className="lp-disclaimer">{t(DISCLAIMER, DISCLAIMER_EN)}</p>
         </div>
       </div>
     </div>

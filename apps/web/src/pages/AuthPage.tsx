@@ -1,3 +1,5 @@
+import { useT } from "../lib/i18n";
+import { localizeError } from "../lib/errors-en";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { api, asFailure, post, type ApiFailure } from "../api/client";
@@ -10,17 +12,20 @@ import { cx } from "../lib/format";
 import { flags } from "../lib/labels";
 import { toast } from "../lib/toast";
 
-export const OAUTH_ERR: Record<string, string> = {
-  not_configured: "Masuk dengan akun ini belum diaktifkan di server.",
-  cancelled: "Proses masuk dibatalkan.",
-  state_mismatch: "Sesi masuk kedaluwarsa atau tidak valid. Silakan coba lagi.",
-  email_unverified: "Email akun tersebut belum terverifikasi oleh penyedia.",
-  exchange_failed: "Gagal menghubungi penyedia login. Coba lagi sebentar lagi.",
-  invalid_token: "Respons dari penyedia login tidak valid. Silakan coba lagi.",
-  busy: "Server sedang sibuk. Coba lagi sebentar lagi.",
-  not_registered: "Akun Google tersebut belum terdaftar di Ventra. Silakan daftar terlebih dahulu dengan menekan \"Daftar dengan Google\" di bawah.",
-  blocked: "Akses dari jaringan ini diblokir. Hubungi admin Ventra jika ini keliru.",
-  rate_limited: "Terlalu banyak pendaftaran dari jaringan ini. Coba lagi dalam 1 jam.",
+export const OAUTH_ERR: Record<string, [string, string]> = {
+  not_configured: ["Masuk dengan akun ini belum diaktifkan di server.", "Signing in with this account is not enabled on the server yet."],
+  cancelled: ["Proses masuk dibatalkan.", "Sign-in was cancelled."],
+  state_mismatch: ["Sesi masuk kedaluwarsa atau tidak valid. Silakan coba lagi.", "The sign-in session expired or is invalid. Please try again."],
+  email_unverified: ["Email akun tersebut belum terverifikasi oleh penyedia.", "That account's email has not been verified by the provider."],
+  exchange_failed: ["Gagal menghubungi penyedia login. Coba lagi sebentar lagi.", "Could not reach the sign-in provider. Please try again shortly."],
+  invalid_token: ["Respons dari penyedia login tidak valid. Silakan coba lagi.", "The sign-in provider sent an invalid response. Please try again."],
+  busy: ["Server sedang sibuk. Coba lagi sebentar lagi.", "The server is busy. Please try again shortly."],
+  not_registered: [
+    'Akun Google tersebut belum terdaftar di Ventra. Silakan daftar terlebih dahulu dengan menekan "Daftar dengan Google" di bawah.',
+    'That Google account is not registered with Ventra yet. Please sign up first with "Sign up with Google" below.',
+  ],
+  blocked: ["Akses dari jaringan ini diblokir. Hubungi admin Ventra jika ini keliru.", "Access from this network is blocked. Contact the Ventra admin if this is a mistake."],
+  rate_limited: ["Terlalu banyak pendaftaran dari jaringan ini. Coba lagi dalam 1 jam.", "Too many sign-ups from this network. Please try again in 1 hour."],
 };
 
 type Mode = "login" | "register";
@@ -51,7 +56,8 @@ export function AuthPage({ initial, oauthError }: { initial: Mode; oauthError?: 
   const emailRef = useRef<HTMLInputElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const afterAuth = useAfterAuth();
-  useTitle(mode === "register" ? "Daftar" : "Masuk");
+  const t = useT();
+  useTitle(mode === "register" ? t("Daftar", "Sign up") : t("Masuk", "Sign in"));
 
   useEffect(() => setMode(initial), [initial]);
   useEffect(() => setOerr(oauthError), [oauthError]);
@@ -99,7 +105,7 @@ export function AuthPage({ initial, oauthError }: { initial: Mode; oauthError?: 
   function social(key: "google" | "apple", label: string) {
     if (prov && !prov[key]) {
       toast(
-        `Masuk dengan ${label} belum diaktifkan di server.` +
+        t(`Masuk dengan ${label} belum diaktifkan di server.`, `Signing in with ${label} is not enabled on the server yet.`) +
           (prov.dev ? (key === "google" ? " Isi GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET di .env." : " Isi APPLE_CLIENT_ID dan APPLE_CLIENT_SECRET di .env (butuh HTTPS).") : ""),
         5000,
       );
@@ -121,43 +127,43 @@ export function AuthPage({ initial, oauthError }: { initial: Mode; oauthError?: 
             <i className="thumb" />
             {(["login", "register"] as const).map((k) => (
               <button key={k} type="button" role="tab" className={cx(mode === k && "on")} aria-selected={mode === k} onClick={() => switchTo(k)}>
-                {k === "login" ? "Masuk" : "Daftar"}
+                {k === "login" ? t("Masuk", "Sign in") : t("Daftar", "Sign up")}
               </button>
             ))}
           </div>
           <div className="swap">
             <div hidden={reg}>
-              <h1 className="auth-h">Selamat datang kembali</h1>
-              <p className="sub">Masuk untuk melanjutkan misi dan melihat laporan Anda.</p>
+              <h1 className="auth-h">{t("Selamat datang kembali", "Welcome back")}</h1>
+              <p className="sub">{t("Masuk untuk melanjutkan misi dan melihat laporan Anda.", "Sign in to continue your missions and see your reports.")}</p>
             </div>
             <div hidden={!reg}>
-              <h1 className="auth-h">Buat akun Anda</h1>
-              <p className="sub">Mulai ambil keputusan yang lebih jelas hari ini. Gratis 5 misi per bulan.</p>
+              <h1 className="auth-h">{t("Buat akun Anda", "Create your account")}</h1>
+              <p className="sub">{t("Mulai ambil keputusan yang lebih jelas hari ini. Gratis 5 misi per bulan.", "Start making clearer decisions today. 5 free missions a month.")}</p>
             </div>
           </div>
           <div aria-live="polite">
             {oerr && (
               <div className="err" role="alert">
-                {OAUTH_ERR[oerr] ?? "Gagal masuk. Silakan coba lagi."}
+                {OAUTH_ERR[oerr] ? t(...OAUTH_ERR[oerr]) : t("Gagal masuk. Silakan coba lagi.", "Sign-in failed. Please try again.")}
               </div>
             )}
           </div>
           <div className="social" hidden={!anySocial}>
             <button type="button" className="btn block press social-btn google" hidden={!prov?.google} onClick={() => social("google", "Google")}>
               <GoogleLogo />
-              <span className="lbl">{reg ? "Daftar dengan Google" : "Masuk dengan Google"}</span>
+              <span className="lbl">{reg ? t("Daftar dengan Google", "Sign up with Google") : t("Masuk dengan Google", "Sign in with Google")}</span>
             </button>
             <button type="button" className="btn block press social-btn apple" hidden={!prov?.apple} onClick={() => social("apple", "Apple")}>
               <AppleLogo />
-              <span className="lbl">{reg ? "Daftar dengan Apple" : "Masuk dengan Apple"}</span>
+              <span className="lbl">{reg ? t("Daftar dengan Apple", "Sign up with Apple") : t("Masuk dengan Apple", "Sign in with Apple")}</span>
             </button>
           </div>
           <div className="or" hidden={!anySocial}>
-            {reg ? "atau daftar dengan email" : "atau masuk dengan email"}
+            {reg ? t("atau daftar dengan email", "or sign up with email") : t("atau masuk dengan email", "or sign in with email")}
           </div>
           <form className="fields" onSubmit={submit}>
             <div className="field" hidden={!reg}>
-              <label htmlFor="nm">Nama</label>
+              <label htmlFor="nm">{t("Nama", "Name")}</label>
               <div className="inp">
                 <Icon name="user" size={20} />
                 <input
@@ -166,7 +172,7 @@ export function AuthPage({ initial, oauthError }: { initial: Mode; oauthError?: 
                   type="text"
                   autoComplete="name"
                   maxLength={80}
-                  placeholder="Nama lengkap Anda"
+                  placeholder={t("Nama lengkap Anda", "Your full name")}
                   required={reg}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -184,7 +190,7 @@ export function AuthPage({ initial, oauthError }: { initial: Mode; oauthError?: 
                   autoComplete="email"
                   inputMode="email"
                   required
-                  placeholder="nama@email.com"
+                  placeholder={t("nama@email.com", "name@email.com")}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
@@ -192,9 +198,9 @@ export function AuthPage({ initial, oauthError }: { initial: Mode; oauthError?: 
             </div>
             <div className="field">
               <div className="lblrow">
-                <label htmlFor="pw">Kata sandi</label>
+                <label htmlFor="pw">{t("Kata sandi", "Password")}</label>
                 <Link className="forgot" to="/forgot" hidden={reg}>
-                  Lupa kata sandi?
+                  {t("Lupa kata sandi?", "Forgot password?")}
                 </Link>
               </div>
               <div className="inp has-eye">
@@ -205,7 +211,7 @@ export function AuthPage({ initial, oauthError }: { initial: Mode; oauthError?: 
                   autoComplete={reg ? "new-password" : "current-password"}
                   required
                   minLength={8}
-                  placeholder="Minimal 8 karakter"
+                  placeholder={t("Minimal 8 karakter", "At least 8 characters")}
                   value={pw}
                   onChange={(e) => setPw(e.target.value)}
                 />
@@ -213,19 +219,19 @@ export function AuthPage({ initial, oauthError }: { initial: Mode; oauthError?: 
             </div>
             <PwMeter value={pw} hidden={!reg} />
             <button className="btn block press" type="submit" disabled={busy}>
-              {reg ? "Buat akun" : "Masuk"}
+              {reg ? t("Buat akun", "Create account") : t("Masuk", "Sign in")}
             </button>
             <div aria-live="polite">
               <ErrBox e={err} />
             </div>
           </form>
           <button className="btn ghost block press" type="button" onClick={guest}>
-            Masuk sebagai tamu
+            {t("Masuk sebagai tamu", "Continue as guest")}
           </button>
           <div aria-live="polite">
             {gerr?.code === "GUEST_LIMIT" ? (
               <div className="err" role="alert">
-                {gerr.message}{" "}
+                {localizeError(gerr.message)}{" "}
                 <button
                   type="button"
                   className="linkbtn"
@@ -234,7 +240,7 @@ export function AuthPage({ initial, oauthError }: { initial: Mode; oauthError?: 
                     setTimeout(() => nameRef.current?.focus());
                   }}
                 >
-                  Daftar sekarang
+                  {t("Daftar sekarang", "Sign up now")}
                 </button>
               </div>
             ) : (
@@ -242,7 +248,10 @@ export function AuthPage({ initial, oauthError }: { initial: Mode; oauthError?: 
             )}
           </div>
           <p className="sub" data-small="1">
-            Tamu bisa mencoba 1 misi tanpa email (satu akun tamu per jaringan). Ekspor PDF hanya untuk akun terdaftar.
+            {t(
+              "Tamu bisa mencoba 1 misi tanpa email (satu akun tamu per jaringan). Ekspor PDF hanya untuk akun terdaftar.",
+              "Guests can try 1 mission without an email (one guest account per network). PDF export is for registered accounts only.",
+            )}
           </p>
         </div>
       </div>
