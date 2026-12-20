@@ -305,7 +305,7 @@ export function GuestShell() {
 
 function SideItem({ to, icon, text, short, extra, end }: { to: string; icon: IconName; text: string; short: string; extra?: string; end?: boolean }) {
   return (
-    <NavLink className={navCls(cx("nav-item", extra))} to={to} end={end}>
+    <NavLink className={navCls(cx("nav-item", extra))} to={to} end={end} title={text}>
       <Icon name={icon} />
       <span className="label">{text}</span>
       <span className="label-s" aria-hidden="true">
@@ -317,7 +317,11 @@ function SideItem({ to, icon, text, short, extra, end }: { to: string; icon: Ico
 
 function useCollapsed() {
   const t = useT();
-  const [collapsed, setCollapsed] = useState(LS.get("ventra_side") === "1");
+  // the user's own choice wins; without one, mid-size screens (small laptops, tablets in landscape) start with the slim sidebar
+  const [collapsed, setCollapsed] = useState(() => {
+    const saved = LS.get("ventra_side");
+    return saved ? saved === "1" : typeof matchMedia === "function" && matchMedia("(max-width: 1080px)").matches;
+  });
   const toggle = (
     <button
       className="iconbtn side-toggle"

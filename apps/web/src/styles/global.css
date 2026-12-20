@@ -850,6 +850,13 @@ body.scrolled .topnav{max-width:800px}
 .mob-only,.short-t{display:none}
 @media(max-width:960px){.desk-only{display:none}.mob-only{display:inline-flex}}
 @media(max-width:560px){.long-t{display:none}.short-t{display:inline}.topnav .tl.tap:not(.menu-btn){padding:9px 8px}}
+/* small phones: the bar keeps logo, Sign in, Sign up and menu on one line (the wordmark goes; the logo keeps its label) */
+@media(max-width:370px){.nav-item,.side.collapsed .nav-item{font-size:11px;letter-spacing:-.01em}.side-nav{gap:0}}
+@media(max-width:380px){
+  .topnav{padding-left:12px;padding-right:6px}.topnav .word{display:none}.tlinks{gap:2px}
+  .topnav .btn.sm{padding:0 13px}.menu-btn{padding:9px 8px}
+  body.scrolled .topnav{width:calc(100% - 8px);padding:0 4px 0 12px}
+}
 .menu-btn{padding:9px 10px}
 body.sheet-open{overflow:hidden}
 .msheet-back{position:fixed;inset:0;z-index:80;background:rgba(5,6,20,.45);display:flex;align-items:flex-end;justify-content:center;animation:sheetFade .2s ease}
