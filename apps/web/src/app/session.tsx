@@ -1,10 +1,63 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { api } from "../api/client";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { api, onUnauthenticated } from "../api/client";
 import type { User } from "../api/types";
+
+/**
+ * Session rules:
+ * - The session cookie has no expiry date, so closing the browser ends it.
+ * - Closing every VENTRA tab ends it too, even in browsers that restore cookies on restart: open tabs keep a heartbeat in
+ *   localStorage; a tab that starts fresh (no sessionStorage mark, so not a reload or a return from Google) while no
+ *   other tab has beaten recently signs the old session out before showing anything.
+ * - A session that ended (closed tabs, expired or revoked on the server) lands on the landing page with the
+ *   "Sesi Anda Telah Berakhir" notice; signing out on purpose does not show it.
+ */
+const ALIVE = "ventra_alive"; // localStorage: last heartbeat of any open tab (ms)
+const HAD = "ventra_had_session"; // localStorage: this browser had a signed-in session that was not closed by "Keluar"
+const TAB = "ventra_tab"; // sessionStorage: this tab already ran the app (survives reloads and redirects, not closing)
+const BEAT_MS = 15_000;
+// background tabs may run timers only once a minute, so allow a few missed beats before calling the browser "closed"
+const CLOSED_AFTER_MS = 150_000;
+
+const store = (s: () => Storage) => ({
+  get: (k: string) => {
+    try {
+      return s().getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  set: (k: string, v: string) => {
+    try {
+      s().setItem(k, v);
+    } catch {
+      /* storage unavailable */
+    }
+  },
+  del: (k: string) => {
+    try {
+      s().removeItem(k);
+    } catch {
+      /* storage unavailable */
+    }
+  },
+});
+const local = store(() => localStorage);
+const tab = store(() => sessionStorage);
+
+/** Decided once per page load, before anything else writes the heartbeat. */
+const freshStart = (() => {
+  const reopened = !tab.get(TAB);
+  const last = Number(local.get(ALIVE) || 0);
+  tab.set(TAB, "1");
+  return reopened && Date.now() - last > CLOSED_AFTER_MS;
+})();
 
 interface Session {
   user: User | null;
   booted: boolean;
+  /** The previous session ended without "Keluar": show the notice. */
+  expired: boolean;
+  dismissExpired(): void;
   setUser(u: User | null): void;
   refresh(): Promise<User | null>;
   logout(): Promise<void>;
@@ -13,8 +66,28 @@ interface Session {
 const Ctx = createContext<Session | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUserState] = useState<User | null>(null);
   const [booted, setBooted] = useState(false);
+  const [expired, setExpired] = useState(false);
+  const userRef = useRef<User | null>(null);
+
+  const setUser = useCallback((u: User | null) => {
+    userRef.current = u;
+    setUserState(u);
+    if (u) {
+      local.set(HAD, "1");
+      setExpired(false);
+    }
+  }, []);
+
+  /** The server no longer accepts this session. */
+  const ended = useCallback(() => {
+    const had = !!userRef.current || local.get(HAD) === "1";
+    local.del(HAD);
+    userRef.current = null;
+    setUserState(null);
+    if (had) setExpired(true);
+  }, []);
 
   const refresh = useCallback(async () => {
     let u: User | null = null;
@@ -23,14 +96,60 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     } catch {
       u = null;
     }
-    setUser(u);
+    if (u) setUser(u);
+    else ended();
     setBooted(true);
     return u;
+  }, [setUser, ended]);
+
+  // first load: every VENTRA tab was closed -> end the session that the browser kept, then check the status
+  useEffect(() => {
+    void (async () => {
+      if (freshStart && local.get(HAD) === "1") {
+        try {
+          await api("/auth/logout", { method: "POST" });
+        } catch {
+          /* already gone */
+        }
+      }
+      await refresh();
+    })();
+  }, [refresh]);
+
+  // heartbeat while any tab is open
+  useEffect(() => {
+    const beat = () => local.set(ALIVE, String(Date.now()));
+    beat();
+    const t = setInterval(beat, BEAT_MS);
+    addEventListener("pagehide", beat);
+    return () => {
+      clearInterval(t);
+      removeEventListener("pagehide", beat);
+    };
   }, []);
 
+  // any API call answered 401 while signed in; another tab signed out; a page restored from the back/forward cache
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    const offUnauth = onUnauthenticated(() => {
+      if (userRef.current) ended();
+    });
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === HAD && e.newValue === null && userRef.current) {
+        userRef.current = null;
+        setUserState(null);
+      }
+    };
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) void refresh();
+    };
+    addEventListener("storage", onStorage);
+    addEventListener("pageshow", onShow);
+    return () => {
+      offUnauth();
+      removeEventListener("storage", onStorage);
+      removeEventListener("pageshow", onShow);
+    };
+  }, [ended, refresh]);
 
   const logout = useCallback(async () => {
     try {
@@ -38,14 +157,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     } catch {
       /* already signed out */
     }
-    setUser(null);
+    local.del(HAD);
+    userRef.current = null;
+    setUserState(null);
+    setExpired(false);
   }, []);
+
+  const dismissExpired = useCallback(() => setExpired(false), []);
 
   useEffect(() => {
     document.body.classList.toggle("guest", !!user?.is_guest);
   }, [user]);
 
-  const value = useMemo(() => ({ user, booted, setUser, refresh, logout }), [user, booted, refresh, logout]);
+  const value = useMemo(
+    () => ({ user, booted, expired, dismissExpired, setUser, refresh, logout }),
+    [user, booted, expired, dismissExpired, setUser, refresh, logout],
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

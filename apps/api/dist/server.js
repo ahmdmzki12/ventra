@@ -139,7 +139,6 @@ function setSessionCookie(s, reply, token) {
     httpOnly: true,
     sameSite: "lax",
     secure: isProduction(s.config),
-    maxAge: s.config.SESSION_DAYS * 86400,
     path: "/"
   });
 }
@@ -925,7 +924,7 @@ async function authRoutes(app, { services: s }) {
 }
 
 // src/modules/health/routes.ts
-var VERSION = "0.2.1" + (true ? "+202612200251" : "");
+var VERSION = "0.2.1" + (true ? "+202612200329" : "");
 async function healthRoutes(app, opts) {
   app.get("/health", async () => {
     const database = opts.dbState?.status ?? "not_configured";

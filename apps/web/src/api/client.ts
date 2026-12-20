@@ -13,6 +13,13 @@ export const isApiFailure = (e: unknown): e is ApiFailure => !!e && typeof e ===
 export const asFailure = (e: unknown): ApiFailure =>
   isApiFailure(e) ? e : { code: "ERROR", message: e instanceof Error ? e.message : "Terjadi kesalahan.", details: {}, status: 0 };
 
+const unauthListeners = new Set<() => void>();
+/** Called when the server answers 401 UNAUTHENTICATED (the session ended or was revoked). Returns an unsubscribe. */
+export function onUnauthenticated(fn: () => void): () => void {
+  unauthListeners.add(fn);
+  return () => unauthListeners.delete(fn);
+}
+
 /** Typed fetch for /api/v1. Sends the CSRF header the server requires for cookie sessions (X-VENTRA: 1). */
 export async function api<T = any>(path: string, opts: { method?: string; json?: unknown; raw?: Blob; type?: string } = {}): Promise<T> {
   const headers: Record<string, string> = { "X-VENTRA": "1" };
@@ -33,6 +40,7 @@ export async function api<T = any>(path: string, opts: { method?: string; json?:
   const data = (await r.json().catch(() => ({}))) as T & Partial<ApiErrorBody>;
   if (!r.ok) {
     const e = data.error;
+    if (r.status === 401 && e?.code === "UNAUTHENTICATED") unauthListeners.forEach((fn) => fn());
     throw { code: e?.code ?? "ERROR", message: e?.message ?? "Terjadi kesalahan.", details: e?.details ?? {}, status: r.status } satisfies ApiFailure;
   }
   return data;

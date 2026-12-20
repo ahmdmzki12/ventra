@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { createBrowserRouter, Navigate, Outlet, useLocation, useParams } from "react-router";
+import { createBrowserRouter, Navigate, Outlet, useLocation, useNavigate, useParams } from "react-router";
+import { Icon } from "../components/Icon";
 import { Loading, Toaster } from "../components/ui";
 import { installEffects } from "../lib/effects";
 import { ForgotPage, ResetPage, VerifyPage, VerifyPendingPage } from "../pages/AccountFlows";
@@ -25,8 +26,45 @@ function Root() {
     <>
       <BodyExtras />
       {booted ? <Outlet /> : <Loading />}
+      {booted && <SessionExpired />}
       <Toaster />
     </>
+  );
+}
+
+/** Shown once a session ended without "Keluar" (all tabs closed, expired, revoked): the visitor is on a public page now. */
+function SessionExpired() {
+  const { user, expired, dismissExpired } = useSession();
+  const nav = useNavigate();
+  const { pathname } = useLocation();
+  const onAuth = pathname === "/login" || pathname === "/register";
+  if (!expired || user || onAuth) return null;
+  return (
+    <div className="cfm-back no-print" onMouseDown={(e) => e.target === e.currentTarget && dismissExpired()}>
+      <div className="cfm glass" role="alertdialog" aria-modal="true" aria-labelledby="sx-t" aria-describedby="sx-m">
+        <span className="cfm-ic">
+          <Icon name="clock" size={22} />
+        </span>
+        <h2 id="sx-t">Sesi Anda Telah Berakhir</h2>
+        <p id="sx-m">Demi keamanan akun, Anda telah dikeluarkan otomatis. Silakan masuk kembali untuk melanjutkan.</p>
+        <div className="cfm-row">
+          <button type="button" className="btn ghost press" onClick={dismissExpired}>
+            Tutup
+          </button>
+          <button
+            type="button"
+            className="btn press"
+            autoFocus
+            onClick={() => {
+              dismissExpired();
+              nav("/login");
+            }}
+          >
+            Masuk Kembali
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -41,8 +79,9 @@ function AutoShell() {
  * then everything else.
  */
 function RequireAuth({ step }: { step?: "verify" | "onboarding" }) {
-  const { user } = useSession();
-  if (!user) return <Navigate to="/login" replace />;
+  const { user, expired } = useSession();
+  // a session that ended goes back to the landing page (with the notice); a visitor who never signed in goes to sign-in
+  if (!user) return <Navigate to={expired ? "/" : "/login"} replace />;
   if (step === "verify") return user.email_verified ? <Navigate to={homeFor(user)} replace /> : <Outlet />;
   if (!user.email_verified) return <Navigate to="/verify-email" replace />;
   if (step === "onboarding") return user.onboarded ? <Navigate to="/dashboard" replace /> : <Outlet />;

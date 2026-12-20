@@ -45,12 +45,35 @@ export function SiteFooter({ compact }: { compact?: boolean }) {
           <p className="sub">Riset bisnis dan cek penjual online dengan sumber yang bisa ditelusuri.</p>
         </div>
       )}
-      <nav className="sf-links" aria-label="Tautan situs">
-        <Link to="/contoh">Contoh laporan</Link>
-        <Link to="/pricing">Harga</Link>
-        <Link to="/privasi">Kebijakan privasi</Link>
-        <Link to="/syarat">Syarat penggunaan</Link>
-      </nav>
+      {compact ? (
+        <nav className="sf-links" aria-label="Tautan situs">
+          <Link to="/contoh">Contoh laporan</Link>
+          <Link to="/pricing">Harga</Link>
+          <Link to="/privasi">Kebijakan privasi</Link>
+          <Link to="/syarat">Syarat penggunaan</Link>
+        </nav>
+      ) : (
+        <nav className="sf-cols" aria-label="Tautan situs">
+          <div className="sf-col">
+            <b>Produk</b>
+            <Link to="/new/smart">Beli dengan cerdas</Link>
+            <Link to="/new/business">Business Starter</Link>
+            <Link to="/contoh">Contoh laporan</Link>
+            <Link to="/pricing">Harga</Link>
+          </div>
+          <div className="sf-col">
+            <b>Akun</b>
+            <Link to="/login">Masuk</Link>
+            <Link to="/register">Daftar gratis</Link>
+            <Link to="/forgot">Lupa kata sandi</Link>
+          </div>
+          <div className="sf-col">
+            <b>Legal</b>
+            <Link to="/privasi">Kebijakan privasi</Link>
+            <Link to="/syarat">Syarat penggunaan</Link>
+          </div>
+        </nav>
+      )}
       <p className="sf-copy">© {new Date().getFullYear()} Ventra · From Complexity to Clarity.</p>
     </footer>
   );

@@ -70,12 +70,15 @@ export function currentToken(req: FastifyRequest): string | null {
   return tokenOf(req).token;
 }
 
+/**
+ * A browser-session cookie (no Max-Age/Expires): closing the browser ends the sign-in. The server-side record still
+ * expires after SESSION_DAYS, and the web app also ends it when every VENTRA tab was closed (app/session.tsx).
+ */
 export function setSessionCookie(s: Services, reply: FastifyReply, token: string): void {
   reply.setCookie(COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: isProduction(s.config),
-    maxAge: s.config.SESSION_DAYS * 86_400,
     path: "/",
   });
 }

@@ -16,6 +16,8 @@ describe("register, cookie session, CSRF", () => {
     expect(r.status).toBe(201);
     expect(r.body.user.email).toBe("a@example.com");
     expect(String(r.headers["set-cookie"]).toLowerCase()).toContain("httponly");
+    // a browser-session cookie: closing the browser signs the account out
+    expect(String(r.headers["set-cookie"]).toLowerCase()).not.toMatch(/max-age|expires/);
     expect((await c.get("/api/v1/auth/me")).status).toBe(200); // cookie works for reads
     // cookie + no custom header = CSRF blocked
     expect((await c.post("/api/v1/account/onboarding", {})).status).toBe(403);
