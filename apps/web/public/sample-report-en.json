@@ -130,7 +130,7 @@
    "title": "Supplier Investigation",
    "claims": [
     {
-     "text": "Contoh Grosir Aksesoris (Jakarta): CAUTION. Prices and minimum order are documented, but there are few independent reviews — order samples first.",
+     "text": "Sample Accessories Wholesale (Jakarta): CAUTION. Prices and minimum order are documented, but there are few independent reviews — order samples first.",
      "kind": "fact",
      "evidence_ids": [
       "E3",
@@ -256,8 +256,8 @@
    "source_url": null,
    "source_type": "search_result",
    "reliability_tier": "B_reputable",
-   "title": "Contoh: artikel tren aksesoris ponsel 2026",
-   "excerpt": "Penjualan casing dan pelindung layar ponsel terus naik, terutama untuk model ponsel baru dan seri kelas menengah.",
+   "title": "Sample: 2026 phone accessory trends article",
+   "excerpt": "Sales of phone cases and screen protectors keep rising, especially for new phone models and mid-range series.",
    "retrieved_at": "2026-12-18T09:30:00+07:00"
   },
   {
@@ -265,8 +265,8 @@
    "source_url": null,
    "source_type": "search_result",
    "reliability_tier": "C_user_generated",
-   "title": "Contoh: daftar harga casing HP di marketplace",
-   "excerpt": "Casing silikon premium dijual Rp45.000–Rp65.000; casing bening anti-kuning Rp25.000–Rp40.000.",
+   "title": "Sample: phone case price list on a marketplace",
+   "excerpt": "Premium silicone cases sell for Rp45,000–Rp65,000; anti-yellowing clear cases Rp25,000–Rp40,000.",
    "retrieved_at": "2026-12-18T09:30:00+07:00"
   },
   {
@@ -274,8 +274,8 @@
    "source_url": null,
    "source_type": "search_result",
    "reliability_tier": "B_reputable",
-   "title": "Contoh: katalog grosir aksesoris Jakarta",
-   "excerpt": "Harga grosir casing silikon Rp30.000–Rp35.000 per pcs untuk pembelian minimal 20 pcs.",
+   "title": "Sample: Jakarta accessories wholesale catalog",
+   "excerpt": "Wholesale price for silicone cases Rp30,000–Rp35,000 per piece for a minimum order of 20 pieces.",
    "retrieved_at": "2026-12-18T09:30:00+07:00"
   },
   {
@@ -283,8 +283,8 @@
    "source_url": null,
    "source_type": "search_result",
    "reliability_tier": "D_unverified",
-   "title": "Contoh: ulasan pembeli toko grosir",
-   "excerpt": "Pembeli menyebut pengiriman cepat; beberapa ulasan mengeluhkan warna berbeda dari foto.",
+   "title": "Sample: wholesale store buyer reviews",
+   "excerpt": "Buyers mention fast shipping; some reviews complain the colour differs from the photo.",
    "retrieved_at": "2026-12-18T09:30:00+07:00"
   }
  ]

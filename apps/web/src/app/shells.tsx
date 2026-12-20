@@ -2,11 +2,11 @@
  * Persistent shells: the navigation (top bar / sidebar / tab bar) stays mounted; navigating only swaps the page inside
  * it (React Router <Outlet>), so the sidebar never flickers.
  */
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { Brand, Icon, Mark, type IconName } from "../components/Icon";
-import { cx, LS } from "../lib/format";
+import { cx, displayName, LS } from "../lib/format";
 import { cycleTheme, THEME_LABEL, useTheme } from "../lib/theme";
 import { useSession } from "./session";
 import { ConfirmHost, confirmDialog } from "../lib/confirm";
@@ -63,6 +63,7 @@ export function LangButton({ className = "tl tap lang-btn" }: { className?: stri
 
 export function SiteFooter({ compact }: { compact?: boolean }) {
   const t = useT();
+  const { user } = useSession();
   return (
     <footer className={cx("sitefoot", compact && "compact")}>
       {!compact && (
@@ -89,9 +90,19 @@ export function SiteFooter({ compact }: { compact?: boolean }) {
           </div>
           <div className="sf-col">
             <b>{t("Akun", "Account")}</b>
-            <Link to="/login">{t("Masuk", "Sign in")}</Link>
-            <Link to="/register">{t("Daftar gratis", "Sign up free")}</Link>
-            <Link to="/forgot">{t("Lupa kata sandi", "Forgot password")}</Link>
+            {user ? (
+              <>
+                <Link to="/dashboard">{t("Dasbor", "Dashboard")}</Link>
+                <Link to="/history">{t("Riwayat misi", "Mission history")}</Link>
+                <Link to="/settings">{t("Pengaturan", "Settings")}</Link>
+              </>
+            ) : (
+              <>
+                <Link to="/login">{t("Masuk", "Sign in")}</Link>
+                <Link to="/register">{t("Daftar gratis", "Sign up free")}</Link>
+                <Link to="/forgot">{t("Lupa kata sandi", "Forgot password")}</Link>
+              </>
+            )}
           </div>
           <div className="sf-col">
             <b>Legal</b>
@@ -119,11 +130,98 @@ const SECTIONS: [string, string, string][] = [
 
 const navCls = (extra?: string) => ({ isActive }: { isActive: boolean }) => cx("tap", extra, isActive && "on");
 
+/**
+ * Phones and small tablets: everything the desktop bar or sidebar shows in a row opens from one menu button as a sheet
+ * from the bottom (same items, same order), so the top bar keeps only the brand and the main action.
+ */
+function MenuSheet({ open, onClose, label, children }: { open: boolean; onClose(): void; label: string; children: ReactNode }) {
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const back = document.activeElement as HTMLElement | null;
+    panel.current?.querySelector<HTMLElement>("a,button")?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    document.body.classList.add("sheet-open");
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.classList.remove("sheet-open");
+      back?.focus?.();
+    };
+  }, [open, onClose]);
+  if (!open) return null;
+  return createPortal(
+    <div className="msheet-back no-print" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="msheet glass" role="dialog" aria-modal="true" aria-label={label} ref={panel} onClick={(e) => (e.target as HTMLElement).closest("a,[data-close]") && onClose()}>
+        <span className="msheet-grip" aria-hidden="true" />
+        {children}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+function SheetLink({ to, icon, children }: { to: string; icon: IconName; children: ReactNode }) {
+  return (
+    <Link className="sheet-item tap" to={to}>
+      <Icon name={icon} size={20} />
+      <span>{children}</span>
+    </Link>
+  );
+}
+
+/** Language, theme (and sign-out) rows shared by every sheet; they keep the sheet open so the change is visible. */
+function SheetSettings({ withLogout }: { withLogout?: boolean }) {
+  const t = useT();
+  const theme = useTheme();
+  const { lang, setLang } = useLang();
+  const logout = useLogout();
+  return (
+    <>
+      <div className="sheet-sep" />
+      <button type="button" className="sheet-item tap" onClick={() => setLang(lang === "id" ? "en" : "id")}>
+        <Icon name="globe" size={20} />
+        <span>{lang === "id" ? "Bahasa" : "Language"}</span>
+        <span className="sheet-val">{lang === "id" ? "Indonesia" : "English"}</span>
+      </button>
+      <button type="button" className="sheet-item tap" onClick={cycleTheme} data-theme-btn="1">
+        <Icon name="moon" size={20} />
+        <span>{t("Tema", "Theme")}</span>
+        <span className="sheet-val">{THEME_LABEL[theme]}</span>
+      </button>
+      {withLogout && (
+        <button type="button" className="sheet-item tap danger-t" data-close="1" onClick={logout}>
+          <Icon name="logout" size={20} />
+          <span>{t("Keluar", "Sign out")}</span>
+        </button>
+      )}
+    </>
+  );
+}
+
+function useSheet() {
+  const [open, setOpen] = useState(false);
+  const { pathname, hash } = useLocation();
+  useEffect(() => setOpen(false), [pathname, hash]);
+  return { open, show: () => setOpen(true), close: useRef(() => setOpen(false)).current };
+}
+
+function MenuButton({ onClick, className = "iconbtn" }: { onClick(): void; className?: string }) {
+  const t = useT();
+  return (
+    <button type="button" className={className} onClick={onClick} aria-haspopup="dialog" aria-label={t("Buka menu", "Open menu")}>
+      <Icon name="menu" size={20} />
+    </button>
+  );
+}
+
 export function GuestShell() {
   const theme = useTheme();
   const { pathname } = useLocation();
+  const { user } = useSession();
   const onAuth = ["/login", "/register"].includes(pathname) || pathname.startsWith("/oauth-error");
   const t = useT();
+  const sheet = useSheet();
   return (
     <div className="guestshell">
       <nav className="topnav glass" aria-label={t("Navigasi utama", "Main navigation")}>
@@ -137,9 +235,9 @@ export function GuestShell() {
           <NavLink className={navCls("tl sec-link")} to="/pricing">
             {t("Harga", "Pricing")}
           </NavLink>
-          <LangButton />
+          <LangButton className="tl tap lang-btn desk-only" />
           <button
-            className="tl theme tap"
+            className="tl theme tap desk-only"
             onClick={cycleTheme}
             data-theme-btn="1"
             aria-label={t("Ganti tema (sekarang: ", "Change theme (now: ") + THEME_LABEL[theme] + ")"}
@@ -147,18 +245,56 @@ export function GuestShell() {
           >
             <Icon name="moon" size={18} />
           </button>
-          {!onAuth && (
-            <>
-              <Link className="tl tap hide-xs" to="/login">
-                {t("Masuk", "Sign in")}
-              </Link>
-              <Link className="btn sm press" to="/register">
-                {t("Daftar gratis", "Sign up free")}
-              </Link>
-            </>
+          {user ? (
+            <Link className="btn sm press" to="/dashboard">
+              {t("Dasbor", "Dashboard")}
+              <Icon name="arrow" size={16} />
+            </Link>
+          ) : (
+            !onAuth && (
+              <>
+                <Link className="tl tap" to="/login">
+                  {t("Masuk", "Sign in")}
+                </Link>
+                <Link className="btn sm press" to="/register">
+                  <span className="long-t">{t("Daftar gratis", "Sign up free")}</span>
+                  <span className="short-t">{t("Daftar", "Sign up")}</span>
+                </Link>
+              </>
+            )
           )}
+          <MenuButton className="tl tap menu-btn mob-only" onClick={sheet.show} />
         </div>
       </nav>
+      <MenuSheet open={sheet.open} onClose={sheet.close} label={t("Menu", "Menu")}>
+        {SECTIONS.map(([id, idText, enText]) => (
+          <SheetLink key={id} to={"/#" + id} icon={id === "fitur" ? "spark" : id === "faq" ? "chat" : "list"}>
+            {t(idText, enText)}
+          </SheetLink>
+        ))}
+        <SheetLink to="/pricing" icon="tag">
+          {t("Harga", "Pricing")}
+        </SheetLink>
+        <SheetLink to="/contoh" icon="badge">
+          {t("Contoh laporan", "Sample report")}
+        </SheetLink>
+        {user && (
+          <SheetLink to="/dashboard" icon="home">
+            {t("Dasbor", "Dashboard")}
+          </SheetLink>
+        )}
+        <SheetSettings withLogout={!!user} />
+        {!user && !onAuth && (
+          <div className="sheet-cta">
+            <Link className="btn ghost press" to="/login">
+              {t("Masuk", "Sign in")}
+            </Link>
+            <Link className="btn press" to="/register">
+              {t("Daftar gratis", "Sign up free")}
+            </Link>
+          </div>
+        )}
+      </MenuSheet>
       <main className="wrap" id="main">
         <Outlet />
       </main>
@@ -206,6 +342,10 @@ function SideFoot({ children }: { children?: ReactNode }) {
   return (
     <div className="side-foot">
       {children}
+      <Link className="nav-item tap" to="/" title={t("Halaman utama Ventra", "Ventra home page")}>
+        <Icon name="site" />
+        <span className="label">{t("Halaman utama", "Home page")}</span>
+      </Link>
       <button
         className="nav-item tap"
         onClick={() => setLang(lang === "id" ? "en" : "id")}
@@ -228,21 +368,31 @@ function SideFoot({ children }: { children?: ReactNode }) {
   );
 }
 
-function MobileButtons({ children }: { children?: ReactNode }) {
-  const theme = useTheme();
-  const logout = useLogout();
+/** Phone top bar of the app: one menu button; the sheet holds what the desktop sidebar has besides the tab bar items. */
+function MobileMenu({ children }: { children?: ReactNode }) {
   const t = useT();
+  const { user } = useSession();
+  const sheet = useSheet();
   return (
-    <div className="row">
-      {children}
-      <LangButton className="iconbtn lang-mini" />
-      <button className="iconbtn" onClick={cycleTheme} data-theme-btn="1" aria-label={t("Ganti tema (sekarang: ", "Change theme (now: ") + THEME_LABEL[theme] + ")"}>
-        <Icon name="moon" size={18} />
-      </button>
-      <button className="iconbtn" onClick={logout} aria-label={t("Keluar", "Sign out")}>
-        <Icon name="logout" size={18} />
-      </button>
-    </div>
+    <>
+      <MenuButton onClick={sheet.show} />
+      <MenuSheet open={sheet.open} onClose={sheet.close} label={t("Menu akun", "Account menu")}>
+        {user && (
+          <div className="sheet-who">
+            <Icon name="user" size={20} />
+            <span>
+              <strong>{displayName(user)}</strong>
+              {user.email ? <small className="sub">{user.email}</small> : null}
+            </span>
+          </div>
+        )}
+        {children}
+        <SheetLink to="/" icon="site">
+          {t("Halaman utama Ventra", "Ventra home page")}
+        </SheetLink>
+        <SheetSettings withLogout />
+      </MenuSheet>
+    </>
   );
 }
 
@@ -273,16 +423,19 @@ export function UserShell({ children }: { children?: ReactNode } = {}) {
         {/* compact top bar for tablets and phones (the sidebar becomes a bottom tab bar there) */}
         <div className="mtop glass">
           <Brand to="/dashboard" />
-          <MobileButtons>
+          <MobileMenu>
+            <SheetLink to="/pricing" icon="tag">
+              {t("Harga", "Pricing")}
+            </SheetLink>
+            <SheetLink to="/contoh" icon="badge">
+              {t("Contoh laporan", "Sample report")}
+            </SheetLink>
             {admin && (
-              <Link className="iconbtn" to="/admin" aria-label="Admin">
-                <Icon name="grid" size={18} />
-              </Link>
+              <SheetLink to="/admin" icon="grid">
+                {t("Panel admin", "Admin panel")}
+              </SheetLink>
             )}
-            <Link className="iconbtn" to="/pricing" aria-label={t("Harga", "Pricing")}>
-              <Icon name="tag" size={18} />
-            </Link>
-          </MobileButtons>
+          </MobileMenu>
         </div>
         <div id="main">
           {children ?? <Outlet />}
@@ -324,11 +477,11 @@ export function AdminShell({ nav }: { nav: [string, IconName, string, string, bo
       <main className="main">
         <div className="mtop glass">
           {brand}
-          <MobileButtons>
-            <Link className="iconbtn" to="/dashboard" aria-label={t("Kembali ke aplikasi", "Back to the app")}>
-              <Icon name="back" size={18} />
-            </Link>
-          </MobileButtons>
+          <MobileMenu>
+            <SheetLink to="/dashboard" icon="back">
+              {t("Kembali ke aplikasi", "Back to the app")}
+            </SheetLink>
+          </MobileMenu>
         </div>
         <div id="main">
           <Outlet />

@@ -2,7 +2,7 @@
  "report": {
   "type": "smart_purchase",
   "generated_at": "2026-12-18T10:00:00+07:00",
-  "summary": "The original offer is priced at Rp 18.140.000, and there is not yet enough independent evidence to assess it. An alternative from the store Gerai Resmi Contoh costs Rp 16.249.000 in total, which could save you Rp 1.891.000. Three alternatives were found for this product.",
+  "summary": "The original offer is priced at Rp 18.140.000, and there is not yet enough independent evidence to assess it. An alternative from the store Sample Official Store costs Rp 16.249.000 in total, which could save you Rp 1.891.000. Three alternatives were found for this product.",
   "disclaimer": "Sample report with illustrative data to show the format of Ventra's results. Store names, links and sources are fictional.",
   "risk": {
    "status": "insufficient_information",
@@ -113,7 +113,7 @@
    },
    {
     "offer_id": "alt1",
-    "merchant": "Gerai Resmi Contoh",
+    "merchant": "Sample Official Store",
     "url": "https://contoh.example/sumber-24",
     "is_original": false,
     "match_class": "identical",
@@ -230,7 +230,7 @@
     "title": "Executive Summary",
     "claims": [
      {
-      "text": "The original offer is priced at Rp 18.140.000, and there is not yet enough independent evidence to assess it. An alternative from the store Gerai Resmi Contoh costs Rp 16.249.000 in total, which could save you Rp 1.891.000. Three alternatives were found for this product.",
+      "text": "The original offer is priced at Rp 18.140.000, and there is not yet enough independent evidence to assess it. An alternative from the store Sample Official Store costs Rp 16.249.000 in total, which could save you Rp 1.891.000. Three alternatives were found for this product.",
       "kind": "estimate",
       "evidence_ids": [
        "E1",
@@ -400,7 +400,7 @@
     "title": "Alternative Products",
     "claims": [
      {
-      "text": "Gerai Resmi Contoh: Rp 16.249.000 (identical)",
+      "text": "Sample Official Store: Rp 16.249.000 (identical)",
       "kind": "fact",
       "evidence_ids": [
        "E24"
@@ -427,7 +427,7 @@
     "title": "Product Match Comparison",
     "claims": [
      {
-      "text": "Gerai Resmi Contoh: identical; same: brand, model, storage, condition; different: -; unknown: -",
+      "text": "Sample Official Store: identical; same: brand, model, storage, condition; different: -; unknown: -",
       "kind": "fact",
       "evidence_ids": [
        "E24"
@@ -461,7 +461,7 @@
       ]
      },
      {
-      "text": "Gerai Resmi Contoh: total Rp 16.249.000 (minimum estimate)",
+      "text": "Sample Official Store: total Rp 16.249.000 (minimum estimate)",
       "kind": "fact",
       "evidence_ids": [
        "E24"
@@ -503,7 +503,7 @@
       ]
      },
      {
-      "text": "Gerai Resmi Contoh: NOT ENOUGH INFORMATION",
+      "text": "Sample Official Store: NOT ENOUGH INFORMATION",
       "kind": "unknown",
       "evidence_ids": []
      },
@@ -559,7 +559,7 @@
       ]
      },
      {
-      "text": "Gerai Resmi Contoh: shipping not known yet; warranty/returns: not known yet",
+      "text": "Sample Official Store: shipping not known yet; warranty/returns: not known yet",
       "kind": "fact",
       "evidence_ids": [
        "E24"
@@ -658,7 +658,7 @@
   "comparison": {
    "cheaper": [
     {
-     "merchant": "Gerai Resmi Contoh",
+     "merchant": "Sample Official Store",
      "url": "https://contoh.example/sumber-24",
      "total_cost": "16249000",
      "diff_rp": "1891000",
@@ -827,7 +827,7 @@
     "The 5-star rating comes from only 2 reviews, so it is not strong evidence yet.",
     "There is still little information about this seller online, so it cannot be assessed with confidence."
    ],
-   "searched_for": "iPhone 16 Plus 128GB garansi resmi Gerai Resmi Contoh TAM",
+   "searched_for": "iPhone 16 Plus 128GB garansi resmi Sample Official Store TAM",
    "ignored_results": 12,
    "ignored_reasons": [
     "4 because the source is an article/news, not a store",
@@ -850,8 +850,8 @@
     "upload_id": null,
     "source_type": "user_url",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 1",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 1",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:02:51.317960+00:00",
     "confidence": "low",
     "limitations": [
@@ -866,8 +866,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 2",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 2",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:10.821541+00:00",
     "confidence": "low",
     "limitations": [
@@ -881,8 +881,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 3",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 3",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:10.823839+00:00",
     "confidence": "low",
     "limitations": [
@@ -896,8 +896,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 4",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 4",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:10.825213+00:00",
     "confidence": "low",
     "limitations": [
@@ -911,8 +911,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 5",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 5",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:10.826679+00:00",
     "confidence": "low",
     "limitations": [
@@ -926,8 +926,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 6",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 6",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:10.827969+00:00",
     "confidence": "low",
     "limitations": [
@@ -941,8 +941,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 7",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 7",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:10.829217+00:00",
     "confidence": "medium",
     "limitations": [
@@ -957,8 +957,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 8",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 8",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:10.830359+00:00",
     "confidence": "low",
     "limitations": [
@@ -972,8 +972,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 9",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 9",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:10.831794+00:00",
     "confidence": "low",
     "limitations": [
@@ -987,8 +987,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 10",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 10",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:10.833080+00:00",
     "confidence": "low",
     "limitations": [
@@ -1002,8 +1002,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 11",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 11",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:10.834211+00:00",
     "confidence": "medium",
     "limitations": [
@@ -1018,8 +1018,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 12",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 12",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:10.835371+00:00",
     "confidence": "low",
     "limitations": [
@@ -1033,8 +1033,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 13",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 13",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:10.837923+00:00",
     "confidence": "low",
     "limitations": [
@@ -1048,8 +1048,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 14",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 14",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:10.839465+00:00",
     "confidence": "low",
     "limitations": [
@@ -1063,8 +1063,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 15",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 15",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:10.840979+00:00",
     "confidence": "low",
     "limitations": [
@@ -1078,8 +1078,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 16",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 16",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:10.841969+00:00",
     "confidence": "low",
     "limitations": [
@@ -1093,8 +1093,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 17",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 17",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:10.843033+00:00",
     "confidence": "low",
     "limitations": [
@@ -1108,8 +1108,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 18",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 18",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:10.844568+00:00",
     "confidence": "low",
     "limitations": [
@@ -1123,8 +1123,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 19",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 19",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:10.845850+00:00",
     "confidence": "low",
     "limitations": [
@@ -1138,8 +1138,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 20",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 20",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:23.695905+00:00",
     "confidence": "low",
     "limitations": [
@@ -1153,8 +1153,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 21",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 21",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:23.698229+00:00",
     "confidence": "low",
     "limitations": [
@@ -1168,8 +1168,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 22",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 22",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:23.699698+00:00",
     "confidence": "low",
     "limitations": [
@@ -1183,8 +1183,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 23",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 23",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:23.701612+00:00",
     "confidence": "low",
     "limitations": [
@@ -1198,8 +1198,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 24",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 24",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:23.704038+00:00",
     "confidence": "medium",
     "limitations": [
@@ -1214,8 +1214,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 25",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 25",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:23.707049+00:00",
     "confidence": "low",
     "limitations": [
@@ -1229,8 +1229,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 26",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 26",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:23.710399+00:00",
     "confidence": "low",
     "limitations": [
@@ -1244,8 +1244,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 27",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 27",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:23.712996+00:00",
     "confidence": "low",
     "limitations": [
@@ -1259,8 +1259,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 28",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 28",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:23.715340+00:00",
     "confidence": "low",
     "limitations": [
@@ -1274,8 +1274,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 29",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 29",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:03:23.719073+00:00",
     "confidence": "low",
     "limitations": [
@@ -1289,8 +1289,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 30",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 30",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:04:18.858606+00:00",
     "confidence": "low",
     "limitations": [
@@ -1304,8 +1304,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 31",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 31",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:04:18.861899+00:00",
     "confidence": "low",
     "limitations": [
@@ -1319,8 +1319,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 32",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 32",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:04:18.863776+00:00",
     "confidence": "low",
     "limitations": [
@@ -1334,8 +1334,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 33",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 33",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:04:18.866487+00:00",
     "confidence": "low",
     "limitations": [
@@ -1349,8 +1349,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 34",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 34",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:04:18.869318+00:00",
     "confidence": "low",
     "limitations": [
@@ -1364,8 +1364,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 35",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 35",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:04:18.872077+00:00",
     "confidence": "low",
     "limitations": [
@@ -1379,8 +1379,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 36",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 36",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:04:18.873917+00:00",
     "confidence": "low",
     "limitations": [
@@ -1394,8 +1394,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 37",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 37",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:04:18.876255+00:00",
     "confidence": "low",
     "limitations": [
@@ -1409,8 +1409,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 38",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 38",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:04:18.878517+00:00",
     "confidence": "low",
     "limitations": [
@@ -1424,8 +1424,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 39",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 39",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:04:18.881569+00:00",
     "confidence": "low",
     "limitations": [
@@ -1439,8 +1439,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 40",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 40",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:04:18.884655+00:00",
     "confidence": "low",
     "limitations": [
@@ -1454,8 +1454,8 @@
     "upload_id": null,
     "source_type": "search_result",
     "reliability_tier": "D_unverified",
-    "title": "Sumber ilustrasi 41",
-    "excerpt": "Kutipan ilustrasi: harga, rating, dan keterangan toko seperti yang tertulis di sumber. Bukan data nyata.",
+    "title": "Illustrative source 41",
+    "excerpt": "Illustrative excerpt: price, rating and store details as written in the source. Not real data.",
     "retrieved_at": "2026-12-18T09:04:18.887082+00:00",
     "confidence": "low",
     "limitations": [
@@ -1489,9 +1489,9 @@
    "payload": {
     "n": 3,
     "tool": "periksa_penjual",
-    "reason": "Gerai Resmi Contoh is cheaper and labelled official; its track record needs checking before recommending it.",
+    "reason": "Sample Official Store is cheaper and labelled official; its track record needs checking before recommending it.",
     "args": {
-     "nama_toko": "Gerai Resmi Contoh"
+     "nama_toko": "Sample Official Store"
     }
    }
   },

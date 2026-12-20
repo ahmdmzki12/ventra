@@ -222,14 +222,22 @@ export function SamplePage() {
   useTitle(t("Contoh laporan", "Sample report"));
   const { which } = useParams();
   const biz = which === "bisnis";
-  const [data, setData] = useState<Report | null>(null);
+  const file = (biz ? "/sample-report" : "/sample-smart") + (lang === "en" ? "-en" : "") + ".json";
+  // the loaded data remembers its file: after switching tab or language the old sample is never drawn with the new layout
+  const [loaded, setLoaded] = useState<{ file: string; data: Report } | null>(null);
   useEffect(() => {
-    setData(null);
-    const file = (biz ? "/sample-report" : "/sample-smart") + (lang === "en" ? "-en" : "") + ".json";
+    let live = true;
     fetch(file, { credentials: "same-origin" })
-      .then((x) => x.json())
-      .then(setData, () => setData({ error: true }));
-  }, [biz, lang]);
+      .then((x) => (x.ok ? x.json() : Promise.reject(new Error(String(x.status)))))
+      .then(
+        (d: Report) => live && setLoaded({ file, data: (biz ? d?.sections : d?.report?.simple) ? d : { error: true } }),
+        () => live && setLoaded({ file, data: { error: true } }),
+      );
+    return () => {
+      live = false;
+    };
+  }, [file, biz]);
+  const data = loaded?.file === file ? loaded.data : null;
   const tabs = (
     <div className="row">
       <Link className={cx("btn sm press", biz && "ghost")} to="/contoh">

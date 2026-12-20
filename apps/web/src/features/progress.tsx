@@ -6,7 +6,7 @@ import { Icon } from "../components/Icon";
 import { Chip } from "../components/ui";
 import { mmss, safeUrl } from "../lib/format";
 import { toast } from "../lib/toast";
-import { tr, useT } from "../lib/i18n";
+import { lang, tr, useT } from "../lib/i18n";
 
 export interface Step {
   key: string;
@@ -262,6 +262,9 @@ function ActionItem({ mid, a, onChange }: { mid: string; a: Action; onChange(): 
         {t("Alasan agen: ", "Agent's reason: ")}
         {a.why}
       </p>
+      {a.kind === "seller_message" && a.preview && lang() === "en" ? (
+        <p className="sub msg-note">Written in Indonesian, so it is ready to send to the seller.</p>
+      ) : null}
       {a.preview ? <pre className="msg-preview">{a.preview}</pre> : null}
       {["proposed", "failed"].includes(a.status) ? (
         <div className="row">

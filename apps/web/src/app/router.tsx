@@ -1,6 +1,6 @@
 import { useT } from "../lib/i18n";
 import { useEffect } from "react";
-import { createBrowserRouter, Navigate, Outlet, useLocation, useNavigate, useParams } from "react-router";
+import { createBrowserRouter, Link, Navigate, Outlet, useLocation, useNavigate, useParams, useRouteError } from "react-router";
 import { Icon } from "../components/Icon";
 import { Loading, Toaster } from "../components/ui";
 import { installEffects } from "../lib/effects";
@@ -83,10 +83,46 @@ function SessionExpired() {
   );
 }
 
+/** Any page that crashes shows this instead of the developer error screen; the rest of the site keeps working. */
+function CrashPage() {
+  const err = useRouteError();
+  const t = useT();
+  useEffect(() => {
+    console.error(err);
+  }, [err]);
+  return (
+    <div className="page stack">
+      <div className="glass card stack sm nf">
+        <span className="cfm-ic">
+          <Icon name="alert" size={22} />
+        </span>
+        <h1>{t("Terjadi kesalahan di halaman ini", "Something went wrong on this page")}</h1>
+        <p className="sub">
+          {t(
+            "Maaf, halaman ini gagal ditampilkan. Muat ulang halaman, atau kembali ke beranda. Misi dan laporan Anda tetap aman.",
+            "Sorry, this page could not be shown. Reload the page, or go back home. Your missions and reports are safe.",
+          )}
+        </p>
+        <div className="row">
+          <button type="button" className="btn press" onClick={() => location.reload()}>
+            <Icon name="refresh" size={18} />
+            {t("Muat ulang", "Reload")}
+          </button>
+          <Link className="btn ghost press" to="/" reloadDocument>
+            {t("Ke beranda", "Go to home")}
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** The app shell depends on who is looking: signed in -> sidebar, otherwise the public top bar. */
 function AutoShell() {
   const { user } = useSession();
-  return user ? <UserShell /> : <GuestShell />;
+  const { pathname } = useLocation();
+  // the landing page keeps the public layout for everyone (signed-in visitors get a "Dashboard" button there)
+  return user && pathname !== "/" ? <UserShell /> : <GuestShell />;
 }
 
 /**
@@ -125,6 +161,7 @@ function VerifyDone() {
 export const router = createBrowserRouter([
   {
     element: <Root />,
+    errorElement: <CrashPage />,
     children: [
       // bare cards (no navigation)
       {
