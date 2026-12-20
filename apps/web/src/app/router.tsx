@@ -1,5 +1,5 @@
 import { useT } from "../lib/i18n";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { createBrowserRouter, Link, Navigate, Outlet, useLocation, useNavigate, useParams, useRouteError } from "react-router";
 import { Icon } from "../components/Icon";
 import { SplashScreen, Toaster } from "../components/ui";
@@ -14,10 +14,17 @@ import { NotFoundPage, OnboardingPage, PrivacyPage, SamplePage, TermsPage } from
 import { homeFor, useSession } from "./session";
 import { BareShell, BodyExtras, GuestShell, UserShell } from "./shells";
 
+const MIN_SPLASH_MS = 1800;
+
 /** Root: waits for the session, installs page-wide behaviours, jumps to the top when the page changes. */
 function Root() {
   const { booted } = useSession();
   const { pathname } = useLocation();
+  const [minimumSplashElapsed, setMinimumSplashElapsed] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setMinimumSplashElapsed(true), MIN_SPLASH_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
   useEffect(installEffects, []);
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -34,8 +41,8 @@ function Root() {
   return (
     <>
       <BodyExtras />
-      {booted ? <Outlet /> : <SplashScreen />}
-      {booted && <SessionExpired />}
+      {booted && minimumSplashElapsed ? <Outlet /> : <SplashScreen />}
+      {booted && minimumSplashElapsed && <SessionExpired />}
       <Toaster />
     </>
   );
