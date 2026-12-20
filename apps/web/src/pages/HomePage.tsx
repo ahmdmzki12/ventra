@@ -375,7 +375,8 @@ export function HomePage() {
         <div className="lp-hero-text">
           <span className="eyebrow">Agen AI untuk belanja online yang lebih aman</span>
           <h1>
-            Cek penjualnya sebelum <span className="grad-text">membayar.</span>
+            Cek penjualnya <br className="lp-br" />
+            sebelum <span className="grad-text">membayar.</span>
           </h1>
           <p className="lead">Kirim tautan atau screenshot iklan. VENTRA membaca iklan, membandingkan harga di toko lain, dan memeriksa jejak penjual, lalu memberi laporan bersumber dalam hitungan menit.</p>
           <HeroCheck />
