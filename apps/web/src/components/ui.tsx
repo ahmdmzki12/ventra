@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import type { ApiFailure } from "../api/client";
 import { useSession } from "../app/session";
@@ -119,8 +119,37 @@ export function Loading({ text }: { text?: string }) {
 
 export function SplashScreen({ exiting = false }: { exiting?: boolean }) {
   const t = useT();
+  const splashRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const splash = splashRef.current;
+    if (!exiting || !splash) return;
+    const source = splash.querySelector<SVGElement>(".splash-mark");
+    const targets = document.querySelectorAll<SVGElement>(".topnav .brand .mark, .side-head .brand .mark, .mtop .brand .mark");
+    const target = Array.from(targets).find((mark) => {
+      const { width, height } = mark.getBoundingClientRect();
+      return width > 0 && height > 0;
+    });
+    if (!source || !target) return;
+
+    const from = source.getBoundingClientRect();
+    const to = target.getBoundingClientRect();
+    const x = to.left + to.width / 2 - from.left - from.width / 2;
+    const y = to.top + to.height / 2 - from.top - from.height / 2;
+    const scaleX = to.width / from.width;
+    const scaleY = to.height / from.height;
+    const arc = Math.min(52, Math.max(24, window.innerHeight * 0.055));
+    splash.style.setProperty("--flight-x", `${x}px`);
+    splash.style.setProperty("--flight-y", `${y}px`);
+    splash.style.setProperty("--flight-mid-x", `${x * 0.52}px`);
+    splash.style.setProperty("--flight-mid-y", `${y * 0.42 - arc}px`);
+    splash.style.setProperty("--flight-scale-x", `${scaleX}`);
+    splash.style.setProperty("--flight-scale-y", `${scaleY}`);
+    splash.style.setProperty("--flight-mid-scale-x", `${Math.sqrt(scaleX)}`);
+    splash.style.setProperty("--flight-mid-scale-y", `${Math.sqrt(scaleY)}`);
+  }, [exiting]);
   return (
-    <main className={cx("splash", exiting && "is-exiting")} role="status" aria-label={t("Memuat Ventra", "Loading Ventra")}>
+    <main ref={splashRef} className={cx("splash", exiting && "is-exiting")} role="status" aria-label={t("Memuat Ventra", "Loading Ventra")}>
+      <span className="splash-backdrop" aria-hidden="true" />
       <div className="splash-content">
         <Mark className="splash-mark" />
         <span className="splash-word" aria-hidden="true">
