@@ -15,14 +15,13 @@ import { homeFor, useSession } from "./session";
 import { BareShell, BodyExtras, GuestShell, UserShell } from "./shells";
 
 const MIN_SPLASH_MS = 1800;
-const SPLASH_EXIT_MS = 720;
+const SPLASH_EXIT_MS = 850;
 
 /** Root: waits for the session, installs page-wide behaviours, jumps to the top when the page changes. */
 function Root() {
   const { booted } = useSession();
   const { pathname } = useLocation();
   const [minimumSplashElapsed, setMinimumSplashElapsed] = useState(false);
-  const [splashExiting, setSplashExiting] = useState(false);
   const [splashFinished, setSplashFinished] = useState(false);
   const appReady = booted && minimumSplashElapsed;
   useEffect(() => {
@@ -31,80 +30,12 @@ function Root() {
   }, []);
   useEffect(() => {
     if (!appReady || splashFinished) return;
-
-    const splash = document.querySelector<HTMLElement>(".splash");
-    const origin = splash?.querySelector<SVGElement>(".splash-mark");
-    const target = Array.from(document.querySelectorAll<SVGElement>("[data-ventra-brand] .mark")).find((mark) => {
-      const rect = mark.getBoundingClientRect();
-      return rect.width > 0 && rect.height > 0 && getComputedStyle(mark).visibility !== "hidden";
-    });
-    setSplashExiting(true);
-
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setSplashFinished(true);
       return;
     }
-
-    if (!splash || !origin || !target || typeof origin.animate !== "function") {
-      const timer = window.setTimeout(() => setSplashFinished(true), SPLASH_EXIT_MS);
-      return () => window.clearTimeout(timer);
-    }
-
-    const from = origin.getBoundingClientRect();
-    const to = target.getBoundingClientRect();
-    const clone = origin.cloneNode(true) as SVGElement;
-    clone.classList.remove("splash-mark");
-    clone.classList.add("splash-flight-mark");
-    Object.assign(clone.style, {
-      position: "fixed",
-      left: `${from.left}px`,
-      top: `${from.top}px`,
-      width: `${from.width}px`,
-      height: `${from.height}px`,
-      margin: "0",
-      transformOrigin: "top left",
-      zIndex: "110",
-      pointerEvents: "none",
-    });
-    document.body.append(clone);
-
-    const originVisibility = origin.style.visibility;
-    const targetVisibility = target.style.visibility;
-    origin.style.visibility = "hidden";
-    target.style.visibility = "hidden";
-
-    let finished = false;
-    let timer = 0;
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      window.clearTimeout(timer);
-      clone.remove();
-      origin.style.visibility = originVisibility;
-      target.style.visibility = targetVisibility;
-      setSplashFinished(true);
-    };
-    const animation = clone.animate(
-      [
-        { transform: "translate(0, 0) scale(1)" },
-        {
-          transform: `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width}, ${to.height / from.height})`,
-        },
-      ],
-      { duration: SPLASH_EXIT_MS, easing: "cubic-bezier(.22,.8,.25,1)", fill: "forwards" },
-    );
-    animation.onfinish = finish;
-    timer = window.setTimeout(finish, SPLASH_EXIT_MS + 150);
-
-    return () => {
-      window.clearTimeout(timer);
-      animation.cancel();
-      clone.remove();
-      if (!finished) {
-        origin.style.visibility = originVisibility;
-        target.style.visibility = targetVisibility;
-      }
-    };
+    const timer = window.setTimeout(() => setSplashFinished(true), SPLASH_EXIT_MS);
+    return () => window.clearTimeout(timer);
   }, [appReady, splashFinished]);
   useEffect(installEffects, []);
   useEffect(() => {
@@ -122,8 +53,8 @@ function Root() {
   return (
     <>
       <BodyExtras />
-      {appReady && <Outlet />}
-      {!splashFinished && <SplashScreen exiting={splashExiting} />}
+      {appReady && <div className={!splashFinished ? "app-rise" : undefined}><Outlet /></div>}
+      {!splashFinished && <SplashScreen exiting={appReady} />}
       {appReady && splashFinished && <SessionExpired />}
       <Toaster />
     </>

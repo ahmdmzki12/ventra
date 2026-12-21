@@ -341,14 +341,15 @@ body.loading-slow::before{content:"";position:fixed;top:0;left:0;height:3px;widt
 .splash::before{content:"";position:absolute;z-index:-1;width:min(72vw,340px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(127,110,255,.22),rgba(115,238,206,.09) 48%,transparent 72%);filter:blur(12px);animation:splash-ambient 3s ease-in-out infinite alternate}
 .splash-content{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;animation:splash-in .7s cubic-bezier(.2,.9,.3,1) both}
 .splash-mark{width:88px;height:auto;filter:drop-shadow(0 10px 24px var(--glow));animation:splash-mark-in .85s cubic-bezier(.18,.9,.25,1.25) both}
-.splash-flight-mark{display:block;filter:drop-shadow(0 10px 24px var(--glow))}
-.splash-word{font-size:clamp(28px,6vw,40px);font-weight:600;letter-spacing:.015em;animation:splash-word-in .55s .24s ease-out both}
-.splash.is-exiting{pointer-events:none;animation:splash-exit .72s ease-in both}
+.splash-word{display:inline-block;overflow:hidden;white-space:nowrap;font-size:clamp(28px,6vw,40px);font-weight:600;letter-spacing:.015em;clip-path:inset(0 100% 0 0);animation:splash-type .8s steps(6,end) .2s forwards}
+.app-rise{animation:app-rise .8s cubic-bezier(.2,.8,.2,1)}
+.splash.is-exiting{pointer-events:none;animation:splash-curtain-up .8s cubic-bezier(.76,0,.24,1) both}
 @keyframes splash-in{from{opacity:0;transform:translateY(10px)}}
 @keyframes splash-mark-in{0%{opacity:0;transform:scale(.72) rotate(-12deg)}72%{opacity:1;transform:scale(1.08) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
-@keyframes splash-word-in{from{opacity:0;transform:translateY(8px);letter-spacing:.12em}to{opacity:1;transform:translateY(0);letter-spacing:.015em}}
+@keyframes splash-type{to{clip-path:inset(0 0 0 0)}}
+@keyframes app-rise{from{opacity:0;transform:translateY(48px)}to{opacity:1}}
 @keyframes splash-ambient{from{opacity:.55;transform:scale(.82)}to{opacity:1;transform:scale(1.12)}}
-@keyframes splash-exit{to{opacity:0;visibility:hidden}}
+@keyframes splash-curtain-up{to{transform:translateY(-100%)}}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}.press:hover,.press:active,.tap:active{transform:none}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:linear-gradient(145deg,rgba(30,34,62,.96),rgba(18,20,40,.96))}html[data-theme=light] .glass{background:rgba(255,255,255,.96)}}
