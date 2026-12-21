@@ -121,8 +121,6 @@ export function SplashScreen({ exiting = false }: { exiting?: boolean }) {
   const t = useT();
   return (
     <main className={cx("splash", exiting && "is-exiting")} role="status" aria-label={t("Memuat Ventra", "Loading Ventra")}>
-      <span className="splash-curtain splash-curtain-left" aria-hidden="true" />
-      <span className="splash-curtain splash-curtain-right" aria-hidden="true" />
       <div className="splash-content">
         <Mark className="splash-mark" />
         <span className="splash-word" aria-hidden="true">
