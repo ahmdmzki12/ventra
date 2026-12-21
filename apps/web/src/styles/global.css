@@ -337,19 +337,30 @@ table.t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}ta
 /* loading indicator */
 body.loading-slow::before{content:"";position:fixed;top:0;left:0;height:3px;width:40%;z-index:80;background:linear-gradient(90deg,var(--violet),var(--mint));border-radius:0 3px 3px 0;animation:load 1s ease-in-out infinite}
 @keyframes load{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
-.splash{position:fixed;inset:0;z-index:90;isolation:isolate;overflow:hidden;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px}
-.splash::before{content:"";position:absolute;z-index:-1;width:min(72vw,340px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(127,110,255,.22),rgba(115,238,206,.09) 48%,transparent 72%);filter:blur(12px);animation:splash-ambient 3s ease-in-out infinite alternate}
-.splash-content{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;animation:splash-in .7s cubic-bezier(.2,.9,.3,1) both}
+.splash{position:fixed;inset:0;z-index:90;isolation:isolate;overflow:hidden;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:var(--bg)}
+.splash::before{content:"";position:absolute;z-index:3;width:min(72vw,340px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(127,110,255,.24),rgba(115,238,206,.1) 48%,transparent 72%);filter:blur(12px);animation:splash-ambient 3s ease-in-out infinite alternate;pointer-events:none}
+.splash-curtain{position:absolute;top:0;bottom:0;z-index:2;width:50.5%;background-color:var(--bg);box-shadow:inset 0 0 120px rgba(127,110,255,.1)}
+.splash-curtain-left{left:0}
+.splash-curtain-right{right:0}
+.splash-content{position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;gap:14px;animation:splash-in .7s cubic-bezier(.2,.9,.3,1) both}
 .splash-mark{width:88px;height:auto;filter:drop-shadow(0 10px 24px var(--glow));animation:splash-mark-in .85s cubic-bezier(.18,.9,.25,1.25) both}
-.splash-word{display:inline-block;overflow:hidden;white-space:nowrap;font-size:clamp(28px,6vw,40px);font-weight:600;letter-spacing:.015em;clip-path:inset(0 100% 0 0);animation:splash-type .8s steps(6,end) .2s forwards}
-.app-rise{animation:app-rise .8s cubic-bezier(.2,.8,.2,1)}
-.splash.is-exiting{pointer-events:none;animation:splash-curtain-up .8s cubic-bezier(.76,0,.24,1) both}
+.splash-word{display:flex;overflow:hidden;white-space:nowrap;font-size:clamp(28px,6vw,40px);font-weight:600;letter-spacing:.015em}
+.splash-letter{display:inline-block;animation:splash-letter-in .52s cubic-bezier(.16,1,.3,1) both}
+.app-rise{animation:app-rise .9s cubic-bezier(.16,1,.3,1)}
+.splash.is-exiting{background:transparent}
+.splash.is-exiting::before{animation:splash-glow-out .35s ease-out both}
+.splash.is-exiting .splash-content{animation:splash-content-out .42s cubic-bezier(.4,0,.2,1) both}
+.splash.is-exiting .splash-curtain-left{animation:splash-curtain-left .9s cubic-bezier(.65,0,.35,1) both}
+.splash.is-exiting .splash-curtain-right{animation:splash-curtain-right .9s .04s cubic-bezier(.65,0,.35,1) both}
 @keyframes splash-in{from{opacity:0;transform:translateY(10px)}}
 @keyframes splash-mark-in{0%{opacity:0;transform:scale(.72) rotate(-12deg)}72%{opacity:1;transform:scale(1.08) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
-@keyframes splash-type{to{clip-path:inset(0 0 0 0)}}
-@keyframes app-rise{from{opacity:0;transform:translateY(48px)}to{opacity:1}}
+@keyframes splash-letter-in{0%{opacity:0;filter:blur(6px);transform:translateY(14px) rotate(4deg)}72%{opacity:1;filter:blur(0);transform:translateY(-2px) rotate(0)}100%{opacity:1;filter:blur(0);transform:translateY(0)}}
+@keyframes app-rise{from{opacity:0;transform:translateY(64px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes splash-ambient{from{opacity:.55;transform:scale(.82)}to{opacity:1;transform:scale(1.12)}}
-@keyframes splash-curtain-up{to{transform:translateY(-100%)}}
+@keyframes splash-content-out{to{opacity:0;transform:translateY(-18px) scale(.96)}}
+@keyframes splash-glow-out{to{opacity:0;transform:scale(1.18)}}
+@keyframes splash-curtain-left{to{transform:translateX(-102%)}}
+@keyframes splash-curtain-right{to{transform:translateX(102%)}}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}.press:hover,.press:active,.tap:active{transform:none}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:linear-gradient(145deg,rgba(30,34,62,.96),rgba(18,20,40,.96))}html[data-theme=light] .glass{background:rgba(255,255,255,.96)}}

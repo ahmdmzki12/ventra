@@ -121,9 +121,17 @@ export function SplashScreen({ exiting = false }: { exiting?: boolean }) {
   const t = useT();
   return (
     <main className={cx("splash", exiting && "is-exiting")} role="status" aria-label={t("Memuat Ventra", "Loading Ventra")}>
+      <span className="splash-curtain splash-curtain-left" aria-hidden="true" />
+      <span className="splash-curtain splash-curtain-right" aria-hidden="true" />
       <div className="splash-content">
         <Mark className="splash-mark" />
-        <span className="splash-word">Ventra</span>
+        <span className="splash-word" aria-hidden="true">
+          {Array.from("Ventra").map((letter, i) => (
+            <span className="splash-letter" key={i} style={{ animationDelay: `${0.18 + i * 0.075}s` }}>
+              {letter}
+            </span>
+          ))}
+        </span>
       </div>
     </main>
   );

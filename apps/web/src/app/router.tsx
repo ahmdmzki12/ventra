@@ -15,7 +15,7 @@ import { homeFor, useSession } from "./session";
 import { BareShell, BodyExtras, GuestShell, UserShell } from "./shells";
 
 const MIN_SPLASH_MS = 1800;
-const SPLASH_EXIT_MS = 850;
+const SPLASH_EXIT_MS = 1000;
 
 /** Root: waits for the session, installs page-wide behaviours, jumps to the top when the page changes. */
 function Root() {
