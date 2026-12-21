@@ -117,10 +117,10 @@ export function Loading({ text }: { text?: string }) {
   );
 }
 
-export function SplashScreen() {
+export function SplashScreen({ exiting = false }: { exiting?: boolean }) {
   const t = useT();
   return (
-    <main className="splash" role="status" aria-label={t("Memuat Ventra", "Loading Ventra")}>
+    <main className={cx("splash", exiting && "is-exiting")} role="status" aria-label={t("Memuat Ventra", "Loading Ventra")}>
       <div className="splash-content">
         <Mark className="splash-mark" />
         <span className="splash-word">Ventra</span>

@@ -80,7 +80,7 @@ export function Mark({ className }: { className?: string }) {
 
 export function Brand({ to, word = true }: { to: string; word?: boolean }) {
   return (
-    <Link className="brand" to={to} aria-label="Ventra — beranda">
+    <Link className="brand" to={to} aria-label="Ventra — beranda" data-ventra-brand>
       <Mark />
       {word && <span className="word">Ventra</span>}
     </Link>
