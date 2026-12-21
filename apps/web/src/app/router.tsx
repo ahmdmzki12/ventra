@@ -34,8 +34,12 @@ function Root() {
       setSplashFinished(true);
       return;
     }
+    document.body.classList.add("app-entering");
     const timer = window.setTimeout(() => setSplashFinished(true), SPLASH_EXIT_MS);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      document.body.classList.remove("app-entering");
+    };
   }, [appReady, splashFinished]);
   useEffect(installEffects, []);
   useEffect(() => {
@@ -53,7 +57,7 @@ function Root() {
   return (
     <>
       <BodyExtras />
-      {appReady && <div className={!splashFinished ? "app-rise" : undefined}><Outlet /></div>}
+      {appReady && <Outlet />}
       {!splashFinished && <SplashScreen exiting={appReady} />}
       {appReady && splashFinished && <SessionExpired />}
       <Toaster />
