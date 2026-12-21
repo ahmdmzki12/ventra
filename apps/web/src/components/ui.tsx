@@ -124,7 +124,6 @@ export function SplashScreen({ exiting = false }: { exiting?: boolean }) {
       <div className="splash-content">
         <Mark className="splash-mark" />
         <span className="splash-word">Ventra</span>
-        <span className="splash-progress" aria-hidden="true" />
       </div>
     </main>
   );
