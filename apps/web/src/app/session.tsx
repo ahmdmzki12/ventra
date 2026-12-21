@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api, onUnauthenticated } from "../api/client";
 import type { User } from "../api/types";
-import { useLang, type Lang } from "../lib/i18n";
+import { hasSavedLanguagePreference, useLang, type Lang } from "../lib/i18n";
 
 /**
  * Session rules:
@@ -170,8 +170,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     document.body.classList.toggle("guest", !!user?.is_guest);
   }, [user]);
 
-  // Language follows the account: on sign-in a language saved on the account wins over this device's; an account without
-  // one gets this device's. Changing the language while signed in saves it on the account (emails and reports use it).
+  // An explicit account/device choice wins; without one, the browser language remains the default. Changing the language
+  // while signed in saves it on the account (emails and reports use it).
   const { lang, setLang } = useLang();
   const langFor = useRef<string | null>(null);
   const saveLang = useCallback(
@@ -191,7 +191,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (langFor.current === user.id) return;
     langFor.current = user.id;
     if (user.lang && user.lang !== lang) setLang(user.lang);
-    else if (!user.lang) saveLang(lang);
+    else if (!user.lang && hasSavedLanguagePreference()) saveLang(lang);
   }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const u = userRef.current;

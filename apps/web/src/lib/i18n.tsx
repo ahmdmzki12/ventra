@@ -11,6 +11,11 @@ import { LS } from "./format";
 export type Lang = "id" | "en";
 const KEY = "ventra_lang";
 
+export function hasSavedLanguagePreference(): boolean {
+  const saved = LS.get(KEY);
+  return saved === "id" || saved === "en";
+}
+
 function detect(): Lang {
   const saved = LS.get(KEY);
   if (saved === "id" || saved === "en") return saved;
