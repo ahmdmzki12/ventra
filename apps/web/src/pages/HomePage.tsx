@@ -54,12 +54,12 @@ function HeroCheck() {
         type="text"
         inputMode="url"
         autoComplete="off"
-        placeholder={t("Tempel tautan iklan di sini…", "Paste an ad link here…")}
+        placeholder={t("Atau tempel tautan iklan di sini…", "Or paste an ad link here…")}
         value={link}
         onChange={(e) => setLink(e.target.value)}
       />
       <button className="btn press" type="submit">
-        {t("Cek gratis", "Check free")}
+        {t("Cek iklan sekarang", "Check the ad now")}
         <Icon name="arrow" size={18} />
       </button>
     </form>
@@ -364,22 +364,22 @@ const FAQ: [P, P][] = [
   [
     ["Apa itu VENTRA?", "What is VENTRA?"],
     [
-      "VENTRA adalah asisten riset berbasis agen AI. Anda mengirim tautan atau screenshot iklan, lalu VENTRA membaca iklannya, mencari penawaran yang sama di toko lain, memeriksa jejak publik penjual, dan menyusun laporan lengkap dengan sumbernya.",
-      "VENTRA is a research assistant powered by an AI agent. You send an ad link or screenshot; VENTRA reads the ad, looks for the same offer at other stores, checks the seller's public footprint, and writes a report with its sources.",
+      "Ventra membantu orang memeriksa iklan sebelum membeli. Anda mengirim tautan atau screenshot; Ventra membaca informasi yang tersedia, membandingkan toko lain, memeriksa jejak publik penjual, dan menyusun laporan ringkas bersumber.",
+      "Ventra helps people check ads before buying. You send a link or screenshot; Ventra reads the available information, compares other stores, checks the seller's public footprint, and creates a short sourced report.",
     ],
   ],
   [
-    ["Apakah VENTRA bisa menjamin penjual aman?", "Can VENTRA guarantee a seller is safe?"],
+    ["Apakah Ventra bisa menyatakan penjual pasti aman?", "Can Ventra say a seller is definitely safe?"],
     [
-      "Tidak. VENTRA melaporkan apa yang ditunjukkan bukti publik pada saat pengecekan, lengkap dengan tingkat keyakinannya. Keputusan tetap di tangan Anda, dan kami selalu menyarankan memakai metode pembayaran yang terlindungi.",
-      "No. VENTRA reports what public evidence shows at the time of the check, with how confident it is. The decision stays yours, and we always recommend a protected payment method.",
+      "Tidak. Ventra hanya melaporkan indikator risiko dan bukti yang tersedia saat pengecekan. Tidak ada sistem yang bisa menjamin penjual aman. Keputusan dan pembayaran tetap sepenuhnya di tangan Anda.",
+      "No. Ventra reports risk indicators and evidence available at the time of the check. No system can guarantee that a seller is safe. You remain fully responsible for the decision and payment.",
     ],
   ],
   [
     ["Iklan dari mana saja yang bisa dicek?", "Which ads can be checked?"],
     [
-      "Tautan produk dari Tokopedia, Shopee, Lazada, Blibli, dan toko online lain. Untuk iklan di media sosial atau chat, cukup kirim screenshot-nya.",
-      "Product links from Tokopedia, Shopee, Lazada, Blibli, and other online stores. For ads on social media or in chats, just send a screenshot.",
+      "Saat ini diutamakan untuk tautan Shopee, Tokopedia, Lazada, Blibli, dan toko online lain. Untuk iklan Facebook atau percakapan chat, gunakan screenshot.",
+      "At launch, links from Shopee, Tokopedia, Lazada, Blibli, and other online stores are prioritized. For Facebook ads or chat conversations, use a screenshot.",
     ],
   ],
   [
@@ -485,15 +485,15 @@ export function HomePage() {
       <section className="lp-hero">
         <div className="orb" aria-hidden="true" />
         <div className="lp-hero-text">
-          <span className="eyebrow">{t("Agen AI untuk belanja online yang lebih aman", "An AI agent for safer online shopping")}</span>
+          <span className="eyebrow">{t("Bantu cek iklan sebelum membayar", "Help check ads before you pay")}</span>
           <h1>
-            {t("Cek penjualnya", "Check the seller")} <br className="lp-br" />
-            {t("sebelum", "before you")} <span className="grad-text">{t("membayar.", "pay.")}</span>
+            {t("Jangan bayar dulu.", "Do not pay yet.")} <br className="lp-br" />
+            <span className="grad-text">{t("Cek iklan ini.", "Check this ad.")}</span>
           </h1>
           <p className="lead">
             {t(
-              "Kirim tautan atau screenshot iklan. VENTRA membaca iklan, membandingkan harga di toko lain, dan memeriksa jejak penjual, lalu memberi laporan bersumber dalam hitungan menit.",
-              "Send an ad link or screenshot. VENTRA reads the ad, compares prices at other stores, and checks the seller's track record, then gives you a sourced report in minutes.",
+              "Ambil screenshot iklan Facebook atau tempel tautannya. Ventra membantu mengenali tanda risiko, memeriksa penjual, dan mencari toko yang lebih aman.",
+              "Take a screenshot of a Facebook ad or paste its link. Ventra helps spot warning signs, check the seller, and find safer stores.",
             )}
           </p>
           <HeroCheck />
@@ -503,13 +503,16 @@ export function HomePage() {
           </p>
           <ul className="lp-trust">
             <li>
-              <Icon name="check" size={16} /> {t("Gratis 5 misi/bulan", "5 free missions/month")}
+              <Icon name="check" size={16} /> {t("Gratis 5 pengecekan/bulan", "5 free checks/month")}
             </li>
             <li>
               <Icon name="check" size={16} /> {t("Tanpa kartu kredit", "No credit card")}
             </li>
             <li>
               <Icon name="check" size={16} /> {t("Setiap klaim bersumber", "Every claim sourced")}
+            </li>
+            <li>
+              <Icon name="check" size={16} /> {t("Tidak membeli atau membayar untuk Anda", "Never buys or pays on your behalf")}
             </li>
           </ul>
         </div>

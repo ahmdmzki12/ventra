@@ -86,30 +86,30 @@ export function DashboardPage() {
           to="/new/smart"
           icon="shield"
           label={t("Fitur utama", "Main feature")}
-          title={t("Cek penawaran sebelum membayar", "Check an offer before you pay")}
+          title={t("Apakah iklan ini aman?", "Is this ad safe?")}
           desc={t(
-            "Kirim tautan atau screenshot iklan; agen AI memeriksa penjual dan mencari harga yang lebih baik.",
-            "Send a link or screenshot of the ad; the AI agent checks the seller and looks for a better price.",
+            "Ambil screenshot iklan atau tempel tautannya. Ventra bantu mengecek risiko dan cari toko yang lebih aman.",
+            "Take an ad screenshot or paste its link. Ventra helps check risk and find safer stores.",
           )}
           green
         />
         <Tile
           to="/new/business"
           icon="brief"
-          label={t("Fitur tambahan", "Extra feature")}
+          label={t("Untuk pelaku usaha", "For business owners")}
           title="Business Starter"
-          desc={t("Untuk calon penjual: riset peluang, pemasok, dan modal.", "For aspiring sellers: research opportunities, suppliers and capital.")}
+          desc={t("Fitur terpisah untuk menghitung peluang usaha, pemasok, modal, dan titik impas.", "Separate tools for opportunities, suppliers, capital, and break-even analysis.")}
         />
       </div>
       <div className="grid2">
         <div className="glass card stack sm">
           <div className="row sb">
-            <h3>{sub.guest ? t("Kuota tamu", "Guest quota") : t("Kuota bulan ini", "This month's quota")}</h3>
+            <h3>{sub.guest ? t("Kuota tamu", "Guest quota") : t("Pengecekan tersisa bulan ini", "Checks left this month")}</h3>
             <Chip cls="info">{planChip(sub.plan)}</Chip>
           </div>
           <div className="big">
             {sub.remaining}
-            <span className="sub"> {t(`dari ${sub.limit} misi tersisa`, `of ${sub.limit} missions left`)}</span>
+            <span className="sub"> {t(`dari ${sub.limit} pengecekan`, `of ${sub.limit} checks`)}</span>
           </div>
           <div className="bar" role="progressbar" aria-label={t("Kuota tersisa", "Quota left")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
             <i style={{ width: pct + "%" }} />
@@ -143,17 +143,17 @@ export function NewSmartPage() {
     <Page>
       <Header
         eyebrow={t("Beli dengan cerdas", "Smart Purchase")}
-        title={t("Apa yang ingin Anda beli?", "What do you want to buy?")}
-        sub={t("Kirim screenshot atau tautan iklan. Kami periksa penjualnya dan cari penawaran yang sama.", "Send a screenshot or link of the ad. We check the seller and look for the same offer elsewhere.")}
+        title={t("Apakah iklan ini aman?", "Is this ad safe?")}
+        sub={t("Paling mudah: ambil screenshot iklan. Ventra akan membantu mengecek penjual dan mencari produk serupa di marketplace.", "Easiest: take a screenshot of the ad. Ventra will help check the seller and find similar products in marketplaces.")}
       />
       <div className="glass card fields">
         {form.node}
         <ErrBox e={err} />
         <div className="form-foot">
           <button className="btn press" disabled={busy} onClick={() => start(form)}>
-            {t("Periksa sekarang", "Check now")}
+            {t("Cek apakah aman", "Check if it is safe")}
           </button>
-          <span className="sub">{t("Memakai 1 kuota misi. Bisa dibatalkan kapan saja.", "Uses 1 mission from your quota. You can cancel any time.")}</span>
+          <span className="sub">{t("Memakai 1 pengecekan. Bisa dibatalkan kapan saja. Screenshot disimpan maksimal 30 hari.", "Uses 1 check. You can cancel any time. Screenshots are kept for up to 30 days.")}</span>
         </div>
       </div>
       <p className="disclaimer">{disclaimer()}</p>

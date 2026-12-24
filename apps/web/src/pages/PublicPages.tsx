@@ -89,11 +89,11 @@ export function OnboardingPage() {
     ),
     () => (
       <>
-        <h1>{t("Apa yang ingin Anda lakukan?", "What would you like to do?")}</h1>
+        <h1>{t("Mulai dari apa?", "Where would you like to start?")}</h1>
         <p className="sub">{t("Pilih satu untuk memulai sekarang. Fitur lainnya tetap bisa dipakai kapan saja.", "Pick one to start now. The other features stay available any time.")}</p>
         <div className="choices" role="radiogroup" aria-label={t("Tujuan utama", "Main goal")}>
           {choice("business", "brief", t("Mulai bisnis baru", "Start a new business"), t("Riset peluang, pemasok, modal, dan titik impas.", "Research opportunities, suppliers, capital and break-even."))}
-          {choice("smart", "shield", t("Belanja online dengan aman", "Shop online safely"), t("Cek penjual dan bandingkan penawaran sebelum membayar.", "Check sellers and compare offers before you pay."))}
+          {choice("smart", "shield", t("Cek iklan sebelum membayar", "Check an ad before paying"), t("Unggah screenshot atau tempel tautan. Ventra membantu mengecek risiko.", "Upload a screenshot or paste a link. Ventra helps check the risk."))}
           {choice("explore", "home", t("Lihat-lihat dulu", "Just look around"), t("Langsung ke beranda, isi nanti saja.", "Go straight to the home page, fill this in later."))}
         </div>
       </>
@@ -113,8 +113,8 @@ export function OnboardingPage() {
           <div>
             <Chip cls="ok">{t("Beli dengan cerdas", "Smart Purchase")}</Chip>
           </div>
-          <h1>{t("Apa yang ingin Anda beli?", "What do you want to buy?")}</h1>
-          <p className="sub">{t("Kirim screenshot atau tautan iklan. Kami periksa penjualnya dan cari penawaran yang sama.", "Send a screenshot or link of the ad. We check the seller and look for the same offer elsewhere.")}</p>
+          <h1>{t("Apakah iklan ini aman?", "Is this ad safe?")}</h1>
+          <p className="sub">{t("Paling mudah: ambil screenshot iklan. Ventra membantu mengecek penjual dan mencari pilihan yang lebih aman.", "Easiest: take a screenshot of the ad. Ventra helps check the seller and find safer options.")}</p>
           <div className="fields">{forms.smart.node}</div>
         </>
       ),
@@ -144,7 +144,7 @@ export function OnboardingPage() {
   } else {
     next = (
       <button className="btn press" type="button" disabled={busy || starter.busy} onClick={launch}>
-        {goal === "business" ? t("Mulai riset", "Start research") : t("Periksa sekarang", "Check now")}
+        {goal === "business" ? t("Mulai riset", "Start research") : t("Cek apakah aman", "Check if it is safe")}
         <Icon name="arrow" size={18} />
       </button>
     );

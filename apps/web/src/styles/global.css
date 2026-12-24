@@ -571,6 +571,14 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;pad
 .v-high_risk{border-color:var(--bad)}.v-caution{border-color:var(--warn)}
 .lead{font-size:17px;line-height:1.6;margin:0}
 .pmeta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 18px;margin:0;padding:14px 16px;border-radius:18px;background:var(--input)}
+.action-box{padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:var(--input)}
+.action-box p{margin:6px 0 0;line-height:1.55}
+.action-box strong{font-size:16px}
+.action-high_risk{border-color:var(--bad);background:var(--bad-soft)}
+.action-caution{border-color:var(--warn);background:var(--warn-soft)}
+.action-lower_risk{border-color:var(--ok);background:var(--ok-soft)}
+.form-foot .btn,.lp-try .btn,.tile{min-height:48px}
+@media(max-width:600px){body{font-size:16px}.page,.lp-inner{line-height:1.55}.action-box p{font-size:16px}}
 .pmeta div{min-width:0}.pmeta dt{font-size:13px;color:var(--sub)}.pmeta dd{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere}
 details.mini{border-top:1px solid var(--line);padding-top:10px}details.mini summary{cursor:pointer;font-weight:600;color:var(--acc-text)}
 details.mini p,details.mini ol{margin:10px 0 0}.rules li{margin:6px 0;line-height:1.5}

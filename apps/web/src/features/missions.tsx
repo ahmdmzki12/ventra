@@ -244,11 +244,11 @@ export function useSmartForm(): MissionForm {
         <span className="ic">
           <Icon name="upload" size={26} />
         </span>
-        <strong>{t("Unggah screenshot iklan", "Upload a screenshot of the ad")}</strong>
+        <strong>{t("Ambil/unggah screenshot iklan", "Take/upload an ad screenshot")}</strong>
         <span className="sub">
           {t(
-            "Seret ke sini atau ketuk. Bisa dari Facebook, Instagram, WhatsApp, atau marketplace (maks. 5 gambar).",
-            "Drag here or tap. From Facebook, Instagram, WhatsApp or a marketplace (up to 5 images).",
+            "Cara termudah: foto layar iklan lalu ketuk kotak ini. Maks. 5 gambar.",
+            "Easiest: take a picture of the ad screen, then tap this box. Up to 5 images.",
           )}
         </span>
       </div>
@@ -272,7 +272,7 @@ export function useSmartForm(): MissionForm {
         ))}
       </div>
       <div className="field">
-        <label htmlFor="url">{t("Atau tempel tautan produk", "Or paste a product link")}</label>
+        <label htmlFor="url">{t("Tidak punya screenshot? Tempel tautan iklan", "No screenshot? Paste the ad link")}</label>
         <input
           type="text"
           id="url"

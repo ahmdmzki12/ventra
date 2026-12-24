@@ -8,6 +8,7 @@ import { Chip, GuestSignup } from "../components/ui";
 import { cleanExcerpt, isoToLocal, rp, safeUrl, when } from "../lib/format";
 import { ATTR, KIND, MATCH, RISK, SEV } from "../lib/labels";
 import { bi, numLocale, tr, useT } from "../lib/i18n";
+import { toast } from "../lib/toast";
 
 const SRC: Record<string, string> = bi(
   { search_result: "Hasil pencarian web", user_url: "Tautan dari Anda", user_screenshot: "Screenshot dari Anda" } as Record<string, string>,
@@ -272,6 +273,14 @@ function SmartSimple({ r }: { r: Report }) {
   const c = r.comparison ?? { cheaper: [], premium: [], notes: [], max_premium_pct: 30 };
   const st: string = s.status;
   const P = s.product ?? {};
+  const action =
+    st === "high_risk"
+      ? t("Jangan membayar dulu. Simpan bukti iklan dan gunakan toko lain yang lebih jelas.", "Do not pay yet. Save the ad evidence and use another, clearer store.")
+      : st === "caution"
+        ? t("Belum cukup bukti aman. Cek ulang penjual dan bayar hanya lewat sistem resmi.", "Not enough evidence to say it is safe. Recheck the seller and pay only through an official system.")
+        : st === "lower_risk"
+          ? t("Tanda-tandanya tampak lebih aman, tetapi tetap cek harga final dan syarat pengembalian.", "It looks safer on the available evidence, but still check the final price and return terms.")
+          : t("Informasi belum cukup untuk memutuskan. Jangan membayar sampai data penting jelas.", "There is not enough information to decide. Do not pay until important details are clear.");
   const noteFor = (...kws: string[]) => (c.notes ?? []).find((n: string) => kws.some((kw) => n.includes(kw))) ?? t("Belum ditemukan.", "None found yet.");
   const group = (title: string, sub: string, rows: Report[], premium: boolean, empty: string) => (
     <div className="alt-group stack sm">
@@ -319,6 +328,10 @@ function SmartSimple({ r }: { r: Report }) {
             <dd>{P.source || "-"}</dd>
           </div>
         </dl>
+        <div className={"action-box action-" + st} role="note">
+          <strong>{t("Yang sebaiknya Anda lakukan", "What you should do")}</strong>
+          <p>{action}</p>
+        </div>
         {r.summary ? (
           <details className="mini">
             <summary>{t("Ringkasan dari AI", "AI summary")}</summary>
@@ -702,6 +715,35 @@ function PrintOrSignup({ onPrint }: { onPrint(): void }) {
   );
 }
 
+function ShareReport() {
+  const t = useT();
+  async function share() {
+    const url = location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: t("Laporan pemeriksaan Ventra", "Ventra check report"),
+          text: t("Berikut hasil pemeriksaan iklan dari Ventra.", "Here is the ad check report from Ventra."),
+          url,
+        });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      toast(t("Tautan laporan disalin.", "Report link copied."));
+    } catch (e) {
+      if (!(e instanceof DOMException && e.name === "AbortError")) {
+        toast(t("Tautan belum bisa dibagikan.", "The link could not be shared."));
+      }
+    }
+  }
+  return (
+    <button className="btn ghost press" type="button" onClick={share}>
+      <Icon name="external" size={18} />
+      {t("Bagikan hasil", "Share result")}
+    </button>
+  );
+}
+
 export function ReportView({ r, sample }: { r: Report; sample?: boolean }) {
   const { user } = useSession();
   const t = useT();
@@ -733,6 +775,7 @@ export function ReportView({ r, sample }: { r: Report; sample?: boolean }) {
             <Link className="btn ghost press" to="/dashboard">
               {t("Kembali ke beranda", "Back to home")}
             </Link>
+            <ShareReport />
             <PrintOrSignup onPrint={printReport} />
           </div>
         )}
@@ -762,6 +805,7 @@ export function ReportView({ r, sample }: { r: Report; sample?: boolean }) {
           <Link className="btn press" to="/dashboard">
             {t("Kembali ke beranda", "Back to home")}
           </Link>
+          <ShareReport />
           <PrintOrSignup onPrint={() => window.print()} />
         </div>
       )}

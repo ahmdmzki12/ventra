@@ -1,4 +1,5 @@
 import { ProviderError } from "../pipeline/errors.js";
+import { PROMPT_SECURITY_POLICY } from "./prompt-security.js";
 
 export type FetchFn = typeof fetch;
 export type Json = Record<string, unknown>;
@@ -116,7 +117,7 @@ export class GeminiLLM implements LLM {
     const parts: Json[] = images.map((i) => ({ type: "image", mime_type: i.mime, data: i.data.toString("base64") }));
     parts.push({ type: "text", text: user });
     const r = await this.withFallbacks(images.length ? this.visionModel : this.textModel, {
-      system_instruction: `${system}\n\nRespond with a single JSON object only.`,
+      system_instruction: `${system}\n\n${PROMPT_SECURITY_POLICY}\n\nRespond with a single JSON object only.`,
       input: parts,
       generation_config: { temperature: 0.2 },
     });
@@ -135,7 +136,7 @@ export class GeminiLLM implements LLM {
   /** One stateless turn of native function calling (store=false: the whole history is sent each time). */
   async toolTurn(system: string, tools: ToolSpec[], history: Step[]): Promise<Step[]> {
     const r = await this.withFallbacks(this.textModel, {
-      system_instruction: system,
+      system_instruction: `${system}\n\n${PROMPT_SECURITY_POLICY}`,
       input: history,
       store: false,
       generation_config: { temperature: 0.2 },
@@ -169,7 +170,7 @@ export class AnthropicLLM implements LLM {
         this.o.fetch ?? fetch,
         AnthropicLLM.URL,
         { "x-api-key": this.key, "anthropic-version": "2023-06-01" },
-        { model: images.length ? this.visionModel : this.textModel, max_tokens: 3000, system, messages: [{ role: "user", content }] },
+        { model: images.length ? this.visionModel : this.textModel, max_tokens: 3000, system: `${system}\n\n${PROMPT_SECURITY_POLICY}`, messages: [{ role: "user", content }] },
         this.o.timeoutMs ?? 60_000,
       );
     } catch (e) {
