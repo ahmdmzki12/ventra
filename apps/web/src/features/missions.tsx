@@ -33,7 +33,7 @@ export function missionTitle(m: Pick<Mission, "type" | "input">): string {
   return t.length > 70 ? t.slice(0, 70) + "…" : t;
 }
 
-export function MissionList({ list, filtered }: { list: Mission[]; filtered?: boolean }) {
+export function MissionList({ list, filtered, smartOnly, businessOnly }: { list: Mission[]; filtered?: boolean; smartOnly?: boolean; businessOnly?: boolean }) {
   const t = useT();
   // empty states say what to do next; a status filter with no match must not read as "you have no missions"
   if (!list.length) {
@@ -41,10 +41,24 @@ export function MissionList({ list, filtered }: { list: Mission[]; filtered?: bo
       <p className="sub">{t("Tidak ada misi dengan status ini.", "No missions with this status.")}</p>
     ) : (
       <p className="sub">
-        {t("Belum ada misi. Mulai dengan ", "No missions yet. Start with ")}
-        <Link to="/new/smart">{t("cek penawaran", "an offer check")}</Link>
-        {t(" atau ", " or ")}
-        <Link to="/new/business">{t("riset bisnis", "business research")}</Link>.
+        {smartOnly ? (
+          <>
+            {t("Belum ada pengecekan. ", "No checks yet. ")}
+            <Link to="/new/smart">{t("Cek iklan sekarang", "Check an ad now")}</Link>.
+          </>
+        ) : businessOnly ? (
+          <>
+            {t("Belum ada riset bisnis. ", "No business research yet. ")}
+            <Link to="/new/business">{t("Mulai riset", "Start research")}</Link>.
+          </>
+        ) : (
+          <>
+            {t("Belum ada misi. Mulai dengan ", "No missions yet. Start with ")}
+            <Link to="/new/smart">{t("cek penawaran", "an offer check")}</Link>
+            {t(" atau ", " or ")}
+            <Link to="/new/business">{t("riset bisnis", "business research")}</Link>.
+          </>
+        )}
       </p>
     );
   }

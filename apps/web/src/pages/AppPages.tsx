@@ -77,15 +77,20 @@ export function DashboardPage() {
   const { sub, ms } = data;
   // the bar shows what is left, matching the big number next to it
   const pct = sub.limit ? Math.max(0, Math.min(100, Math.round((sub.remaining / sub.limit) * 100))) : 0;
+  const smartGoal = user.goal === "smart";
+  const businessGoal = user.goal === "business";
+  const smartMissions = ms.filter((m) => m.type === "smart_purchase");
+  const businessMissions = ms.filter((m) => m.type === "business_starter");
+  const recent = smartGoal ? smartMissions : businessGoal ? businessMissions : ms;
   return (
     <Page>
       <Header eyebrow={t("Beranda", "Home")} title={t("Halo, ", "Hi, ") + displayName(user)} sub={t("Apa yang ingin Anda putuskan hari ini?", "What do you want to decide today?")} />
       {!user.name && !user.is_guest ? <NameCard /> : null}
-      <div className="grid2">
+      {smartGoal ? (
         <Tile
           to="/new/smart"
           icon="shield"
-          label={t("Fitur utama", "Main feature")}
+          label={t("Pemeriksaan iklan", "Ad check")}
           title={t("Apakah iklan ini aman?", "Is this ad safe?")}
           desc={t(
             "Ambil screenshot iklan atau tempel tautannya. Ventra bantu mengecek risiko dan cari toko yang lebih aman.",
@@ -93,41 +98,60 @@ export function DashboardPage() {
           )}
           green
         />
+      ) : businessGoal ? (
         <Tile
           to="/new/business"
           icon="brief"
           label={t("Untuk pelaku usaha", "For business owners")}
-          title="Business Starter"
-          desc={t("Fitur terpisah untuk menghitung peluang usaha, pemasok, modal, dan titik impas.", "Separate tools for opportunities, suppliers, capital, and break-even analysis.")}
+          title={t("Mulai riset bisnis", "Start business research")}
+          desc={t("Hitung peluang, pemasok, modal, margin, dan titik impas dalam satu laporan.", "Calculate opportunities, suppliers, capital, margin, and break-even in one report.")}
         />
-      </div>
+      ) : (
+        <div className="grid2">
+          <Tile
+            to="/new/smart"
+            icon="shield"
+            label={t("Pemeriksaan iklan", "Ad check")}
+            title={t("Apakah iklan ini aman?", "Is this ad safe?")}
+            desc={t("Ambil screenshot atau tempel tautan iklan sebelum membayar.", "Upload a screenshot or paste an ad link before paying.")}
+            green
+          />
+          <Tile
+            to="/new/business"
+            icon="brief"
+            label={t("Untuk pelaku usaha", "For business owners")}
+            title="Business Starter"
+            desc={t("Riset peluang usaha, pemasok, modal, dan titik impas.", "Research opportunities, suppliers, capital, and break-even.")}
+          />
+        </div>
+      )}
       <div className="grid2">
         <div className="glass card stack sm">
           <div className="row sb">
-            <h3>{sub.guest ? t("Kuota tamu", "Guest quota") : t("Pengecekan tersisa bulan ini", "Checks left this month")}</h3>
+            <h3>{sub.guest ? t("Kuota tamu", "Guest quota") : businessGoal ? t("Riset tersisa bulan ini", "Research left this month") : t("Pengecekan tersisa bulan ini", "Checks left this month")}</h3>
             <Chip cls="info">{planChip(sub.plan)}</Chip>
           </div>
           <div className="big">
             {sub.remaining}
-            <span className="sub"> {t(`dari ${sub.limit} pengecekan`, `of ${sub.limit} checks`)}</span>
+            <span className="sub"> {businessGoal ? t(`dari ${sub.limit} riset`, `of ${sub.limit} research missions`) : t(`dari ${sub.limit} pengecekan`, `of ${sub.limit} checks`)}</span>
           </div>
           <div className="bar" role="progressbar" aria-label={t("Kuota tersisa", "Quota left")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
             <i style={{ width: pct + "%" }} />
           </div>
           {sub.guest ? (
             <p className="sub" data-small="1">
-              {t("Akun tamu: 1 misi, tanpa ekspor PDF. ", "Guest account: 1 mission, no PDF export. ")}
+              {t("Akun tamu: 1 pengecekan, tanpa ekspor PDF. ", "Guest account: 1 check, no PDF export. ")}
               <GuestSignup text={t("Daftar gratis", "Sign up free")} />
-              {t(" untuk 5 misi per bulan dan laporan PDF.", " for 5 missions a month and PDF reports.")}
+              {t(" untuk 5 pengecekan per bulan dan laporan PDF.", " for 5 checks a month and PDF reports.")}
             </p>
           ) : null}
         </div>
         <div className="glass card sm">
           <div className="row sb">
-            <h3>{t("Misi terakhir", "Recent missions")}</h3>
-            {ms.length > 0 && <Link to="/history">{t("Lihat semua", "See all")}</Link>}
+            <h3>{t("Aktivitas terakhir", "Recent activity")}</h3>
+            {recent.length > 0 && <Link to="/history">{t("Lihat semua", "See all")}</Link>}
           </div>
-          <MissionList list={ms.slice(0, 4)} />
+          <MissionList list={recent.slice(0, 4)} smartOnly={smartGoal} businessOnly={businessGoal} />
         </div>
       </div>
     </Page>
