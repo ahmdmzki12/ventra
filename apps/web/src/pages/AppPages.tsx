@@ -77,11 +77,12 @@ export function DashboardPage() {
   const { sub, ms } = data;
   // the bar shows what is left, matching the big number next to it
   const pct = sub.limit ? Math.max(0, Math.min(100, Math.round((sub.remaining / sub.limit) * 100))) : 0;
-  const smartGoal = user.goal === "smart";
   const businessGoal = user.goal === "business";
+  const bothGoals = user.goal === "both";
+  const smartGoal = !businessGoal && !bothGoals;
   const smartMissions = ms.filter((m) => m.type === "smart_purchase");
   const businessMissions = ms.filter((m) => m.type === "business_starter");
-  const recent = smartGoal ? smartMissions : businessGoal ? businessMissions : ms;
+  const recent = businessGoal ? businessMissions : bothGoals ? ms : smartMissions;
   return (
     <Page>
       <Header eyebrow={t("Beranda", "Home")} title={t("Halo, ", "Hi, ") + displayName(user)} sub={t("Apa yang ingin Anda putuskan hari ini?", "What do you want to decide today?")} />
@@ -106,7 +107,7 @@ export function DashboardPage() {
           title={t("Mulai riset bisnis", "Start business research")}
           desc={t("Hitung peluang, pemasok, modal, margin, dan titik impas dalam satu laporan.", "Calculate opportunities, suppliers, capital, margin, and break-even in one report.")}
         />
-      ) : (
+      ) : bothGoals ? (
         <div className="grid2">
           <Tile
             to="/new/smart"
@@ -124,6 +125,15 @@ export function DashboardPage() {
             desc={t("Riset peluang usaha, pemasok, modal, dan titik impas.", "Research opportunities, suppliers, capital, and break-even.")}
           />
         </div>
+      ) : (
+        <Tile
+          to="/new/smart"
+          icon="shield"
+          label={t("Pemeriksaan iklan", "Ad check")}
+          title={t("Apakah iklan ini aman?", "Is this ad safe?")}
+          desc={t("Ambil screenshot atau tempel tautan iklan sebelum membayar.", "Upload a screenshot or paste an ad link before paying.")}
+          green
+        />
       )}
       <div className="grid2">
         <div className="glass card stack sm">
