@@ -162,6 +162,23 @@ export function DashboardPage() {
         />
       )}
       {bothGoals ? buyerGuide : null}
+      {smartGoal ? (
+        <Link className="other-feature-link" to="/new/business">
+          <span>
+            {t("Punya rencana membuka usaha?", "Planning to start a business?")}
+            <strong>{t("Lihat Business Starter", "Explore Business Starter")}</strong>
+          </span>
+          <Icon name="arrow" size={18} />
+        </Link>
+      ) : businessGoal ? (
+        <Link className="other-feature-link" to="/new/smart">
+          <span>
+            {t("Menerima iklan yang mencurigakan?", "Received a suspicious ad?")}
+            <strong>{t("Cek iklannya sebelum membayar", "Check it before paying")}</strong>
+          </span>
+          <Icon name="arrow" size={18} />
+        </Link>
+      ) : null}
       <div className="grid2">
         <div className="glass card stack sm">
           <div className="row sb">

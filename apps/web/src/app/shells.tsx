@@ -406,8 +406,7 @@ export function UserShell({ children }: { children?: ReactNode } = {}) {
   const t = useT();
   const admin = !!user?.is_admin;
   const businessOnly = user?.goal === "business";
-  const bothGoals = user?.goal === "both";
-  const smartOnly = !businessOnly && !bothGoals;
+  const smartOnly = !businessOnly;
   return (
     <div className="shell">
       <aside className={cx("side glass", collapsed && "collapsed")} aria-label="Menu">
@@ -417,8 +416,8 @@ export function UserShell({ children }: { children?: ReactNode } = {}) {
         </div>
         <nav className="side-nav">
           <SideItem to="/dashboard" icon="home" text={smartOnly ? t("Panduan belanja", "Shopping guide") : t("Beranda", "Home")} short={smartOnly ? t("Panduan", "Guide") : t("Beranda", "Home")} />
-          {!businessOnly && <SideItem to="/new/smart" icon="shield" text={t("Cek iklan", "Check ad")} short={t("Cek iklan", "Check")} />}
-          {(businessOnly || bothGoals) && <SideItem to="/new/business" icon="brief" text={t("Mulai bisnis", "Start a business")} short={t("Bisnis", "Business")} />}
+          <SideItem to="/new/smart" icon="shield" text={t("Cek iklan", "Check ad")} short={t("Cek iklan", "Check")} />
+          <SideItem to="/new/business" icon="brief" text={t("Business Starter", "Business Starter")} short={t("Bisnis", "Business")} />
           <SideItem to="/history" icon="clock" text={t("Riwayat", "History")} short={t("Riwayat", "History")} />
           <SideItem to="/pricing" icon="tag" text={t("Harga", "Pricing")} short={t("Harga", "Pricing")} extra="hide-m" />
           <SideItem to="/settings" icon="sliders" text={t("Pengaturan", "Settings")} short={t("Akun", "Account")} />

@@ -243,6 +243,9 @@ details.more .fields{padding:2px 0 18px}
 .buyer-warning ul{margin:0;padding-left:22px;font-size:16px;line-height:1.55}
 .buyer-warning li{margin:0 0 8px}
 .buyer-warning p{margin:0;padding:12px 14px;border-radius:14px;background:var(--warn-soft);font-size:16px;line-height:1.5}
+.other-feature-link{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;border:1px solid var(--line);border-radius:18px;background:var(--input);color:var(--text);text-decoration:none;font-size:16px;line-height:1.5}
+.other-feature-link strong{display:block;color:var(--acc-text)}
+.other-feature-link:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .stepn{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--acc-soft);color:var(--acc-text);margin-bottom:10px}
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch}
 @media(max-width:960px){.plans{grid-template-columns:minmax(0,1fr);max-width:520px;margin:0 auto;width:100%}}
