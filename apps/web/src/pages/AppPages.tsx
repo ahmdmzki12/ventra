@@ -83,23 +83,49 @@ export function DashboardPage() {
   const smartMissions = ms.filter((m) => m.type === "smart_purchase");
   const businessMissions = ms.filter((m) => m.type === "business_starter");
   const recent = businessGoal ? businessMissions : bothGoals ? ms : smartMissions;
+  const buyerGuide = (
+    <div className="buyer-dashboard stack">
+      <section className="glass card buyer-start">
+        <span className="eyebrow">{t("Sebelum membayar", "Before you pay")}</span>
+        <h2>{t("Ada iklan yang membuat Anda ragu?", "Unsure about an ad you saw?")}</h2>
+        <p>{t("Kirim screenshot iklan atau tautannya. Ventra membantu memeriksa tanda risiko dan mencari pilihan di marketplace.", "Send a screenshot or link. Ventra helps check warning signs and find marketplace options.")}</p>
+        <Link className="btn press buyer-start-btn" to="/new/smart">
+          <Icon name="shield" size={20} />
+          {t("Periksa iklan sekarang", "Check an ad now")}
+          <Icon name="arrow" size={18} />
+        </Link>
+        <small>{t("Tidak perlu mengisi data toko. Screenshot iklan saja cukup untuk memulai.", "No need to enter store details. An ad screenshot is enough to get started.")}</small>
+      </section>
+      <div className="grid2 buyer-info-grid">
+        <section className="glass card stack sm">
+          <h2>{t("Cara memakai Ventra", "How to use Ventra")}</h2>
+          <ol className="buyer-steps">
+            <li><b>{t("1. Ambil screenshot", "1. Take a screenshot")}</b><span>{t("Tampilkan iklan, harga, nama toko, dan percakapan jika ada.", "Include the ad, price, store name, and conversation if available.")}</span></li>
+            <li><b>{t("2. Kirim untuk diperiksa", "2. Send it for a check")}</b><span>{t("Tekan tombol pemeriksaan di atas. Ventra akan mencari informasi dan toko pembanding.", "Use the check button above. Ventra will look for information and other stores.")}</span></li>
+            <li><b>{t("3. Baca saran sebelum bayar", "3. Read the advice before paying")}</b><span>{t("Jika ada keraguan atau data kurang, jangan terburu-buru mengirim uang.", "If there are concerns or missing details, do not rush to send money.")}</span></li>
+          </ol>
+        </section>
+        <section className="glass card stack sm buyer-warning">
+          <h2>{t("Berhenti dan cek lagi jika…", "Pause and check again if…")}</h2>
+          <ul>
+            <li>{t("Penjual mendesak Anda segera membayar.", "The seller pressures you to pay immediately.")}</li>
+            <li>{t("Anda diminta transfer ke rekening pribadi di luar aplikasi marketplace.", "You are asked to transfer outside the marketplace app.")}</li>
+            <li>{t("Ada yang meminta PIN, kata sandi, atau kode OTP.", "Anyone asks for your PIN, password, or one-time code.")}</li>
+          </ul>
+          <p>{t("Jangan pernah berikan PIN, kata sandi, atau kode OTP kepada siapa pun. Untuk pembelian di marketplace, gunakan pembayaran resmi di aplikasinya.", "Never share your PIN, password, or one-time code. For marketplace purchases, use its official in-app checkout.")}</p>
+        </section>
+      </div>
+    </div>
+  );
   return (
     <Page>
-      <Header eyebrow={t("Beranda", "Home")} title={t("Halo, ", "Hi, ") + displayName(user)} sub={t("Apa yang ingin Anda putuskan hari ini?", "What do you want to decide today?")} />
+      <Header
+        eyebrow={smartGoal ? t("Panduan belanja aman", "Safer shopping guide") : t("Beranda", "Home")}
+        title={t("Halo, ", "Hi, ") + displayName(user)}
+        sub={smartGoal ? t("Sebelum membeli dari iklan, periksa dulu. Kami bantu langkah demi langkah.", "Before buying from an ad, check it first. We will guide you step by step.") : t("Apa yang ingin Anda putuskan hari ini?", "What do you want to decide today?")}
+      />
       {!user.name && !user.is_guest ? <NameCard /> : null}
-      {smartGoal ? (
-        <Tile
-          to="/new/smart"
-          icon="shield"
-          label={t("Pemeriksaan iklan", "Ad check")}
-          title={t("Apakah iklan ini aman?", "Is this ad safe?")}
-          desc={t(
-            "Ambil screenshot iklan atau tempel tautannya. Ventra bantu mengecek risiko dan cari toko yang lebih aman.",
-            "Take an ad screenshot or paste its link. Ventra helps check risk and find safer stores.",
-          )}
-          green
-        />
-      ) : businessGoal ? (
+      {smartGoal ? buyerGuide : businessGoal ? (
         <Tile
           to="/new/business"
           icon="brief"
@@ -135,6 +161,7 @@ export function DashboardPage() {
           green
         />
       )}
+      {bothGoals ? buyerGuide : null}
       <div className="grid2">
         <div className="glass card stack sm">
           <div className="row sb">

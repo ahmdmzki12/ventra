@@ -416,7 +416,7 @@ export function UserShell({ children }: { children?: ReactNode } = {}) {
           {toggle}
         </div>
         <nav className="side-nav">
-          <SideItem to="/dashboard" icon="home" text={t("Beranda", "Home")} short={t("Beranda", "Home")} />
+          <SideItem to="/dashboard" icon="home" text={smartOnly ? t("Panduan belanja", "Shopping guide") : t("Beranda", "Home")} short={smartOnly ? t("Panduan", "Guide") : t("Beranda", "Home")} />
           {!businessOnly && <SideItem to="/new/smart" icon="shield" text={t("Cek iklan", "Check ad")} short={t("Cek iklan", "Check")} />}
           {(businessOnly || bothGoals) && <SideItem to="/new/business" icon="brief" text={t("Mulai bisnis", "Start a business")} short={t("Bisnis", "Business")} />}
           <SideItem to="/history" icon="clock" text={t("Riwayat", "History")} short={t("Riwayat", "History")} />
