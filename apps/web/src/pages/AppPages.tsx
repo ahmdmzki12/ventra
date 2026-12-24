@@ -62,8 +62,8 @@ function NameCard() {
 
 export function DashboardPage() {
   const t = useT();
-  useTitle(t("Beranda", "Home"));
   const { user } = useSession();
+  useTitle(user?.goal === "business" ? t("Rencana usaha", "Business plan") : user?.goal === "smart" ? t("Panduan belanja", "Shopping guide") : t("Beranda", "Home"));
   const [data, setData] = useState<{ sub: Subscription; ms: Mission[] } | null>(null);
   const [err, setErr] = useState<ApiFailure | null>(null);
   useEffect(() => {
@@ -117,23 +117,48 @@ export function DashboardPage() {
       </div>
     </div>
   );
+  const businessGuide = (
+    <div className="business-dashboard stack">
+      <section className="glass card business-start">
+        <span className="eyebrow">{t("Business Starter · Untuk pelaku usaha", "Business Starter · For business owners")}</span>
+        <h2>{t("Punya ide usaha? Susun rencana awalnya.", "Have a business idea? Build an initial plan.")}</h2>
+        <p>{t("Ceritakan produk atau jasa, modal, dan lokasi. Ventra membantu meriset peluang serta pemasok, lalu membuat perkiraan biaya dan titik impas berdasarkan informasi yang ditemukan.", "Describe your product or service, starting capital, and location. Ventra helps research opportunities and suppliers, then estimates costs and break-even from the information it finds.")}</p>
+        <Link className="btn press business-start-btn" to="/new/business">
+          <Icon name="brief" size={20} />
+          {t("Mulai riset usaha", "Start business research")}
+          <Icon name="arrow" size={18} />
+        </Link>
+        <small>{t("Hasil adalah perkiraan, bukan jaminan keuntungan. Periksa kembali sumber dan biaya sebelum mengambil keputusan.", "Results are estimates, not a promise of profit. Check sources and costs before making decisions.")}</small>
+      </section>
+      <div className="grid2 business-info-grid">
+        <section className="glass card stack sm">
+          <h2>{t("Apa yang perlu disiapkan?", "What should you prepare?")}</h2>
+          <ol className="business-steps">
+            <li><b>{t("1. Ide produk atau jasa", "1. Product or service idea")}</b><span>{t("Contoh: makanan rumahan, pakaian, atau jasa di kota Anda.", "For example: home-cooked food, clothing, or a service in your city.")}</span></li>
+            <li><b>{t("2. Perkiraan modal awal", "2. Estimated starting capital")}</b><span>{t("Masukkan jumlah yang memang Anda pertimbangkan untuk usaha.", "Enter the amount you are actually considering investing.")}</span></li>
+            <li><b>{t("3. Lokasi dan kebutuhan", "3. Location and preferences")}</b><span>{t("Lokasi membantu pencarian pemasok. Preferensi tambahan boleh dikosongkan.", "Location helps with supplier research. Additional preferences are optional.")}</span></li>
+          </ol>
+        </section>
+        <section className="glass card stack sm business-note">
+          <h2>{t("Gunakan hasil sebagai bahan pertimbangan", "Use results as a starting point")}</h2>
+          <ul>
+            <li>{t("Periksa langsung harga, ongkir, dan ketersediaan dari pemasok.", "Confirm supplier prices, shipping, and availability directly.")}</li>
+            <li>{t("Perkiraan penjualan dan titik impas bergantung pada asumsi yang dicantumkan.", "Sales and break-even estimates depend on the stated assumptions.")}</li>
+            <li>{t("Jangan mengirim uang ke pemasok sebelum memeriksa identitas dan ketentuannya.", "Do not send money to a supplier before checking their identity and terms.")}</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
   return (
     <Page>
       <Header
-        eyebrow={smartGoal ? t("Panduan belanja aman", "Safer shopping guide") : t("Beranda", "Home")}
+        eyebrow={smartGoal ? t("Panduan belanja aman", "Safer shopping guide") : businessGoal ? t("Panduan memulai usaha", "Business planning guide") : t("Beranda", "Home")}
         title={t("Halo, ", "Hi, ") + displayName(user)}
-        sub={smartGoal ? t("Sebelum membeli dari iklan, periksa dulu. Kami bantu langkah demi langkah.", "Before buying from an ad, check it first. We will guide you step by step.") : t("Apa yang ingin Anda putuskan hari ini?", "What do you want to decide today?")}
+        sub={smartGoal ? t("Sebelum membeli dari iklan, periksa dulu. Kami bantu langkah demi langkah.", "Before buying from an ad, check it first. We will guide you step by step.") : businessGoal ? t("Riset peluang dan rencanakan modal usaha dengan lebih terarah.", "Research opportunities and plan your business capital with more clarity.") : t("Apa yang ingin Anda putuskan hari ini?", "What do you want to decide today?")}
       />
       {!user.name && !user.is_guest ? <NameCard /> : null}
-      {smartGoal ? buyerGuide : businessGoal ? (
-        <Tile
-          to="/new/business"
-          icon="brief"
-          label={t("Untuk pelaku usaha", "For business owners")}
-          title={t("Mulai riset bisnis", "Start business research")}
-          desc={t("Hitung peluang, pemasok, modal, margin, dan titik impas dalam satu laporan.", "Calculate opportunities, suppliers, capital, margin, and break-even in one report.")}
-        />
-      ) : bothGoals ? (
+      {smartGoal ? buyerGuide : businessGoal ? businessGuide : bothGoals ? (
         <div className="grid2">
           <Tile
             to="/new/smart"
@@ -194,15 +219,15 @@ export function DashboardPage() {
           </div>
           {sub.guest ? (
             <p className="sub" data-small="1">
-              {t("Akun tamu: 1 pengecekan, tanpa ekspor PDF. ", "Guest account: 1 check, no PDF export. ")}
+              {businessGoal ? t("Akun tamu: 1 riset, tanpa ekspor PDF. ", "Guest account: 1 research run, no PDF export. ") : t("Akun tamu: 1 pengecekan, tanpa ekspor PDF. ", "Guest account: 1 check, no PDF export. ")}
               <GuestSignup text={t("Daftar gratis", "Sign up free")} />
-              {t(" untuk 5 pengecekan per bulan dan laporan PDF.", " for 5 checks a month and PDF reports.")}
+              {businessGoal ? t(" untuk 5 riset per bulan dan laporan PDF.", " for 5 research runs a month and PDF reports.") : t(" untuk 5 pengecekan per bulan dan laporan PDF.", " for 5 checks a month and PDF reports.")}
             </p>
           ) : null}
         </div>
         <div className="glass card sm">
           <div className="row sb">
-            <h3>{t("Aktivitas terakhir", "Recent activity")}</h3>
+            <h3>{businessGoal ? t("Riset bisnis terakhir", "Recent business research") : t("Aktivitas terakhir", "Recent activity")}</h3>
             {recent.length > 0 && <Link to="/history">{t("Lihat semua", "See all")}</Link>}
           </div>
           <MissionList list={recent.slice(0, 4)} smartOnly={smartGoal} businessOnly={businessGoal} />

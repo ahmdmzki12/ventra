@@ -243,6 +243,19 @@ details.more .fields{padding:2px 0 18px}
 .buyer-warning ul{margin:0;padding-left:22px;font-size:16px;line-height:1.55}
 .buyer-warning li{margin:0 0 8px}
 .buyer-warning p{margin:0;padding:12px 14px;border-radius:14px;background:var(--warn-soft);font-size:16px;line-height:1.5}
+.business-dashboard{gap:22px}
+.business-start{display:flex;flex-direction:column;align-items:flex-start;gap:14px;border-color:var(--acc)}
+.business-start h2,.business-info-grid h2{margin:0;font-size:clamp(21px,2.4vw,27px);line-height:1.2}
+.business-start p{margin:0;max-width:820px;font-size:18px;line-height:1.55}
+.business-start small{font-size:15px;color:var(--sub);line-height:1.5}
+.business-start-btn{min-height:56px;padding:0 22px;font-size:17px}
+.business-steps{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.business-steps li{display:flex;flex-direction:column;gap:4px;padding-top:14px;border-top:1px solid var(--line);font-size:16px;line-height:1.5}
+.business-steps li:first-child{padding-top:0;border-top:0}
+.business-steps li span{color:var(--sub)}
+.business-note{border-color:var(--acc)}
+.business-note ul{margin:0;padding-left:22px;font-size:16px;line-height:1.55}
+.business-note li{margin:0 0 8px}
 .other-feature-link{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;border:1px solid var(--line);border-radius:18px;background:var(--input);color:var(--text);text-decoration:none;font-size:16px;line-height:1.5}
 .other-feature-link strong{display:block;color:var(--acc-text)}
 .other-feature-link:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
