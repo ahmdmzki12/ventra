@@ -109,11 +109,16 @@ export class Repo {
     await this.db.update(users).set({ name }).where(eq(users.id, id));
   }
 
-  async completeOnboarding(id: string, goal: string | null) {
-    await this.db
+  async saveOnboardingGoal(id: string, goal: string | null) {
+    await this.db.update(users).set({ goal }).where(and(eq(users.id, id), isNull(users.onboardedAt)));
+  }
+
+  async completeOnboarding(id: string, goal: string | null): Promise<boolean> {
+    const [result] = await this.db
       .update(users)
-      .set({ onboardedAt: sql`COALESCE(${users.onboardedAt}, ${now()})`, goal })
-      .where(eq(users.id, id));
+      .set({ onboardedAt: now(), goal })
+      .where(and(eq(users.id, id), isNull(users.onboardedAt)));
+    return result.affectedRows > 0;
   }
 
   async setRole(email: string, role: "admin" | "user"): Promise<number> {

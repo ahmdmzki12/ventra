@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { hasFeatureAccess } from "@ventra/shared";
 import { api, onUnauthenticated } from "../api/client";
 import type { User } from "../api/types";
 import { hasSavedLanguagePreference, useLang, type Lang } from "../lib/i18n";
@@ -212,4 +213,11 @@ export function useSession(): Session {
 }
 
 /** Where a signed-in account belongs: verify email first, then onboarding (new accounts), then home. */
-export const homeFor = (u: User) => (!u.email_verified ? "/verify-email" : u.onboarded ? "/dashboard" : "/onboarding");
+export const homeFor = (u: User) =>
+  !u.email_verified
+    ? "/verify-email"
+    : u.onboarded
+      ? hasFeatureAccess(u.goal, "smart_purchase", u.onboarded) && !hasFeatureAccess(u.goal, "business_starter", u.onboarded)
+        ? "/dashboard/ads"
+        : "/dashboard"
+      : "/onboarding";

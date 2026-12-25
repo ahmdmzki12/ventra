@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { asFailure, post, type ApiFailure } from "../api/client";
 import type { Report, User } from "../api/types";
-import { useSession } from "../app/session";
+import { homeFor, useSession } from "../app/session";
 import { Brand, Icon, Mark, type IconName } from "../components/Icon";
 import { Chip, ErrBox, Loading, Page, useTitle } from "../components/ui";
 import { useBusinessForm, useSmartForm, useStartMission } from "../features/missions";
@@ -22,34 +22,59 @@ export function OnboardingPage() {
   const nav = useNavigate();
   const [step, setStep] = useState(0);
   const [goal, setGoal] = useState<string | null>(user && ["business", "smart"].includes(user.goal ?? "") ? user.goal : null);
+  const [goalSaved, setGoalSaved] = useState(user?.goal === "business" || user?.goal === "smart");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<ApiFailure | null>(null);
   // both forms live here, so typed text and chosen screenshots survive "Kembali"
   const forms = { business: useBusinessForm(), smart: useSmartForm() };
   const starter = useStartMission();
-  const markOnboarded = async (g: string | null) => setUser((await post<{ user: User }>("/account/onboarding", { goal: g })).user);
+  const markOnboarded = async (g: string | null) => {
+    const updatedUser = (await post<{ user: User }>("/account/onboarding", { goal: g })).user;
+    setUser(updatedUser);
+    return updatedUser;
+  };
 
   async function finish(g: string | null) {
     if (busy) return;
     setBusy(true);
     setErr(null);
     try {
-      await markOnboarded(g);
-      nav("/dashboard");
+      const updatedUser = await markOnboarded(g);
+      nav(homeFor(updatedUser));
     } catch (e) {
       setBusy(false);
       setErr(asFailure(e));
     }
   }
   async function launch() {
-    if (busy || !goal) return;
+    if (busy || !goal || !goalSaved) return;
     setBusy(true);
-    await starter.start(goal === "business" ? forms.business : forms.smart, () => markOnboarded(goal));
+    await starter.start(
+      goal === "business" ? forms.business : forms.smart,
+      async () => { await markOnboarded(goal); },
+      goal === "smart" ? "/dashboard/ads" : "/dashboard",
+    );
     setBusy(false);
   }
 
+  async function chooseGoal(key: string) {
+    setGoal(key);
+    setGoalSaved(false);
+    setBusy(true);
+    setErr(null);
+    try {
+      const saved = await post<{ user: User }>("/account/onboarding/goal", { goal: key === "explore" ? null : key });
+      setUser(saved.user);
+      setGoalSaved(true);
+    } catch (e) {
+      setErr(asFailure(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const choice = (key: string, ic: IconName, title: string, desc: string) => (
-    <button type="button" className={cx("choice", goal === key && "on")} role="radio" aria-checked={goal === key} onClick={() => setGoal(key)}>
+    <button type="button" className={cx("choice", goal === key && "on")} role="radio" aria-checked={goal === key} disabled={busy} onClick={() => void chooseGoal(key)}>
       <span className="ic">
         <Icon name={ic} size={24} />
       </span>
@@ -90,7 +115,7 @@ export function OnboardingPage() {
     () => (
       <>
         <h1>{t("Mulai dari apa?", "Where would you like to start?")}</h1>
-        <p className="sub">{t("Pilih satu untuk memulai sekarang. Fitur lainnya tetap bisa dipakai kapan saja.", "Pick one to start now. The other features stay available any time.")}</p>
+        <p className="sub">{t("Pilih fitur yang ingin Anda gunakan. Dashboard dan menu akan disesuaikan dengan pilihan ini.", "Choose the feature you want to use. Your dashboard and navigation will match your choice.")}</p>
         <div className="choices" role="radiogroup" aria-label={t("Tujuan utama", "Main goal")}>
           {choice("business", "brief", t("Mulai bisnis baru", "Start a new business"), t("Riset peluang, pemasok, modal, dan titik impas.", "Research opportunities, suppliers, capital and break-even."))}
           {choice("smart", "shield", t("Cek iklan sebelum membayar", "Check an ad before paying"), t("Unggah screenshot atau tempel tautan. Ventra membantu mengecek risiko.", "Upload a screenshot or paste a link. Ventra helps check the risk."))}
@@ -136,7 +161,7 @@ export function OnboardingPage() {
           <Icon name="arrow" size={18} />
         </button>
       ) : (
-        <button className="btn press" type="button" disabled={!goal || busy} onClick={() => setStep(2)}>
+        <button className="btn press" type="button" disabled={!goal || !goalSaved || busy} onClick={() => setStep(2)}>
           {t("Lanjut", "Next")}
           <Icon name="arrow" size={18} />
         </button>

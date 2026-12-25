@@ -28,6 +28,15 @@ var apiErrorSchema = z.object({
   })
 });
 
+// ../../packages/shared/src/features.ts
+function hasFeatureAccess(goal, feature, onboarded = true) {
+  if (feature !== "smart_purchase" && feature !== "business_starter") return false;
+  if (goal === "both") return true;
+  if (goal === "smart") return feature === "smart_purchase";
+  if (goal === "business") return feature === "business_starter";
+  return !onboarded || feature === "business_starter";
+}
+
 // ../../packages/shared/src/health.ts
 import { z as z2 } from "zod";
 var databaseStatus = z2.enum(["not_configured", "connecting", "ready", "error"]);
@@ -2910,8 +2919,12 @@ var Repo = class {
   async setName(id, name) {
     await this.db.update(users).set({ name }).where(eq(users.id, id));
   }
+  async saveOnboardingGoal(id, goal) {
+    await this.db.update(users).set({ goal }).where(and(eq(users.id, id), isNull(users.onboardedAt)));
+  }
   async completeOnboarding(id, goal) {
-    await this.db.update(users).set({ onboardedAt: sql`COALESCE(${users.onboardedAt}, ${now()})`, goal }).where(eq(users.id, id));
+    const [result] = await this.db.update(users).set({ onboardedAt: now(), goal }).where(and(eq(users.id, id), isNull(users.onboardedAt)));
+    return result.affectedRows > 0;
   }
   async setRole(email, role) {
     const [r] = await this.db.update(users).set({ role }).where(and(eq(users.email, email), eq(users.isGuest, false)));
@@ -3254,6 +3267,7 @@ var likeAny = (v) => `%${esc2(v)}%`;
 var likeStart = (v) => `${esc2(v)}%`;
 
 export {
+  hasFeatureAccess,
   PLAN_MONTHLY_MISSIONS,
   isPlan,
   planLimit,
@@ -3310,4 +3324,4 @@ decimal.js/decimal.mjs:
    *  MIT Licence
    *)
 */
-//# sourceMappingURL=chunk-ZAGDUUEE.js.map
+//# sourceMappingURL=chunk-QTN2E4B2.js.map

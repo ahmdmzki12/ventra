@@ -9,6 +9,7 @@ import { Brand, Icon, Mark, type IconName } from "../components/Icon";
 import { cx, displayName, LS } from "../lib/format";
 import { cycleTheme, THEME_LABEL, useTheme } from "../lib/theme";
 import { useSession } from "./session";
+import { hasFeatureAccess } from "@ventra/shared";
 import { ConfirmHost, confirmDialog } from "../lib/confirm";
 import { CONTACT, mailLink } from "../lib/site";
 import { useLang, useT } from "../lib/i18n";
@@ -405,20 +406,23 @@ export function UserShell({ children }: { children?: ReactNode } = {}) {
   const { collapsed, toggle } = useCollapsed();
   const t = useT();
   const admin = !!user?.is_admin;
-  const businessOnly = user?.goal === "business";
-  const smartOnly = !businessOnly;
+  const hasSmart = !!user && hasFeatureAccess(user.goal, "smart_purchase", user.onboarded);
+  const hasBusiness = !!user && hasFeatureAccess(user.goal, "business_starter", user.onboarded);
+  const home = hasSmart && !hasBusiness ? "/dashboard/ads" : "/dashboard";
   return (
     <div className="shell">
       <aside className={cx("side glass", collapsed && "collapsed")} aria-label="Menu">
         <div className="side-head">
-          <Brand to="/dashboard" />
+          <Brand to={home} />
           {toggle}
         </div>
         <nav className="side-nav">
-          <SideItem to="/dashboard" icon="home" text={smartOnly ? t("Panduan belanja", "Shopping guide") : businessOnly ? t("Rencana usaha", "Business plan") : t("Beranda", "Home")} short={smartOnly ? t("Panduan", "Guide") : businessOnly ? t("Usaha", "Business") : t("Beranda", "Home")} />
-          <SideItem to="/new/smart" icon="shield" text={t("Cek iklan", "Check ad")} short={t("Cek iklan", "Check")} />
-          <SideItem to="/new/business" icon="brief" text={t("Business Starter", "Business Starter")} short={t("Bisnis", "Business")} />
-          <SideItem to="/history" icon="clock" text={t("Riwayat", "History")} short={t("Riwayat", "History")} />
+          {hasBusiness && <SideItem to="/dashboard" icon="home" text={t("Rencana usaha", "Business plan")} short={t("Usaha", "Business")} />}
+          {hasSmart && <SideItem to="/dashboard/ads" icon="shield" text={t("Dashboard cek iklan", "Ad check dashboard")} short={t("Cek iklan", "Ad check")} />}
+          {hasSmart && <SideItem to="/new/smart" icon="upload" text={t("Periksa iklan", "Check an ad")} short={t("Periksa", "Check")} />}
+          {hasBusiness && <SideItem to="/new/business" icon="brief" text={t("Business Starter", "Business Starter")} short={t("Bisnis", "Business")} />}
+          {hasSmart && <SideItem to="/history/ads" icon="clock" text={t("Riwayat cek iklan", "Ad check history")} short={t("Riwayat cek", "Ad history")} />}
+          {hasBusiness && <SideItem to="/history/business" icon="clock" text={t("Riwayat bisnis", "Business history")} short={t("Riwayat usaha", "Business history")} />}
           <SideItem to="/pricing" icon="tag" text={t("Harga", "Pricing")} short={t("Harga", "Pricing")} extra="hide-m" />
           <SideItem to="/settings" icon="sliders" text={t("Pengaturan", "Settings")} short={t("Akun", "Account")} />
           {admin && <SideItem to="/admin" icon="grid" text={t("Panel admin", "Admin panel")} short="Admin" extra="hide-m" />}
@@ -428,7 +432,7 @@ export function UserShell({ children }: { children?: ReactNode } = {}) {
       <main className="main">
         {/* compact top bar for tablets and phones (the sidebar becomes a bottom tab bar there) */}
         <div className="mtop glass">
-          <Brand to="/dashboard" />
+          <Brand to={home} />
           <MobileMenu>
             <SheetLink to="/pricing" icon="tag">
               {t("Harga", "Pricing")}

@@ -58,7 +58,7 @@ async function app(o: Partial<{ pipelines: Pipelines; providers: ReturnType<type
 }
 
 /** Requests with a Bearer header only (no cookies), like the Python tests. */
-const call = (t: TestApp, method: "GET" | "POST" | "DELETE", url: string, hdr: Record<string, string>, json?: unknown) =>
+const call = (t: TestApp, method: "GET" | "POST" | "PATCH" | "DELETE", url: string, hdr: Record<string, string>, json?: unknown) =>
   t.client.req(method, url, { json, headers: hdr, noCookies: true });
 
 async function create(t: TestApp, h: Record<string, string>, body: unknown = BS): Promise<string> {
@@ -80,6 +80,22 @@ async function setup() {
 }
 
 describe("missions API", () => {
+  it("limits completed accounts to their selected feature and scopes mission history", async () => {
+    const { t, h } = await setup();
+    const selected = await call(t, "PATCH", "/api/v1/account/onboarding/goal", h, { goal: "smart" });
+    expect(selected.status, selected.text).toBe(200);
+    expect(selected.body.user).toMatchObject({ goal: "smart", onboarded: false });
+    expect((await call(t, "POST", "/api/v1/missions", h, BS)).status).toBe(403);
+    const onboard = await call(t, "POST", "/api/v1/account/onboarding", h, { goal: "smart" });
+    expect(onboard.status, onboard.text).toBe(200);
+    expect((await call(t, "POST", "/api/v1/account/onboarding", h, { goal: "both" })).status).toBe(403);
+    expect((await call(t, "POST", "/api/v1/missions", h, SP)).status).toBe(201);
+    expect((await call(t, "POST", "/api/v1/missions", h, BS)).status).toBe(403);
+    const listed = await call(t, "GET", "/api/v1/missions", h);
+    expect(listed.body.missions).toHaveLength(1);
+    expect(listed.body.missions[0].type).toBe("smart_purchase");
+  });
+
   it("runs a mission to a validated report with events and evidence", async () => {
     const { t, h } = await setup();
     const mid = await create(t, h);

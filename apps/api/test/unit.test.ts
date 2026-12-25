@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hashPassword, verifyPassword } from "../src/lib/crypto.js";
+import { hasFeatureAccess } from "@ventra/shared";
 import { checkDeliverable, checkSyntax, EmailRejected, validateEmail, type MxStatus } from "../src/lib/email-check.js";
 import { classifySmtpError, renderHtml } from "../src/lib/mailer.js";
 import { Limiter } from "../src/lib/rate-limit.js";
@@ -78,5 +79,19 @@ describe("oauth helpers", () => {
     const tok = `x.${Buffer.from(JSON.stringify({ a: 1 })).toString("base64url")}.y`;
     expect(decodeJwtPayload(tok)).toEqual({ a: 1 });
     expect(() => decodeJwtPayload("nope")).toThrow("invalid_token");
+  });
+
+  describe("onboarding feature access", () => {
+    it("enables only the selected dashboard after onboarding and keeps legacy both-goal accounts working", () => {
+      expect(hasFeatureAccess("smart", "smart_purchase")).toBe(true);
+      expect(hasFeatureAccess("smart", "business_starter")).toBe(false);
+      expect(hasFeatureAccess("business", "business_starter")).toBe(true);
+      expect(hasFeatureAccess("business", "smart_purchase")).toBe(false);
+      expect(hasFeatureAccess("both", "smart_purchase")).toBe(true);
+      expect(hasFeatureAccess("both", "business_starter")).toBe(true);
+      expect(hasFeatureAccess(null, "smart_purchase", true)).toBe(false);
+      expect(hasFeatureAccess(null, "business_starter", true)).toBe(true);
+      expect(hasFeatureAccess(null, "smart_purchase", false)).toBe(true);
+    });
   });
 });

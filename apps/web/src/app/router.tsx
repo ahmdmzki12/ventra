@@ -1,4 +1,5 @@
 import { useT } from "../lib/i18n";
+import { hasFeatureAccess } from "@ventra/shared";
 import { useEffect, useState } from "react";
 import { createBrowserRouter, Link, Navigate, Outlet, useLocation, useNavigate, useParams, useRouteError } from "react-router";
 import { Icon } from "../components/Icon";
@@ -6,7 +7,7 @@ import { SplashScreen, Toaster } from "../components/ui";
 import { installEffects } from "../lib/effects";
 import { ForgotPage, ResetPage, VerifyPage, VerifyPendingPage } from "../pages/AccountFlows";
 import { adminRoutes } from "../pages/admin/routes";
-import { DashboardPage, HistoryPage, NewBusinessPage, NewSmartPage, PricingPage, SettingsPage } from "../pages/AppPages";
+import { AdDashboardPage, DashboardPage, HistoryPage, NewBusinessPage, NewSmartPage, PricingPage, SettingsPage } from "../pages/AppPages";
 import { AuthPage } from "../pages/AuthPage";
 import { HomePage } from "../pages/HomePage";
 import { MissionPage } from "../pages/MissionPage";
@@ -159,9 +160,21 @@ function RequireAuth({ step }: { step?: "verify" | "onboarding" }) {
   if (!user) return <Navigate to={expired ? "/" : "/login"} replace />;
   if (step === "verify") return user.email_verified ? <Navigate to={homeFor(user)} replace /> : <Outlet />;
   if (!user.email_verified) return <Navigate to="/verify-email" replace />;
-  if (step === "onboarding") return user.onboarded ? <Navigate to="/dashboard" replace /> : <Outlet />;
+  if (step === "onboarding") return user.onboarded ? <Navigate to={homeFor(user)} replace /> : <Outlet />;
   if (!user.onboarded) return <Navigate to="/onboarding" replace />;
   return <Outlet />;
+}
+
+function RequireFeature({ feature }: { feature: "smart_purchase" | "business_starter" }) {
+  const { user } = useSession();
+  if (!user || !hasFeatureAccess(user.goal, feature, user.onboarded)) return <Navigate to={user ? homeFor(user) : "/login"} replace />;
+  return <Outlet />;
+}
+
+function HistoryRedirect() {
+  const { user } = useSession();
+  if (!user) return <Navigate to="/login" replace />;
+  return <Navigate to={hasFeatureAccess(user.goal, "smart_purchase", user.onboarded) && !hasFeatureAccess(user.goal, "business_starter", user.onboarded) ? "/history/ads" : "/history/business"} replace />;
 }
 
 /** Sign-in, sign-up and password reset are for visitors; a signed-in account goes where it belongs. */
@@ -226,11 +239,24 @@ export const router = createBrowserRouter([
           {
             element: <RequireAuth />,
             children: [
-              { path: "/dashboard", element: <DashboardPage /> },
-              { path: "/new/smart", element: <NewSmartPage /> },
-              { path: "/new/business", element: <NewBusinessPage /> },
+              {
+                element: <RequireFeature feature="business_starter" />,
+                children: [
+                  { path: "/dashboard", element: <DashboardPage /> },
+                  { path: "/new/business", element: <NewBusinessPage /> },
+                  { path: "/history/business", element: <HistoryPage feature="business_starter" /> },
+                ],
+              },
+              {
+                element: <RequireFeature feature="smart_purchase" />,
+                children: [
+                  { path: "/dashboard/ads", element: <AdDashboardPage /> },
+                  { path: "/new/smart", element: <NewSmartPage /> },
+                  { path: "/history/ads", element: <HistoryPage feature="smart_purchase" /> },
+                ],
+              },
+              { path: "/history", element: <HistoryRedirect /> },
               { path: "/missions/:id", element: <MissionPage /> },
-              { path: "/history", element: <HistoryPage /> },
               { path: "/settings", element: <SettingsPage /> },
             ],
           },

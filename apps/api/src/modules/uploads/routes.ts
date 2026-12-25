@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { FastifyInstance, FastifyRequest } from "fastify";
+import { hasFeatureAccess } from "@ventra/shared";
 import { maxUploadBytes, uploadDir } from "../../config/env.js";
 import type { User } from "../../db/schema.js";
 import { sha256Hex } from "../../lib/crypto.js";
@@ -35,7 +36,11 @@ export async function uploadRoutes(app: FastifyInstance, { services: s }: { serv
     {
       // Sign-in is checked before the body is read, so strangers cannot make the server read 8 MB.
       onRequest: async (req) => {
-        users.set(req, await currentUser(s, req));
+        const user = await currentUser(s, req);
+        if (!hasFeatureAccess(user.goal, "smart_purchase", !!user.onboardedAt)) {
+          throw new ApiError("FORBIDDEN", "Fitur cek iklan tidak diaktifkan untuk akun ini.", 403);
+        }
+        users.set(req, user);
         if (Number(req.headers["content-length"] ?? 0) > max) throw tooLarge();
       },
     },

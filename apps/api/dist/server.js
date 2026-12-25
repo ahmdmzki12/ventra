@@ -15,6 +15,7 @@ import {
   curLang,
   decimal_default,
   focusText,
+  hasFeatureAccess,
   hashPassword,
   hashToken,
   idrPriceWindow,
@@ -43,7 +44,7 @@ import {
   tx,
   verifyPassword,
   withLang
-} from "./chunk-ZAGDUUEE.js";
+} from "./chunk-QTN2E4B2.js";
 import {
   DbLifecycle,
   createDb,
@@ -290,7 +291,7 @@ async function ensureAdminRole(s, u) {
 }
 
 // src/modules/account/routes.ts
-var Onboarding = z.object({ goal: z.enum(["business", "smart", "both"]).nullish() });
+var Onboarding = z.object({ goal: z.enum(["business", "smart"]).nullish() });
 var ProfileBody = z.object({ name: z.string().max(1e3) });
 var PasswordBody = z.object({ current: z.string().max(1e3).default(""), new: z.string().max(1e3) });
 var AccountDelete = z.object({ confirm: z.string().max(1e3).default("") });
@@ -298,10 +299,22 @@ async function removeFiles(paths) {
   await Promise.all(paths.map((p) => rm(p, { force: true })));
 }
 async function accountRoutes(app, { services: s }) {
+  app.patch("/api/v1/account/onboarding/goal", async (req) => {
+    const u = await currentUser(s, req);
+    if (u.onboardedAt) throw new ApiError("FORBIDDEN", "Onboarding akun ini sudah selesai.", 403);
+    const { goal } = parseBody(Onboarding, req.body);
+    await s.repo.saveOnboardingGoal(u.id, goal ?? null);
+    const updatedUser = await s.repo.getUser(u.id);
+    if (!updatedUser || updatedUser.onboardedAt) throw new ApiError("FORBIDDEN", "Onboarding akun ini sudah selesai.", 403);
+    return { user: userView(updatedUser) };
+  });
   app.post("/api/v1/account/onboarding", async (req) => {
     const u = await currentUser(s, req);
+    if (u.onboardedAt) throw new ApiError("FORBIDDEN", "Onboarding akun ini sudah selesai.", 403);
     const { goal } = parseBody(Onboarding, req.body);
-    await s.repo.completeOnboarding(u.id, goal ?? null);
+    if (!await s.repo.completeOnboarding(u.id, goal ?? null)) {
+      throw new ApiError("FORBIDDEN", "Onboarding akun ini sudah selesai.", 403);
+    }
     return { user: userView(await s.repo.getUser(u.id)) };
   });
   app.get("/api/v1/subscription", async (req) => {
@@ -1101,7 +1114,7 @@ async function authRoutes(app, { services: s }) {
 }
 
 // src/modules/health/routes.ts
-var VERSION = "0.2.1" + (true ? "+202612241207" : "");
+var VERSION = "0.2.1" + (true ? "+202612251258" : "");
 async function healthRoutes(app, opts) {
   app.get("/api/v1/site", async (_req, reply) => {
     reply.header("Cache-Control", "public, max-age=300");
@@ -1303,7 +1316,11 @@ async function uploadRoutes(app, { services: s }) {
     {
       // Sign-in is checked before the body is read, so strangers cannot make the server read 8 MB.
       onRequest: async (req) => {
-        users.set(req, await currentUser(s, req));
+        const user = await currentUser(s, req);
+        if (!hasFeatureAccess(user.goal, "smart_purchase", !!user.onboardedAt)) {
+          throw new ApiError("FORBIDDEN", "Fitur cek iklan tidak diaktifkan untuk akun ini.", 403);
+        }
+        users.set(req, user);
         if (Number(req.headers["content-length"] ?? 0) > max) throw tooLarge();
       }
     },
@@ -1675,7 +1692,7 @@ async function missionRoutes(app, { services: s }) {
   async function own(req, mid) {
     const u = await currentUser(s, req);
     const m = await s.repo.getMission(u.id, mid);
-    if (!m) throw new ApiError("NOT_FOUND", "Misi tidak ditemukan.", 404);
+    if (!m || !hasFeatureAccess(u.goal, m.type, !!u.onboardedAt)) throw new ApiError("NOT_FOUND", "Misi tidak ditemukan.", 404);
     return { u, m };
   }
   function requireProviders() {
@@ -1713,6 +1730,9 @@ async function missionRoutes(app, { services: s }) {
   app.post("/api/v1/missions", async (req, reply) => {
     const u = await currentUser(s, req);
     const body = parseBody(missionCreate, req.body);
+    if (!hasFeatureAccess(u.goal, body.type, !!u.onboardedAt)) {
+      throw new ApiError("FORBIDDEN", "Fitur misi tidak diaktifkan untuk akun ini.", 403);
+    }
     const schema = body.type === "smart_purchase" ? smartPurchaseInput : businessStarterInput;
     const r = schema.safeParse(body.input);
     if (!r.success) {
@@ -1734,7 +1754,7 @@ async function missionRoutes(app, { services: s }) {
   });
   app.get("/api/v1/missions", async (req) => {
     const u = await currentUser(s, req);
-    return { missions: (await s.repo.listMissions(u.id)).map(missionView) };
+    return { missions: (await s.repo.listMissions(u.id)).filter((m) => hasFeatureAccess(u.goal, m.type, !!u.onboardedAt)).map(missionView) };
   });
   app.get("/api/v1/missions/:mid", async (req) => missionView((await own(req, req.params.mid)).m));
   app.get("/api/v1/missions/:mid/events", async (req) => {

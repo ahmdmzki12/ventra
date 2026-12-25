@@ -1,6 +1,6 @@
 import { curLang, tx } from "../../lib/i18n.js";
 import type { FastifyInstance, FastifyRequest } from "fastify";
-import { missionsRemaining, PLAN_MONTHLY_MISSIONS } from "@ventra/shared";
+import { hasFeatureAccess, missionsRemaining, PLAN_MONTHLY_MISSIONS } from "@ventra/shared";
 import { z } from "zod";
 import { missingProviders } from "../../config/env.js";
 import type { Mission, User } from "../../db/schema.js";
@@ -37,7 +37,7 @@ export async function missionRoutes(app: FastifyInstance, { services: s }: { ser
   async function own(req: FastifyRequest, mid: string): Promise<{ u: User; m: Mission }> {
     const u = await currentUser(s, req);
     const m = await s.repo.getMission(u.id, mid); // another user's mission looks exactly like a missing one
-    if (!m) throw new ApiError("NOT_FOUND", "Misi tidak ditemukan.", 404);
+    if (!m || !hasFeatureAccess(u.goal, m.type, !!u.onboardedAt)) throw new ApiError("NOT_FOUND", "Misi tidak ditemukan.", 404);
     return { u, m };
   }
 
@@ -79,6 +79,9 @@ export async function missionRoutes(app: FastifyInstance, { services: s }: { ser
   app.post("/api/v1/missions", async (req, reply) => {
     const u = await currentUser(s, req);
     const body = parseBody(missionCreate, req.body);
+    if (!hasFeatureAccess(u.goal, body.type, !!u.onboardedAt)) {
+      throw new ApiError("FORBIDDEN", "Fitur misi tidak diaktifkan untuk akun ini.", 403);
+    }
     const schema = body.type === "smart_purchase" ? smartPurchaseInput : businessStarterInput;
     const r = schema.safeParse(body.input);
     if (!r.success) {
@@ -102,7 +105,7 @@ export async function missionRoutes(app: FastifyInstance, { services: s }: { ser
 
   app.get("/api/v1/missions", async (req) => {
     const u = await currentUser(s, req);
-    return { missions: (await s.repo.listMissions(u.id)).map(missionView) };
+    return { missions: (await s.repo.listMissions(u.id)).filter((m) => hasFeatureAccess(u.goal, m.type, !!u.onboardedAt)).map(missionView) };
   });
 
   app.get<{ Params: { mid: string } }>("/api/v1/missions/:mid", async (req) => missionView((await own(req, req.params.mid)).m));

@@ -87,7 +87,7 @@ export function useStartMission() {
   const nav = useNavigate();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<ApiFailure | null>(null);
-  async function start(form: MissionForm, beforeOpen?: () => Promise<void>) {
+  async function start(form: MissionForm, beforeOpen?: () => Promise<void>, destination?: string) {
     setBusy(true);
     setErr(null);
     try {
@@ -95,7 +95,7 @@ export function useStartMission() {
       const m = await post<Mission>("/missions", { type, input });
       await post("/missions/" + m.id + "/run");
       if (beforeOpen) await beforeOpen();
-      nav("/missions/" + m.id);
+      nav(destination ?? "/missions/" + m.id);
     } catch (e) {
       setErr(asFailure(e));
       setBusy(false);

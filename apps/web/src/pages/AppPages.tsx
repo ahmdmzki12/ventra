@@ -63,7 +63,7 @@ function NameCard() {
 export function DashboardPage() {
   const t = useT();
   const { user } = useSession();
-  useTitle(user?.goal === "business" ? t("Rencana usaha", "Business plan") : user?.goal === "smart" ? t("Panduan belanja", "Shopping guide") : t("Beranda", "Home"));
+  useTitle(t("Rencana usaha", "Business plan"));
   const [data, setData] = useState<{ sub: Subscription; ms: Mission[] } | null>(null);
   const [err, setErr] = useState<ApiFailure | null>(null);
   useEffect(() => {
@@ -77,46 +77,8 @@ export function DashboardPage() {
   const { sub, ms } = data;
   // the bar shows what is left, matching the big number next to it
   const pct = sub.limit ? Math.max(0, Math.min(100, Math.round((sub.remaining / sub.limit) * 100))) : 0;
-  const businessGoal = user.goal === "business";
-  const bothGoals = user.goal === "both";
-  const smartGoal = !businessGoal && !bothGoals;
-  const smartMissions = ms.filter((m) => m.type === "smart_purchase");
   const businessMissions = ms.filter((m) => m.type === "business_starter");
-  const recent = businessGoal ? businessMissions : bothGoals ? ms : smartMissions;
-  const buyerGuide = (
-    <div className="buyer-dashboard stack">
-      <section className="glass card buyer-start">
-        <span className="eyebrow">{t("Sebelum membayar", "Before you pay")}</span>
-        <h2>{t("Ada iklan yang membuat Anda ragu?", "Unsure about an ad you saw?")}</h2>
-        <p>{t("Kirim screenshot iklan atau tautannya. Ventra membantu memeriksa tanda risiko dan mencari pilihan di marketplace.", "Send a screenshot or link. Ventra helps check warning signs and find marketplace options.")}</p>
-        <Link className="btn press buyer-start-btn" to="/new/smart">
-          <Icon name="shield" size={20} />
-          {t("Periksa iklan sekarang", "Check an ad now")}
-          <Icon name="arrow" size={18} />
-        </Link>
-        <small>{t("Tidak perlu mengisi data toko. Screenshot iklan saja cukup untuk memulai.", "No need to enter store details. An ad screenshot is enough to get started.")}</small>
-      </section>
-      <div className="grid2 buyer-info-grid">
-        <section className="glass card stack sm">
-          <h2>{t("Cara memakai Ventra", "How to use Ventra")}</h2>
-          <ol className="buyer-steps">
-            <li><b>{t("1. Ambil screenshot", "1. Take a screenshot")}</b><span>{t("Tampilkan iklan, harga, nama toko, dan percakapan jika ada.", "Include the ad, price, store name, and conversation if available.")}</span></li>
-            <li><b>{t("2. Kirim untuk diperiksa", "2. Send it for a check")}</b><span>{t("Tekan tombol pemeriksaan di atas. Ventra akan mencari informasi dan toko pembanding.", "Use the check button above. Ventra will look for information and other stores.")}</span></li>
-            <li><b>{t("3. Baca saran sebelum bayar", "3. Read the advice before paying")}</b><span>{t("Jika ada keraguan atau data kurang, jangan terburu-buru mengirim uang.", "If there are concerns or missing details, do not rush to send money.")}</span></li>
-          </ol>
-        </section>
-        <section className="glass card stack sm buyer-warning">
-          <h2>{t("Berhenti dan cek lagi jika…", "Pause and check again if…")}</h2>
-          <ul>
-            <li>{t("Penjual mendesak Anda segera membayar.", "The seller pressures you to pay immediately.")}</li>
-            <li>{t("Anda diminta transfer ke rekening pribadi di luar aplikasi marketplace.", "You are asked to transfer outside the marketplace app.")}</li>
-            <li>{t("Ada yang meminta PIN, kata sandi, atau kode OTP.", "Anyone asks for your PIN, password, or one-time code.")}</li>
-          </ul>
-          <p>{t("Jangan pernah berikan PIN, kata sandi, atau kode OTP kepada siapa pun. Untuk pembelian di marketplace, gunakan pembayaran resmi di aplikasinya.", "Never share your PIN, password, or one-time code. For marketplace purchases, use its official in-app checkout.")}</p>
-        </section>
-      </div>
-    </div>
-  );
+  const recent = businessMissions;
   const businessGuide = (
     <div className="business-dashboard stack">
       <section className="glass card business-start">
@@ -153,85 +115,118 @@ export function DashboardPage() {
   return (
     <Page>
       <Header
-        eyebrow={smartGoal ? t("Panduan belanja aman", "Safer shopping guide") : businessGoal ? t("Panduan memulai usaha", "Business planning guide") : t("Beranda", "Home")}
+        eyebrow={t("Panduan memulai usaha", "Business planning guide")}
         title={t("Halo, ", "Hi, ") + displayName(user)}
-        sub={smartGoal ? t("Sebelum membeli dari iklan, periksa dulu. Kami bantu langkah demi langkah.", "Before buying from an ad, check it first. We will guide you step by step.") : businessGoal ? t("Riset peluang dan rencanakan modal usaha dengan lebih terarah.", "Research opportunities and plan your business capital with more clarity.") : t("Apa yang ingin Anda putuskan hari ini?", "What do you want to decide today?")}
+        sub={t("Riset peluang dan rencanakan modal usaha dengan lebih terarah.", "Research opportunities and plan your business capital with more clarity.")}
       />
       {!user.name && !user.is_guest ? <NameCard /> : null}
-      {smartGoal ? buyerGuide : businessGoal ? businessGuide : bothGoals ? (
-        <div className="grid2">
-          <Tile
-            to="/new/smart"
-            icon="shield"
-            label={t("Pemeriksaan iklan", "Ad check")}
-            title={t("Apakah iklan ini aman?", "Is this ad safe?")}
-            desc={t("Ambil screenshot atau tempel tautan iklan sebelum membayar.", "Upload a screenshot or paste an ad link before paying.")}
-            green
-          />
-          <Tile
-            to="/new/business"
-            icon="brief"
-            label={t("Untuk pelaku usaha", "For business owners")}
-            title="Business Starter"
-            desc={t("Riset peluang usaha, pemasok, modal, dan titik impas.", "Research opportunities, suppliers, capital, and break-even.")}
-          />
-        </div>
-      ) : (
-        <Tile
-          to="/new/smart"
-          icon="shield"
-          label={t("Pemeriksaan iklan", "Ad check")}
-          title={t("Apakah iklan ini aman?", "Is this ad safe?")}
-          desc={t("Ambil screenshot atau tempel tautan iklan sebelum membayar.", "Upload a screenshot or paste an ad link before paying.")}
-          green
-        />
-      )}
-      {bothGoals ? buyerGuide : null}
-      {smartGoal ? (
-        <Link className="other-feature-link" to="/new/business">
-          <span>
-            {t("Punya rencana membuka usaha?", "Planning to start a business?")}
-            <strong>{t("Lihat Business Starter", "Explore Business Starter")}</strong>
-          </span>
-          <Icon name="arrow" size={18} />
-        </Link>
-      ) : businessGoal ? (
-        <Link className="other-feature-link" to="/new/smart">
-          <span>
-            {t("Menerima iklan yang mencurigakan?", "Received a suspicious ad?")}
-            <strong>{t("Cek iklannya sebelum membayar", "Check it before paying")}</strong>
-          </span>
-          <Icon name="arrow" size={18} />
-        </Link>
-      ) : null}
+      {businessGuide}
       <div className="grid2">
         <div className="glass card stack sm">
           <div className="row sb">
-            <h3>{sub.guest ? t("Kuota tamu", "Guest quota") : businessGoal ? t("Riset tersisa bulan ini", "Research left this month") : t("Pengecekan tersisa bulan ini", "Checks left this month")}</h3>
+            <h3>{sub.guest ? t("Kuota tamu", "Guest quota") : t("Riset tersisa bulan ini", "Research left this month")}</h3>
             <Chip cls="info">{planChip(sub.plan)}</Chip>
           </div>
           <div className="big">
             {sub.remaining}
-            <span className="sub"> {businessGoal ? t(`dari ${sub.limit} riset`, `of ${sub.limit} research missions`) : t(`dari ${sub.limit} pengecekan`, `of ${sub.limit} checks`)}</span>
+            <span className="sub"> {t(`dari ${sub.limit} riset`, `of ${sub.limit} research missions`)}</span>
           </div>
           <div className="bar" role="progressbar" aria-label={t("Kuota tersisa", "Quota left")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
             <i style={{ width: pct + "%" }} />
           </div>
           {sub.guest ? (
             <p className="sub" data-small="1">
-              {businessGoal ? t("Akun tamu: 1 riset, tanpa ekspor PDF. ", "Guest account: 1 research run, no PDF export. ") : t("Akun tamu: 1 pengecekan, tanpa ekspor PDF. ", "Guest account: 1 check, no PDF export. ")}
+              {t("Akun tamu: 1 riset, tanpa ekspor PDF. ", "Guest account: 1 research run, no PDF export. ")}
               <GuestSignup text={t("Daftar gratis", "Sign up free")} />
-              {businessGoal ? t(" untuk 5 riset per bulan dan laporan PDF.", " for 5 research runs a month and PDF reports.") : t(" untuk 5 pengecekan per bulan dan laporan PDF.", " for 5 checks a month and PDF reports.")}
+              {t(" untuk 5 riset per bulan dan laporan PDF.", " for 5 research runs a month and PDF reports.")}
             </p>
           ) : null}
         </div>
         <div className="glass card sm">
           <div className="row sb">
-            <h3>{businessGoal ? t("Riset bisnis terakhir", "Recent business research") : t("Aktivitas terakhir", "Recent activity")}</h3>
-            {recent.length > 0 && <Link to="/history">{t("Lihat semua", "See all")}</Link>}
+            <h3>{t("Riset bisnis terakhir", "Recent business research")}</h3>
+            {recent.length > 0 && <Link to="/history/business">{t("Lihat semua", "See all")}</Link>}
           </div>
-          <MissionList list={recent.slice(0, 4)} smartOnly={smartGoal} businessOnly={businessGoal} />
+          <MissionList list={recent.slice(0, 4)} businessOnly />
         </div>
+      </div>
+    </Page>
+  );
+}
+
+export function AdDashboardPage() {
+  const t = useT();
+  const { user } = useSession();
+  useTitle(t("Dashboard cek iklan", "Ad check dashboard"));
+  const [data, setData] = useState<{ sub: Subscription; ms: Mission[] } | null>(null);
+  const [err, setErr] = useState<ApiFailure | null>(null);
+  useEffect(() => {
+    Promise.all([api<Subscription>("/subscription"), api<{ missions: Mission[] }>("/missions")]).then(
+      ([sub, ms]) => setData({ sub, ms: ms.missions.filter((m) => m.type === "smart_purchase") }),
+      (e) => setErr(asFailure(e)),
+    );
+  }, []);
+  if (err) return <Page><ErrBox e={err} /></Page>;
+  if (!data || !user) return <Loading />;
+  const { sub, ms } = data;
+  const pct = sub.limit ? Math.max(0, Math.min(100, Math.round((sub.remaining / sub.limit) * 100))) : 0;
+  return (
+    <Page>
+      <Header
+        eyebrow={t("Cek iklan sebelum membayar", "Check ads before paying")}
+        title={t("Halo, ", "Hi, ") + displayName(user)}
+        sub={t("Periksa tanda risiko dan pilihan yang lebih aman sebelum mengirim uang.", "Check for warning signs and safer options before sending money.")}
+      />
+      {!user.name && !user.is_guest ? <NameCard /> : null}
+      <div className="buyer-dashboard stack">
+        <section className="glass card buyer-start">
+          <span className="eyebrow">{t("Pemeriksaan iklan", "Ad check")}</span>
+          <h2>{t("Ada iklan yang membuat Anda ragu?", "Unsure about an ad you saw?")}</h2>
+          <p>{t("Kirim screenshot iklan atau tautannya. Ventra membantu memeriksa tanda risiko dan mencari pilihan di marketplace.", "Send a screenshot or link. Ventra helps check warning signs and find marketplace options.")}</p>
+          <Link className="btn press buyer-start-btn" to="/new/smart">
+            <Icon name="shield" size={20} />
+            {t("Periksa iklan sekarang", "Check an ad now")}
+            <Icon name="arrow" size={18} />
+          </Link>
+          <small>{t("Tidak perlu mengisi data toko. Screenshot iklan saja cukup untuk memulai.", "No need to enter store details. An ad screenshot is enough to get started.")}</small>
+        </section>
+        <div className="grid2 buyer-info-grid">
+          <section className="glass card stack sm">
+            <h2>{t("Cara memakai Ventra", "How to use Ventra")}</h2>
+            <ol className="buyer-steps">
+              <li><b>{t("1. Ambil screenshot", "1. Take a screenshot")}</b><span>{t("Tampilkan iklan, harga, nama toko, dan percakapan jika ada.", "Include the ad, price, store name, and conversation if available.")}</span></li>
+              <li><b>{t("2. Kirim untuk diperiksa", "2. Send it for a check")}</b><span>{t("Ventra akan mencari informasi dan toko pembanding.", "Ventra will look for information and other stores.")}</span></li>
+              <li><b>{t("3. Baca saran sebelum bayar", "3. Read the advice before paying")}</b><span>{t("Jika ada keraguan atau data kurang, jangan terburu-buru mengirim uang.", "If there are concerns or missing details, do not rush to send money.")}</span></li>
+            </ol>
+          </section>
+          <section className="glass card stack sm buyer-warning">
+            <h2>{t("Berhenti dan cek lagi jika…", "Pause and check again if…")}</h2>
+            <ul>
+              <li>{t("Penjual mendesak Anda segera membayar.", "The seller pressures you to pay immediately.")}</li>
+              <li>{t("Anda diminta transfer ke rekening pribadi di luar aplikasi marketplace.", "You are asked to transfer outside the marketplace app.")}</li>
+              <li>{t("Ada yang meminta PIN, kata sandi, atau kode OTP.", "Anyone asks for your PIN, password, or one-time code.")}</li>
+            </ul>
+            <p>{t("Jangan pernah berikan PIN, kata sandi, atau kode OTP kepada siapa pun. Untuk pembelian di marketplace, gunakan pembayaran resmi di aplikasinya.", "Never share your PIN, password, or one-time code. For marketplace purchases, use its official in-app checkout.")}</p>
+          </section>
+        </div>
+      </div>
+      <div className="grid2">
+        <section className="glass card stack sm">
+          <div className="row sb">
+            <h3>{sub.guest ? t("Kuota tamu", "Guest quota") : t("Pengecekan tersisa bulan ini", "Checks left this month")}</h3>
+            <Chip cls="info">{planChip(sub.plan)}</Chip>
+          </div>
+          <div className="big">{sub.remaining}<span className="sub"> {t(`dari ${sub.limit} pengecekan`, `of ${sub.limit} checks`)}</span></div>
+          <div className="bar" role="progressbar" aria-label={t("Kuota tersisa", "Quota left")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: pct + "%" }} /></div>
+          {sub.guest && <p className="sub" data-small="1">{t("Akun tamu: 1 pengecekan, tanpa ekspor PDF. ", "Guest account: 1 check, no PDF export. ")}<GuestSignup text={t("Daftar gratis", "Sign up free")} />{t(" untuk 5 pengecekan per bulan dan laporan PDF.", " for 5 checks a month and PDF reports.")}</p>}
+        </section>
+        <section className="glass card sm">
+          <div className="row sb">
+            <h3>{t("Riwayat cek iklan", "Ad check history")}</h3>
+            {ms.length > 0 && <Link to="/history/ads">{t("Lihat semua", "See all")}</Link>}
+          </div>
+          <MissionList list={ms.slice(0, 4)} smartOnly />
+        </section>
       </div>
     </Page>
   );
@@ -290,9 +285,10 @@ export function NewBusinessPage() {
   );
 }
 
-export function HistoryPage() {
+export function HistoryPage({ feature }: { feature?: "smart_purchase" | "business_starter" }) {
   const t = useT();
-  useTitle(t("Riwayat", "History"));
+  const smartHistory = feature === "smart_purchase";
+  useTitle(smartHistory ? t("Riwayat cek iklan", "Ad check history") : feature === "business_starter" ? t("Riwayat bisnis", "Business history") : t("Riwayat", "History"));
   const [ms, setMs] = useState<Mission[] | null>(null);
   const [err, setErr] = useState<ApiFailure | null>(null);
   const [f, setF] = useState("");
@@ -304,7 +300,8 @@ export function HistoryPage() {
   useEffect(() => setPage(1), [f, query]);
   if (err) return <Page><ErrBox e={err} /></Page>;
   if (!ms) return <Loading />;
-  const filtered = filterMissionHistory(ms, query, f, (m) => {
+  const scoped = feature ? ms.filter((m) => m.type === feature) : ms;
+  const filtered = filterMissionHistory(scoped, query, f, (m) => {
     const [statusLabel] = STATUS[m.status] ?? [m.status, ""];
     return [missionTitle(m), m.id, m.type === "smart_purchase" ? t("Beli dengan cerdas", "Smart Purchase") : "Business Starter", statusLabel].join(" ");
   });
@@ -313,7 +310,7 @@ export function HistoryPage() {
   const last = Math.min(current.page * HISTORY_PAGE_SIZE, filtered.length);
   return (
     <Page>
-      <Header title={t("Riwayat misi", "Mission history")} sub={t("Semua misi Anda, lengkap dengan statusnya.", "All your missions, with their status.")} />
+      <Header title={smartHistory ? t("Riwayat cek iklan", "Ad check history") : feature === "business_starter" ? t("Riwayat bisnis", "Business history") : t("Riwayat misi", "Mission history")} sub={smartHistory ? t("Riwayat pemeriksaan iklan dan tautan belanja Anda.", "Your previous ad and shopping link checks.") : feature === "business_starter" ? t("Riwayat riset Business Starter Anda.", "Your Business Starter research history.") : t("Semua misi Anda, lengkap dengan statusnya.", "All your missions, with their status.")} />
       <div className="row history-controls">
         <input
           className="asearch history-search"
