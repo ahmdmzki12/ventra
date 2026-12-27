@@ -44,7 +44,7 @@ import {
   tx,
   verifyPassword,
   withLang
-} from "./chunk-QTN2E4B2.js";
+} from "./chunk-7WIUWGD7.js";
 import {
   DbLifecycle,
   createDb,
@@ -299,15 +299,6 @@ async function removeFiles(paths) {
   await Promise.all(paths.map((p) => rm(p, { force: true })));
 }
 async function accountRoutes(app, { services: s }) {
-  app.patch("/api/v1/account/onboarding/goal", async (req) => {
-    const u = await currentUser(s, req);
-    if (u.onboardedAt) throw new ApiError("FORBIDDEN", "Onboarding akun ini sudah selesai.", 403);
-    const { goal } = parseBody(Onboarding, req.body);
-    await s.repo.saveOnboardingGoal(u.id, goal ?? null);
-    const updatedUser = await s.repo.getUser(u.id);
-    if (!updatedUser || updatedUser.onboardedAt) throw new ApiError("FORBIDDEN", "Onboarding akun ini sudah selesai.", 403);
-    return { user: userView(updatedUser) };
-  });
   app.post("/api/v1/account/onboarding", async (req) => {
     const u = await currentUser(s, req);
     if (u.onboardedAt) throw new ApiError("FORBIDDEN", "Onboarding akun ini sudah selesai.", 403);
@@ -1114,7 +1105,7 @@ async function authRoutes(app, { services: s }) {
 }
 
 // src/modules/health/routes.ts
-var VERSION = "0.2.1" + (true ? "+202612251258" : "");
+var VERSION = "0.2.1" + (true ? "+202612270213" : "");
 async function healthRoutes(app, opts) {
   app.get("/api/v1/site", async (_req, reply) => {
     reply.header("Cache-Control", "public, max-age=300");

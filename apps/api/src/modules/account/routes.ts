@@ -19,16 +19,6 @@ async function removeFiles(paths: string[]) {
 }
 
 export async function accountRoutes(app: FastifyInstance, { services: s }: { services: Services }): Promise<void> {
-  app.patch("/api/v1/account/onboarding/goal", async (req) => {
-    const u = await currentUser(s, req);
-    if (u.onboardedAt) throw new ApiError("FORBIDDEN", "Onboarding akun ini sudah selesai.", 403);
-    const { goal } = parseBody(Onboarding, req.body);
-    await s.repo.saveOnboardingGoal(u.id, goal ?? null);
-    const updatedUser = await s.repo.getUser(u.id);
-    if (!updatedUser || updatedUser.onboardedAt) throw new ApiError("FORBIDDEN", "Onboarding akun ini sudah selesai.", 403);
-    return { user: userView(updatedUser) };
-  });
-
   app.post("/api/v1/account/onboarding", async (req) => {
     const u = await currentUser(s, req);
     if (u.onboardedAt) throw new ApiError("FORBIDDEN", "Onboarding akun ini sudah selesai.", 403);

@@ -82,10 +82,6 @@ async function setup() {
 describe("missions API", () => {
   it("limits completed accounts to their selected feature and scopes mission history", async () => {
     const { t, h } = await setup();
-    const selected = await call(t, "PATCH", "/api/v1/account/onboarding/goal", h, { goal: "smart" });
-    expect(selected.status, selected.text).toBe(200);
-    expect(selected.body.user).toMatchObject({ goal: "smart", onboarded: false });
-    expect((await call(t, "POST", "/api/v1/missions", h, BS)).status).toBe(403);
     const onboard = await call(t, "POST", "/api/v1/account/onboarding", h, { goal: "smart" });
     expect(onboard.status, onboard.text).toBe(200);
     expect((await call(t, "POST", "/api/v1/account/onboarding", h, { goal: "both" })).status).toBe(403);

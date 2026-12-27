@@ -2919,9 +2919,6 @@ var Repo = class {
   async setName(id, name) {
     await this.db.update(users).set({ name }).where(eq(users.id, id));
   }
-  async saveOnboardingGoal(id, goal) {
-    await this.db.update(users).set({ goal }).where(and(eq(users.id, id), isNull(users.onboardedAt)));
-  }
   async completeOnboarding(id, goal) {
     const [result] = await this.db.update(users).set({ onboardedAt: now(), goal }).where(and(eq(users.id, id), isNull(users.onboardedAt)));
     return result.affectedRows > 0;
@@ -3324,4 +3321,4 @@ decimal.js/decimal.mjs:
    *  MIT Licence
    *)
 */
-//# sourceMappingURL=chunk-QTN2E4B2.js.map
+//# sourceMappingURL=chunk-7WIUWGD7.js.map

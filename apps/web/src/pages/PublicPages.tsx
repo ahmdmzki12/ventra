@@ -22,7 +22,6 @@ export function OnboardingPage() {
   const nav = useNavigate();
   const [step, setStep] = useState(0);
   const [goal, setGoal] = useState<string | null>(user && ["business", "smart"].includes(user.goal ?? "") ? user.goal : null);
-  const [goalSaved, setGoalSaved] = useState(user?.goal === "business" || user?.goal === "smart");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<ApiFailure | null>(null);
   // both forms live here, so typed text and chosen screenshots survive "Kembali"
@@ -47,7 +46,7 @@ export function OnboardingPage() {
     }
   }
   async function launch() {
-    if (busy || !goal || !goalSaved) return;
+    if (busy || !goal) return;
     setBusy(true);
     await starter.start(
       goal === "business" ? forms.business : forms.smart,
@@ -57,24 +56,8 @@ export function OnboardingPage() {
     setBusy(false);
   }
 
-  async function chooseGoal(key: string) {
-    setGoal(key);
-    setGoalSaved(false);
-    setBusy(true);
-    setErr(null);
-    try {
-      const saved = await post<{ user: User }>("/account/onboarding/goal", { goal: key === "explore" ? null : key });
-      setUser(saved.user);
-      setGoalSaved(true);
-    } catch (e) {
-      setErr(asFailure(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
   const choice = (key: string, ic: IconName, title: string, desc: string) => (
-    <button type="button" className={cx("choice", goal === key && "on")} role="radio" aria-checked={goal === key} disabled={busy} onClick={() => void chooseGoal(key)}>
+    <button type="button" className={cx("choice", goal === key && "on")} role="radio" aria-checked={goal === key} disabled={busy} onClick={() => setGoal(key)}>
       <span className="ic">
         <Icon name={ic} size={24} />
       </span>
@@ -161,7 +144,7 @@ export function OnboardingPage() {
           <Icon name="arrow" size={18} />
         </button>
       ) : (
-        <button className="btn press" type="button" disabled={!goal || !goalSaved || busy} onClick={() => setStep(2)}>
+        <button className="btn press" type="button" disabled={!goal || busy} onClick={() => setStep(2)}>
           {t("Lanjut", "Next")}
           <Icon name="arrow" size={18} />
         </button>
